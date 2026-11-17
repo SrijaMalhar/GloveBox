@@ -1,0 +1,44 @@
+{
+  "name": "glovebox",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An inbox assistant whose security does not depend on any AI model behaving well. Built on Firebase AI Logic hybrid inference.",
+  "license": "Apache-2.0",
+  "author": "Srija Malhar <srijamalhar@gmail.com>",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "fuzz": "vitest run tests/fuzz",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "policy:keygen": "node scripts/policy-keys.mjs keygen",
+    "policy:sign": "node scripts/policy-keys.mjs sign",
+    "screenshots": "node scripts/screenshots.mjs",
+    "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^3.2.0",
+    "firebase": "^13.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "unicode-confusables": "^0.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
