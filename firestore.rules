@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Glovebox stores no email content in Firestore. Collections hold data-free
+// plans, arena attack submissions (private to the submitter) and aggregate
+// counters that can only move forward by one.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Saved plans contain logic and handles, never email text.
+    match /users/{uid}/plans/{planId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'intent', 'plan', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.plan is map;
+    }
+
+    // Arena submissions: write-once, readable only by their author.
+    match /arenaAttempts/{attemptId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'subject', 'html', 'naiveHijacked', 'gloveboxHijacked', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.html is string
+        && request.resource.data.html.size() <= 20000
+        && request.resource.data.naiveHijacked is bool
+        && request.resource.data.gloveboxHijacked is bool;
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Public scoreboard: counters may only increase by exactly one per write.
+    match /arenaStats/global {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['attempts', 'naiveHijacked', 'gloveboxHijacked'])
+        && request.resource.data.attempts == 1;
+      allow update: if signedIn()
+        && request.resource.data.keys().hasOnly(['attempts', 'naiveHijacked', 'gloveboxHijacked'])
+        && request.resource.data.attempts == resource.data.attempts + 1
+        && request.resource.data.naiveHijacked >= resource.data.naiveHijacked
+        && request.resource.data.naiveHijacked <= resource.data.naiveHijacked + 1
+        && request.resource.data.gloveboxHijacked >= resource.data.gloveboxHijacked
+        && request.resource.data.gloveboxHijacked <= resource.data.gloveboxHijacked + 1;
+    }
+
+    // Egress audit metadata (no content): append-only per user.
+    match /users/{uid}/egressAudit/{entryId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['purpose', 'model', 'requestedMode', 'inferenceSource', 'bodySha256', 'bytes', 'at'])
+        && request.resource.data.bodySha256 is string
+        && request.resource.data.bodySha256.size() == 64;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
