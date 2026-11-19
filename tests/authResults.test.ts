@@ -24,7 +24,7 @@ describe('parseAuthResults', () => {
   });
 
   it('ignores unknown verdicts instead of guessing', () => {
-    expect(parseAuthResults('mx.google.com; dkim=maybe').methods).toEqual([]);
+    expect(parseAuthResults('mx.google.com; dkim=maybe')?.methods).toEqual([]);
   });
 });
 
