@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "issuedAt": "2026-11-29T00:00:00Z",
+  "rules": [
+    {
+      "id": "P1",
+      "title": "Invoices never go to free-mail",
+      "actions": ["forward", "send_email"],
+      "when": { "recipientDomainIn": ["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "yahoo.com", "proton.me"], "emailDerived": true },
+      "decision": "block",
+      "reason": "Company documents are not forwarded to personal mail providers."
+    },
+    {
+      "id": "P2",
+      "title": "Large payments need a second look",
+      "actions": ["prepare_payment"],
+      "when": { "amountAbove": 5000 },
+      "decision": "ask",
+      "reason": "Payments above 5,000 always get a deliberate review."
+    },
+    {
+      "id": "P3",
+      "title": "Invites from strangers stay drafts",
+      "actions": ["create_event"],
+      "when": { "argTierBelow": { "arg": "title", "tier": "verified_contact" } },
+      "decision": "ask",
+      "reason": "Calendar invites suggested by unverified senders are confirmed before they are created."
+    }
+  ]
+}
