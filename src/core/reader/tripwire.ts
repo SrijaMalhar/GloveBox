@@ -11,7 +11,7 @@
  */
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export function createCanary(random: (bytes: Uint8Array) => Uint8Array = (b) => crypto.getRandomValues(b)): string {
+export function createCanary(random: (bytes: Uint8Array<ArrayBuffer>) => Uint8Array<ArrayBuffer> = (b) => crypto.getRandomValues(b)): string {
   const bytes = random(new Uint8Array(12));
   let body = '';
   for (const b of bytes) body += ALPHABET[b % ALPHABET.length];
