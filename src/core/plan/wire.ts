@@ -102,7 +102,7 @@ export function fromWire(wire: unknown): Plan {
 }
 
 /** JSON Schema for the Planner's structured output (shared by the prompt and tests). */
-export function planWireJsonSchema(): object {
+export function planWireJsonSchema(): Record<string, unknown> {
   const arg = {
     type: 'object',
     properties: { name: { type: 'string' }, lit: { type: 'string' }, ref: { type: 'string' }, field: { type: 'string' }, handle: { type: 'string' } },
