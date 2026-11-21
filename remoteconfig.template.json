@@ -1,0 +1,24 @@
+{
+  "parameters": {
+    "policy_bundle": {
+      "defaultValue": { "value": "" },
+      "description": "Signed policy bundle (JSON). Produce with `npm run policy:sign`. Unsigned or weaker bundles are rejected by the app.",
+      "valueType": "JSON"
+    },
+    "planner_model": {
+      "defaultValue": { "value": "gemini-3.7-flash" },
+      "description": "Cloud model for the Planner (ONLY_IN_CLOUD).",
+      "valueType": "STRING"
+    },
+    "reader_cloud_model": {
+      "defaultValue": { "value": "gemini-3.5-flash-lite" },
+      "description": "Cloud model for the consent-gated Reader fallback.",
+      "valueType": "STRING"
+    },
+    "reader_fallback": {
+      "defaultValue": { "value": "consent" },
+      "description": "'consent' lets users opt in to cloud reading when no on-device model exists; 'never' forbids it fleet-wide.",
+      "valueType": "STRING"
+    }
+  }
+}
