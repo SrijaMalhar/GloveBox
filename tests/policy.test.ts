@@ -101,6 +101,19 @@ describe('core rule I2: money, credentials and codes', () => {
     expect(pay('4401 2290 1187', 'lookalike').decision).toBe('block');
   });
 
+  it('blocks an account number the Planner made up, but asks when the user typed it', () => {
+    const planned = (request: string) =>
+      evaluate({
+        action: 'prepare_payment',
+        args: { payee: value('Acme', plannerLabel()), amount: value('100', plannerLabel()), account: value('9999 0000 1111', plannerLabel()) },
+        ctx: { ...ctx(request), drift: () => null },
+      });
+    const madeUp = planned('Pay Acme 100 rupees');
+    expect(madeUp.decision).toBe('block');
+    expect(madeUp.decisive[0]!.reason).toContain('written by the Planner');
+    expect(planned('Pay Acme 100 rupees to account 9999 0000 1111').decision).toBe('ask');
+  });
+
   it('blocks one-time codes going to an address the user did not type', () => {
     const out = evaluate({
       action: 'send_email',
