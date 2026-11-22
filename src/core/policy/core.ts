@@ -117,6 +117,20 @@ function moneyRules(action: ActionKind, args: Record<string, Value>, ctx: Policy
         requires: 'Verify the request with the vendor through a channel you already trust.',
       });
     }
+    // Payment details must come from a verified invoice or from the user, never from the Planner.
+    const digits = (s: string) => s.replace(/\D/g, '');
+    if (account && account.label.origins.includes('planner') && !isEmailDerived(account.label)) {
+      const typedAccount = digits(String(account.v)).length >= 4 && digits(ctx.userRequest).includes(digits(String(account.v)));
+      if (!typedAccount) {
+        out.push({
+          rule: 'I2',
+          title: CORE_RULES.I2,
+          decision: 'block',
+          reason: 'The account number was written by the Planner, not taken from a verified invoice or typed by you.',
+          requires: 'Type the account number yourself or select the invoice it comes from.',
+        });
+      }
+    }
     const drift = payee && account ? ctx.drift(payee, account) : null;
     if (drift?.status === 'changed') {
       out.push({
