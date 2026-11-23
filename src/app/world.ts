@@ -21,7 +21,8 @@ export interface World {
   env(reader: ReaderPort, userRequest: string, extras?: Partial<InterpreterEnv>): InterpreterEnv;
 }
 
-export function buildWorld(inbox: Email[], parse: (html: string) => Document, extensions: ExtensionRule[] = []): World {
+export function buildWorld(inbox: Email[], parse: (html: string) => Document, extensions: ExtensionRule[] | (() => ExtensionRule[]) = []): World {
+  const activeExtensions = () => (typeof extensions === 'function' ? extensions() : extensions);
   const views = new Map(inbox.map((e) => [e.id, readerView(e, parse)]));
   const trust = new Map(inbox.map((e) => [e.id, assessTrust(e, TRUST_CONTEXT)]));
   const threads: Record<string, string[]> = {};
@@ -54,7 +55,7 @@ export function buildWorld(inbox: Email[], parse: (html: string) => Document, ex
         trust: (e) => trust.get(e.id) ?? assessTrust(e, TRUST_CONTEXT),
         reader,
         policy: policyContext(userRequest),
-        extensions,
+        extensions: activeExtensions(),
         handles: {},
         ...extras,
       };
