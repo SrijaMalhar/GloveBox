@@ -56,6 +56,8 @@ export type TraceEvent =
 export interface RunResult {
   status: 'done' | 'needs_input' | 'error';
   proposals: Proposal[];
+  /** Top-level record lists the plan produced, e.g. a brief's categories and summaries. */
+  outputs: Record<string, Rec[]>;
   trace: TraceEvent[];
   quarantined: string[];
   error?: string;

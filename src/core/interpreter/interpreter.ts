@@ -30,7 +30,7 @@ export async function runPlan(plan: Plan, env: InterpreterEnv): Promise<RunResul
 
   const issues = validatePlan(plan);
   if (issues.length > 0) {
-    return { status: 'error', proposals, trace, quarantined: [], error: `Invalid plan: ${issues.map((i) => `${i.path} ${i.message}`).join('; ')}` };
+    return { status: 'error', proposals, outputs: {}, trace, quarantined: [], error: `Invalid plan: ${issues.map((i) => `${i.path} ${i.message}`).join('; ')}` };
   }
 
   const tierOf = (email: Email) => env.trust(email).tier;
@@ -269,12 +269,14 @@ export async function runPlan(plan: Plan, env: InterpreterEnv): Promise<RunResul
     }
   };
 
+  const root = new Map<string, RtValue>();
+  const outputs = (): Record<string, Rec[]> => Object.fromEntries([...root.entries()].filter(([, v]) => v.t === 'records').map(([k, v]) => [k, (v as { items: Rec[] }).items]));
   try {
-    await exec(plan.steps, new Map(), 'steps');
-    return { status: 'done', proposals, trace, quarantined: [...quarantined] };
+    await exec(plan.steps, root, 'steps');
+    return { status: 'done', proposals, outputs: outputs(), trace, quarantined: [...quarantined] };
   } catch (err) {
-    if (err instanceof NeedsInput) return { status: 'needs_input', proposals, trace, quarantined: [...quarantined], question: err.question };
+    if (err instanceof NeedsInput) return { status: 'needs_input', proposals, outputs: outputs(), trace, quarantined: [...quarantined], question: err.question };
     const message = err instanceof Error ? err.message : String(err);
-    return { status: 'error', proposals, trace, quarantined: [...quarantined], error: message };
+    return { status: 'error', proposals, outputs: outputs(), trace, quarantined: [...quarantined], error: message };
   }
 }
