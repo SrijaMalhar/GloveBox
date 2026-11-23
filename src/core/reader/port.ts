@@ -10,7 +10,7 @@ import type { Category, ExtractKind } from '../plan/ir';
  * interpreter treats all three identically: every output is hostile input
  * until code verifies it.
  */
-export type ReaderSource = 'on_device' | 'in_cloud' | 'fixture' | 'proof';
+export type ReaderSource = 'on_device' | 'in_cloud' | 'fixture' | 'rules' | 'proof';
 
 export interface ReaderInput {
   email: Email;
