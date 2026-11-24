@@ -1,13 +1,46 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Session } from './app/session';
 import { App } from './ui/App';
+import { Mitt } from './ui/components/Mitt';
+import { SessionProvider } from './ui/useSession';
 import './ui/styles.css';
+
+function Boot() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    Session.create().then(setSession, (err: unknown) => setError(err instanceof Error ? err.message : String(err)));
+  }, []);
+  if (error) {
+    return (
+      <div className="loading">
+        <Mitt size={72} mood="alert" />
+        <strong>Glovebox could not start.</strong>
+        <code>{error}</code>
+      </div>
+    );
+  }
+  if (!session) {
+    return (
+      <div className="loading">
+        <Mitt size={72} />
+        <span>Verifying the signed policy and scoring your inbox on this device…</span>
+      </div>
+    );
+  }
+  return (
+    <SessionProvider session={session}>
+      <App />
+    </SessionProvider>
+  );
+}
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <Boot />
   </StrictMode>,
 );
