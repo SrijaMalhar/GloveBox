@@ -1,8 +1,63 @@
-export function App() {
+import type { ReactNode } from 'react';
+import { Mitt } from './components/Mitt';
+import { parseRoute, type Route } from './lib/route';
+import { InboxPage } from './pages/InboxPage';
+import { useRoute, useSession } from './useSession';
+
+interface NavEntry {
+  page: string;
+  label: string;
+  section?: string;
+  render: (route: Route, go: (r: string) => void) => ReactNode;
+}
+
+const NAV: NavEntry[] = [{ page: 'inbox', label: 'Inbox', section: 'Assistant', render: (route, go) => <InboxPage route={route} go={go} /> }];
+
+function ModeBanner() {
+  const session = useSession();
+  if (session.mode === 'live') {
+    return (
+      <div className="banner banner-live">
+        <strong>Live.</strong> Planner on Gemini in the cloud through Firebase AI Logic; Reader on Gemini Nano in this browser when available.
+      </div>
+    );
+  }
   return (
-    <main className="shell">
-      <h1>Glovebox</h1>
-      <p>The model that can act never reads your email. The model that reads can never act.</p>
-    </main>
+    <div className="banner banner-replay">
+      <strong>Replay mode.</strong> No Firebase project is configured, so Reader outputs come from recorded fixtures and plans from a built-in planner. Every
+      security check, policy decision and proof below is the real code running in your browser.
+    </div>
+  );
+}
+
+export function App() {
+  const [raw, go] = useRoute();
+  const route = parseRoute(raw);
+  const active = NAV.find((n) => n.page === route.page) ?? NAV[0]!;
+  return (
+    <div className="app">
+      <nav className="sidebar" aria-label="Main">
+        <div className="brand">
+          <Mitt size={34} />
+          <div>
+            <div className="brand-name">Glovebox</div>
+            <div className="brand-tag">Hybrid AI that cannot be talked into it</div>
+          </div>
+        </div>
+        {NAV.map((n, i) => (
+          <div key={n.page}>
+            {n.section && n.section !== NAV[i - 1]?.section && <div className="nav-section">{n.section}</div>}
+            <a href={`#/${n.page}`} className={`nav-item ${n.page === active.page ? 'active' : ''}`}>
+              {n.label}
+            </a>
+          </div>
+        ))}
+        <div className="sidebar-foot">The model that can act never reads your email. The model that reads can never act.</div>
+      </nav>
+      <main className="main">
+        <ModeBanner />
+        {active.render(route, go)}
+      </main>
+    </div>
   );
 }
