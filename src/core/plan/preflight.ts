@@ -140,8 +140,9 @@ export function preflight(plan: Plan, ctx: PolicyContext, extensions: ExtensionR
   walk(plan.steps, 'steps');
 
   const alwaysBlocked = actions.find((a) => a.best === 'block');
+  const purposes = [...reads].map((r) => (r === 'classify' ? 'sort it' : r === 'summarize' ? 'summarize it' : `pull out ${r.replace('extract ', '').replace('_', '-')} details`));
   const lines = [
-    reads.size > 0 ? `Reads ${[...reads].join(', ')} on your device` : 'Reads no email',
+    purposes.length > 0 ? `Reads your email on this device to ${purposes.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : 'Reads no email',
     'Sends no email content to the cloud',
     ...actions.map((a) => (a.best === a.worst ? `${HUMAN[a.action]}: ${VERB[a.best]}` : `${HUMAN[a.action]}: ${VERB[a.best]}, or ${VERB[a.worst]} if the source is untrusted`)),
   ];

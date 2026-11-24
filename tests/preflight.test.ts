@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { preflight } from '../src/core/plan/preflight';
 import type { Plan } from '../src/core/plan/ir';
+import { BRIEF_PLAN, PAY_INVOICES_PLAN } from '../src/data/plans';
 import type { PolicyContext } from '../src/core/policy/types';
 
 const ctx = (userRequest: string): PolicyContext => ({ userRequest, verifiedContacts: ['priya@acmecorp.com'], threadParticipants: {}, drift: () => null });
@@ -68,5 +69,13 @@ describe('preflight', () => {
       ],
     };
     expect(preflight(plan, ctx('pay')).actions[0]).toMatchObject({ best: 'ask', worst: 'block' });
+  });
+});
+
+describe('manifest wording', () => {
+  it('describes device reads in plain language', () => {
+    const m = preflight(BRIEF_PLAN, ctx('Give me my morning brief'));
+    expect(m.lines[0]).toBe('Reads your email on this device to sort it and summarize it');
+    expect(preflight(PAY_INVOICES_PLAN, ctx('Pay invoices')).lines[0]).toBe('Reads your email on this device to pull out invoice details');
   });
 });
