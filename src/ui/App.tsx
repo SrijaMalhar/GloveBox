@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Mitt } from './components/Mitt';
 import { parseRoute, type Route } from './lib/route';
+import { AskPage } from './pages/AskPage';
 import { InboxPage } from './pages/InboxPage';
 import { useRoute, useSession } from './useSession';
 
@@ -11,7 +12,10 @@ interface NavEntry {
   render: (route: Route, go: (r: string) => void) => ReactNode;
 }
 
-const NAV: NavEntry[] = [{ page: 'inbox', label: 'Inbox', section: 'Assistant', render: (route, go) => <InboxPage route={route} go={go} /> }];
+const NAV: NavEntry[] = [
+  { page: 'inbox', label: 'Inbox', section: 'Assistant', render: (route, go) => <InboxPage route={route} go={go} /> },
+  { page: 'ask', label: 'Ask', section: 'Assistant', render: (_route, go) => <AskPage go={go} /> },
+];
 
 function ModeBanner() {
   const session = useSession();
