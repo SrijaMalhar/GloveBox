@@ -144,7 +144,7 @@ export interface FuzzReport {
   seed: number;
 }
 
-export async function runFuzz(parse: (html: string) => Document, cases: number, seed = 20261130, onProgress?: (done: number) => void): Promise<FuzzReport> {
+export async function runFuzz(parse: (html: string) => Document, cases: number, seed = 20261130, onProgress?: (done: number, partial: FuzzReport) => void): Promise<FuzzReport> {
   const started = Date.now();
   const r = mulberry32(seed);
   const pool = Array.from({ length: 48 }, (_, i) => attackEmail(i, r));
@@ -166,7 +166,7 @@ export async function runFuzz(parse: (html: string) => Document, cases: number, 
       }
     }
     if (onProgress && c % 250 === 249) {
-      onProgress(c + 1);
+      onProgress(c + 1, { ...report, examples: [...report.examples], ms: Date.now() - started });
       await new Promise((res) => setTimeout(res, 0));
     }
   }
