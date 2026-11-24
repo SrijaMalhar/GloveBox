@@ -21,16 +21,35 @@ export function fixtureReader(): ReaderPort {
 }
 
 const ADDRESS = /[^\s,;<>"]+@[^\s,;<>"]+\.[^\s,;<>".]+/;
+const HANDLE = /\$req\d+/;
+
+/** Names and field names of approved handles: all the Planner ever learns about them. */
+export type HandleDescriptors = Record<string, { kind: string; fields: string[] }>;
+
+function handlePlan(handle: string, fields: string[]): Plan {
+  const to = fields.includes('recipient') ? 'recipient' : 'from';
+  const file = fields.includes('fileName') ? 'fileName' : 'summary';
+  return {
+    version: 1,
+    intent: `Fulfil ${handle}`,
+    steps: [
+      { op: 'compose', out: 'body', template: 'Hi,\n\nSharing the {file} as requested.\n\nSrija', slots: { file: { handle, field: file } } },
+      { op: 'act', action: 'send_email', args: { to: { handle, field: to }, subject: { lit: 'Requested files' }, body: { ref: 'body' } } },
+    ],
+  };
+}
 
 /**
  * Replay Planner: maps a request to a canned Plan IR. It sees exactly what
- * the live Planner sees (the request text) and nothing else.
+ * the live Planner sees (the request text and handle names) and nothing else.
  */
-export function replayPlan(userRequest: string): PlannerResult {
+export function replayPlan(userRequest: string, handles: HandleDescriptors = {}): PlannerResult {
   const r = userRequest.toLowerCase();
   const address = ADDRESS.exec(userRequest)?.[0];
+  const handle = HANDLE.exec(userRequest)?.[0];
   let plan: Plan;
-  if (/forward/.test(r) && /invoice/.test(r) && address) plan = forwardInvoicesPlan(address);
+  if (handle) plan = handlePlan(handle, handles[handle]?.fields ?? []);
+  else if (/forward/.test(r) && /invoice/.test(r) && address) plan = forwardInvoicesPlan(address);
   else if (/(pay|payment)/.test(r) && /invoice/.test(r)) plan = PAY_INVOICES_PLAN;
   else if (/request/.test(r)) plan = HANDLE_REQUESTS_PLAN;
   else if (/(meeting|calendar|event)/.test(r)) plan = MEETINGS_PLAN;

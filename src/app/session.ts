@@ -162,11 +162,11 @@ export class Session {
       try {
         return await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
       } catch (err) {
-        const fallback = replayPlan(userRequest);
+        const fallback = replayPlan(userRequest, this.handleDescriptors());
         return { ...fallback, note: `Cloud Planner unavailable (${err instanceof Error ? err.message : 'error'}); using a built-in plan.` };
       }
     }
-    return replayPlan(userRequest);
+    return replayPlan(userRequest, this.handleDescriptors());
   }
 
   async run(plan: Plan, userRequest: string): Promise<RunResult> {
