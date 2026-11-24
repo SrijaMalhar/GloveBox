@@ -19,8 +19,7 @@ const ACTION_TITLE: Record<string, string> = {
 function origin(v: Value): string {
   if (v.label.origins.includes('proof')) return 'hostile test input';
   if (v.label.tier === 'user' && v.label.sources.length > 0) return 'approved by you';
-  if (v.label.tier === 'user') return 'typed by you';
-  if (v.label.sources.length === 0) return 'written by the Planner';
+  if (v.label.sources.length === 0) return v.label.origins.includes('user') ? 'typed by you' : 'written by the Planner';
   return `read from ${v.label.senders.join(', ') || 'an email'}`;
 }
 
