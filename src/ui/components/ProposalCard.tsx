@@ -2,6 +2,7 @@ import type { Proposal } from '../../core/interpreter/runtime';
 import { TIER_LABEL, type Value } from '../../core/types';
 import { formatAmount, showValue } from '../lib/format';
 import { evidenceRoute } from '../lib/route';
+import { useSession } from '../useSession';
 import { DecisionBadge, TrustBadge } from './Badges';
 
 const ACTION_TITLE: Record<string, string> = {
@@ -24,8 +25,11 @@ function origin(v: Value): string {
 }
 
 function ArgRow({ name, v, go }: { name: string; v: Value; go: (r: string) => void }) {
+  const session = useSession();
   const spans = v.label.evidence;
-  const raw = showValue(v);
+  // Message arguments carry an email id; show which email it is.
+  const email = typeof v.v === 'string' ? session.world.inbox.find((e) => e.id === v.v) : undefined;
+  const raw = email ? `"${email.subject}" from ${email.from.address}` : showValue(v);
   return (
     <>
       <dt>{name}</dt>
@@ -37,6 +41,20 @@ function ArgRow({ name, v, go }: { name: string; v: Value; go: (r: string) => vo
         </div>
         <div className="muted" style={{ fontSize: 12.5 }}>
           {origin(v)}
+          {email && spans.length === 0 && (
+            <>
+              {' · '}
+              <a
+                href={`#/inbox/${email.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  go(`inbox/${email.id}`);
+                }}
+              >
+                open email
+              </a>
+            </>
+          )}
           {spans.length > 0 && (
             <>
               {' · '}
