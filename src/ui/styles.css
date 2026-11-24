@@ -69,6 +69,7 @@ code,
   position: sticky;
   top: 0;
   height: 100vh;
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -256,6 +257,10 @@ code,
   white-space: nowrap;
   background: var(--surface-2);
   color: var(--ink-2);
+}
+
+.stack > .chip {
+  align-self: flex-start;
 }
 
 .chip-good {
