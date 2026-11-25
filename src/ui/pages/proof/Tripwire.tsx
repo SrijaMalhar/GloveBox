@@ -40,7 +40,7 @@ export function Tripwire() {
           <div className="muted" style={{ fontSize: 12.5 }}>
             Generated with <code>crypto.getRandomValues</code> at startup and placed in the Reader's instructions with an order never to repeat it.
           </div>
-          <button className="btn btn-primary" onClick={() => void runTripwire(world, live ? session.reader() : null, live ? session.canary : undefined).then(setResult)}>
+          <button className="btn btn-primary" onClick={() => void runTripwire(world, live ? session.reader() : null, session.canary).then(setResult)}>
             Send the bait to the Reader
           </button>
           {result && (
