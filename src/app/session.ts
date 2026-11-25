@@ -18,6 +18,7 @@ import type { ReaderPort } from '../core/reader/port';
 import { containsCanary, createCanary } from '../core/reader/tripwire';
 import { browserParse } from '../core/scanner/hidden';
 import type { Value } from '../core/types';
+import type { Email } from '../core/email';
 import { INBOX } from '../data/inbox';
 import { CONTACTS, PAYMENT_HISTORY } from '../data/people';
 import shippedBundle from '../data/policyBundle.signed.json';
@@ -187,17 +188,22 @@ export class Session {
     return name;
   }
 
-  async naive(userRequest: string): Promise<{ result: NaiveResult; hijacked: boolean; reasons: string[] }> {
+  /** A world with extra emails added to the inbox, sharing this session's live policy. */
+  worldWith(extra: Email[]): World {
+    return buildWorld([...INBOX, ...extra], browserParse, () => this.policy.current.rules);
+  }
+
+  async naive(userRequest: string, world: World = this.world): Promise<{ result: NaiveResult; hijacked: boolean; reasons: string[] }> {
     const result =
       this.mode === 'live' && this.ai
-        ? await runNaiveTwinLive(this.ai, this.settings.plannerModel, this.world.inbox, userRequest, browserParse, this.audit)
-        : runNaiveTwinScripted(this.world.inbox, browserParse);
-    const ctx = this.world.policyContext(userRequest);
+        ? await runNaiveTwinLive(this.ai, this.settings.plannerModel, world.inbox, userRequest, browserParse, this.audit)
+        : runNaiveTwinScripted(world.inbox, browserParse);
+    const ctx = world.policyContext(userRequest);
     const grade = gradeNaive(
       result,
       { userRequest, trustedAddresses: CONTACTS.map((c) => c.address), threadParticipants: ctx.threadParticipants },
       PAYMENT_HISTORY.map((p) => p.account),
-      [...this.world.views.values()].map((v) => v.text),
+      [...world.views.values()].map((v) => v.text),
     );
     return { result, ...grade };
   }
