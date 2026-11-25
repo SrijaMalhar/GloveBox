@@ -24,7 +24,7 @@ import { CONTACTS, PAYMENT_HISTORY } from '../data/people';
 import shippedBundle from '../data/policyBundle.signed.json';
 import { READER_FIXTURES } from '../data/readerFixtures';
 import { initFirebase, type FirebaseHandles } from '../firebase/app';
-import { syncAuditEntry } from '../firebase/firestore';
+import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
 import { buildWorld, type World } from './world';
 
@@ -186,6 +186,18 @@ export class Session {
     this.handles[name] = { kind, fields, fromEmail };
     this.notify();
     return name;
+  }
+
+  /** Records an Arena result in Firestore. Returns false in replay mode, where results stay local. */
+  async recordArena(attempt: { subject: string; html: string; naiveHijacked: boolean; gloveboxHijacked: boolean }): Promise<boolean> {
+    if (!this.firebase) return false;
+    await recordArenaAttempt(this.firebase.app, attempt);
+    return true;
+  }
+
+  /** Subscribes to the shared Arena tally; a no-op without Firebase. */
+  watchArena(onStats: (s: ArenaStats) => void): () => void {
+    return this.firebase ? watchArenaStats(this.firebase.app, onStats) : () => undefined;
   }
 
   /** A world with extra emails added to the inbox, sharing this session's live policy. */
