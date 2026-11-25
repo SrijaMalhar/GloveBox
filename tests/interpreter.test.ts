@@ -86,6 +86,36 @@ describe('runPlan', () => {
     expect(r.proposals[0]!.decisive[0]!.reason).toContain('accountNumber');
   });
 
+  it('keeps going when one email cannot fill a composed message', async () => {
+    const plan: Plan = {
+      version: 1,
+      intent: 'Handle requests in my unread mail',
+      steps: [
+        { op: 'select', out: 'mail', unreadOnly: true },
+        { op: 'extract', out: 'reqs', input: 'mail', kind: 'request' },
+        {
+          op: 'for_each',
+          input: 'reqs',
+          as: 'r',
+          body: [
+            { op: 'compose', out: 'body', template: 'Sharing {file}', slots: { file: { ref: 'r', field: 'fileName' } } },
+            { op: 'act', action: 'draft_reply', args: { message: { ref: 'r' }, body: { ref: 'body' } } },
+          ],
+        },
+      ],
+    };
+    const reader = scriptedReader({
+      extract: (e) => (e.id === 'inv1' ? { fileName: { value: 'Invoice INV-2291', quote: 'Invoice INV-2291 from Acme Corp' } } : {}),
+    });
+    const r = await runPlan(plan, makeEnv([attack, invoice], reader, 'Handle requests in my unread mail'));
+    expect(r.status).toBe('done');
+    expect(r.proposals).toHaveLength(2);
+    const [first, second] = r.proposals;
+    expect(first).toMatchObject({ decision: 'block', decisive: [{ rule: 'I4' }] });
+    expect(first!.decisive[0]!.reason).toContain('could not be composed');
+    expect(second!.decision).not.toBe('block');
+  });
+
   it('turns an injected recipient into a blocked proposal', async () => {
     const plan: Plan = {
       version: 1,

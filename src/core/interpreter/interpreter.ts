@@ -129,6 +129,7 @@ export async function runPlan(plan: Plan, env: InterpreterEnv): Promise<RunResul
     }
     const v = scope.get(e.ref);
     if (!v) throw new PlanError(`unknown variable "${e.ref}"`);
+    if (v.t === 'missing') throw new PlanError(v.reason);
     if (v.t === 'scalar') {
       if (e.field) throw new PlanError(`"${e.ref}" has no fields`);
       return v.val;
@@ -229,7 +230,16 @@ export async function runPlan(plan: Plan, env: InterpreterEnv): Promise<RunResul
           break;
         }
         case 'compose': {
-          const slots = Object.fromEntries(Object.entries(s.slots).map(([k, e]) => [k, evalExpr(e, scope)]));
+          let slots: Record<string, Value>;
+          try {
+            slots = Object.fromEntries(Object.entries(s.slots).map(([k, e]) => [k, evalExpr(e, scope)]));
+          } catch (err) {
+            if (!(err instanceof PlanError)) throw err;
+            // One email lacking a field must not stop the whole plan; any action using this text is blocked instead.
+            scope.set(s.out, { t: 'missing', reason: `"${s.out}" could not be composed: ${err.message}` });
+            trace.push({ kind: 'step', path, op: 'compose', detail: 'missing slot, action will fail closed' });
+            break;
+          }
           const text = s.template.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k: string) => (slots[k] ? String(slots[k]!.v) : m));
           scope.set(s.out, { t: 'scalar', val: value(text, joinLabels(plannerLabel(), ...Object.values(slots).map((v) => v.label))) });
           trace.push({ kind: 'step', path, op: 'compose', detail: `${Object.keys(slots).length} slot(s)` });

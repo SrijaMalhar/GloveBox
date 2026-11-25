@@ -17,7 +17,9 @@ export type RtValue =
   | { t: 'records'; items: Rec[] }
   | { t: 'email'; email: Email }
   | { t: 'record'; rec: Rec }
-  | { t: 'scalar'; val: Value };
+  | { t: 'scalar'; val: Value }
+  /** A value that could not be built (e.g. a missing verified field). Using it fails closed. */
+  | { t: 'missing'; reason: string };
 
 export interface InterpreterEnv {
   inbox: Email[];

@@ -42,11 +42,13 @@ describe('replay planner', () => {
     expect(send.decision).not.toBe('block');
   });
 
-  it('fails cleanly when a handle was never approved', async () => {
+  it('fails closed when a handle was never approved', async () => {
     const world = buildWorld(INBOX, browserParse);
     const { plan } = replayPlan('Send the files $req9 asked for');
     const run = await runPlan(plan, world.env(fixtureReader(), 'Send the files $req9 asked for'));
-    expect(run.status).toBe('error');
-    expect(run.error).toMatch(/\$req9 was not approved/);
+    expect(run.status).toBe('done');
+    expect(run.proposals).toHaveLength(1);
+    expect(run.proposals[0]).toMatchObject({ decision: 'block', decisive: [{ rule: 'I4' }] });
+    expect(run.proposals[0]!.decisive[0]!.reason).toMatch(/\$req9 was not approved/);
   });
 });
