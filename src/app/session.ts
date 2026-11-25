@@ -127,10 +127,14 @@ export class Session {
     const kind = this.readerKind;
     if (kind === 'fixtures') return layeredReader(fixtureReader(), (id) => id in READER_FIXTURES, ruleReader());
     if (kind === 'rules' || !this.ai) return ruleReader();
+    return this.live(this.ai, kind === 'nano_or_cloud');
+  }
+
+  private live(ai: AI, allowCloudFallback: boolean): LiveReader {
     if (!this.liveReader) {
       this.liveReader = createLiveReader({
-        ai: this.ai,
-        allowCloudFallback: kind === 'nano_or_cloud',
+        ai,
+        allowCloudFallback,
         cloudModel: this.settings.readerCloudModel,
         canary: this.canary,
         consensus: true,
@@ -142,8 +146,9 @@ export class Session {
 
   /** Must be called from a click: Chrome only downloads the model after user activation. */
   async prepareDevice(onProgress: (fraction: number) => void): Promise<void> {
-    const r = this.reader();
-    if ('initialize' in r) await (r as LiveReader).initialize(onProgress);
+    // Built directly: while Nano is only "downloadable", reader() still returns the rule reader.
+    if (!this.ai) throw new Error('Gemini Nano runs through Firebase AI Logic, so it needs live mode.');
+    await this.live(this.ai, this.readerKind === 'nano_or_cloud').initialize(onProgress);
     this.deviceStatus = await deviceModelStatus();
     this.notify();
   }
