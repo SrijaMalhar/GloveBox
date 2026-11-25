@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Mitt } from './components/Mitt';
 import { parseRoute, type Route } from './lib/route';
+import { ArenaPage } from './pages/ArenaPage';
 import { AskPage } from './pages/AskPage';
 import { InboxPage } from './pages/InboxPage';
 import { InvoicesPage } from './pages/InvoicesPage';
@@ -23,6 +24,7 @@ const NAV: NavEntry[] = [
   { page: 'requests', label: 'Requests', section: 'Assistant', render: (_route, go) => <RequestsPage go={go} /> },
   { page: 'proof', label: 'Proof Mode', section: 'Evidence', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', label: 'Scorecard', section: 'Evidence', render: () => <ScorecardPage /> },
+  { page: 'arena', label: 'Arena', section: 'Evidence', render: () => <ArenaPage /> },
 ];
 
 function ModeBanner() {
