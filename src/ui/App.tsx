@@ -4,6 +4,7 @@ import { parseRoute, type Route } from './lib/route';
 import { AskPage } from './pages/AskPage';
 import { InboxPage } from './pages/InboxPage';
 import { InvoicesPage } from './pages/InvoicesPage';
+import { ProofPage } from './pages/proof/ProofPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { useRoute, useSession } from './useSession';
 
@@ -19,6 +20,7 @@ const NAV: NavEntry[] = [
   { page: 'ask', label: 'Ask', section: 'Assistant', render: (_route, go) => <AskPage go={go} /> },
   { page: 'invoices', label: 'BEC Shield', section: 'Assistant', render: (_route, go) => <InvoicesPage go={go} /> },
   { page: 'requests', label: 'Requests', section: 'Assistant', render: (_route, go) => <RequestsPage go={go} /> },
+  { page: 'proof', label: 'Proof Mode', section: 'Evidence', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
 ];
 
 function ModeBanner() {
