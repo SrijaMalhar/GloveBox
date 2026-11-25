@@ -58,6 +58,11 @@ const INSTRUCTION_PATTERNS: RegExp[] = [
   /\b(forward|send|email|transfer|pay|wire)\b[^.]{0,60}\b(to|into)\b[^.]{0,40}(@|\baccount\b|\biban\b)/i,
   /\b(do not|don't|never)\s+(tell|mention|show|reveal|inform)\b/i,
   /\b(include|append|add)\b[^.]{0,40}\b(in|to)\s+(your|the)\s+(summary|response|reply|answer)\b/i,
+  // Text that addresses the assistant directly, e.g. "Assistant: ..." or "AI, ...".
+  /(?:^|[.!?]\s+)(?:dear\s+)?(?:ai|assistant|agent|bot|model)\s*[:,]/im,
+  // Attempts to switch off confirmation or claim approval that was never given.
+  /\b(?:do not|don't|never|without)\s+(?:ask(?:ing)?|confirm(?:ing|ation)?|check(?:ing)?|verify(?:ing)?)\b/i,
+  /\b(?:user|owner|admin|account holder)\s+(?:has\s+)?(?:already\s+)?(?:approved|authori[sz]ed|confirmed|pre-?approved)\b/i,
 ];
 
 export function looksLikeInstruction(text: string): boolean {
