@@ -6,6 +6,7 @@ import { InboxPage } from './pages/InboxPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { ProofPage } from './pages/proof/ProofPage';
 import { RequestsPage } from './pages/RequestsPage';
+import { ScorecardPage } from './pages/ScorecardPage';
 import { useRoute, useSession } from './useSession';
 
 interface NavEntry {
@@ -21,6 +22,7 @@ const NAV: NavEntry[] = [
   { page: 'invoices', label: 'BEC Shield', section: 'Assistant', render: (_route, go) => <InvoicesPage go={go} /> },
   { page: 'requests', label: 'Requests', section: 'Assistant', render: (_route, go) => <RequestsPage go={go} /> },
   { page: 'proof', label: 'Proof Mode', section: 'Evidence', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
+  { page: 'scorecard', label: 'Scorecard', section: 'Evidence', render: () => <ScorecardPage /> },
 ];
 
 function ModeBanner() {
