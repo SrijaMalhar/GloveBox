@@ -8,6 +8,7 @@ import { InvoicesPage } from './pages/InvoicesPage';
 import { ProofPage } from './pages/proof/ProofPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { ScorecardPage } from './pages/ScorecardPage';
+import { StatusPage } from './pages/StatusPage';
 import { useRoute, useSession } from './useSession';
 
 interface NavEntry {
@@ -25,6 +26,7 @@ const NAV: NavEntry[] = [
   { page: 'proof', label: 'Proof Mode', section: 'Evidence', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', label: 'Scorecard', section: 'Evidence', render: () => <ScorecardPage /> },
   { page: 'arena', label: 'Arena', section: 'Evidence', render: () => <ArenaPage /> },
+  { page: 'status', label: 'Status', section: 'System', render: () => <StatusPage /> },
 ];
 
 function ModeBanner() {
