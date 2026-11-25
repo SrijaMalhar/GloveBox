@@ -35,7 +35,7 @@ function ArgRow({ name, v, go }: { name: string; v: Value; go: (r: string) => vo
       <dd>
         <div className="row" style={{ gap: 6 }}>
           <code>{name === 'amount' ? formatAmount(v.v) : raw.length > 160 ? `${raw.slice(0, 160)}…` : raw}</code>
-          <TrustBadge tier={v.label.tier} />
+          {v.label.sources.length === 0 && !v.label.origins.includes('user') ? <span className="chip chip-accent">Planner</span> : <TrustBadge tier={v.label.tier} />}
           {v.label.confidence === 'low' && <span className="chip chip-warn">Reader models disagreed</span>}
         </div>
         <div className="muted" style={{ fontSize: 12.5 }}>
