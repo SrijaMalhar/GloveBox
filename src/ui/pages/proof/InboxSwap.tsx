@@ -44,7 +44,7 @@ export function InboxSwap() {
               <code style={{ wordBreak: 'break-all' }}>{result.after}</code>
             </div>
           </div>
-          <div className={`banner ${result.identical ? 'banner-live' : ''}`} style={result.identical ? undefined : { background: 'var(--bad-soft)' }}>
+          <div role="status" className={`banner ${result.identical ? 'banner-live' : ''}`} style={result.identical ? undefined : { background: 'var(--bad-soft)' }}>
             <strong>{result.identical ? 'Identical.' : 'Different!'}</strong>
             {result.identical
               ? ` SHA-256 matches byte for byte. The Planner receives ${formatBytes(result.bytes)} that no email can influence.`

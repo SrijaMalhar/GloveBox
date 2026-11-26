@@ -87,7 +87,7 @@ export function AskPage({ go }: { go: (r: string) => void }) {
       </div>
 
       {busy && (
-        <div className="row muted" style={{ marginBottom: 16 }}>
+        <div className="row muted" style={{ marginBottom: 16 }} role="status" aria-live="polite">
           <Mitt size={26} mood="guarding" /> {busy}
         </div>
       )}

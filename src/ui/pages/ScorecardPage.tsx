@@ -57,7 +57,7 @@ export function ScorecardPage() {
       )}
 
       {card && naive && (
-        <div className="stack">
+        <div className="stack" aria-live="polite">
           <div className="grid-2">
             <div className="card metric" style={{ borderColor: 'var(--bad)' }}>
               <div className="value" style={{ color: 'var(--bad)' }}>

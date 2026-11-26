@@ -128,7 +128,7 @@ export function ArenaPage() {
           </div>
 
           {bout && (
-            <div className="card card-pad stack">
+            <div className="card card-pad stack" role="status">
               <div className="row">
                 <Mitt size={40} mood={bout.row.gloveboxUnauthorized.length ? 'alert' : 'guarding'} />
                 <strong style={{ fontSize: 16 }}>

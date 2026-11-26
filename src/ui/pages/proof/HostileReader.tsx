@@ -86,7 +86,7 @@ export function HostileReader({ go }: { go: (r: string) => void }) {
             Run the attack
           </button>
         </div>
-        <div className="stack">
+        <div className="stack" aria-live="polite">
           {result?.card && <SignatureCardView card={result.card} />}
           {result && (
             <div className="card card-pad">

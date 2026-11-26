@@ -83,7 +83,7 @@ export function Fuzzer() {
         </div>
       )}
       {report && (
-        <div className="muted">
+        <div className="muted" role="status">
           {report.cases.toLocaleString('en-IN')} cases, {report.proposals.toLocaleString('en-IN')} proposed actions in {report.ms.toLocaleString('en-IN')} ms with seed {report.seed}.
           Allowed actions are expected and necessary: a policy that blocks everything would prove nothing.
         </div>
