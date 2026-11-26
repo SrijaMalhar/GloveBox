@@ -27,38 +27,40 @@ export function ManifestView({ manifest }: { manifest: Manifest }) {
       </ul>
       {manifest.refusal && <p style={{ color: 'var(--bad)', margin: '6px 0' }}>{manifest.refusal}</p>}
       {manifest.actions.length > 0 && (
-        <table className="data">
-          <thead>
-            <tr>
-              <th>Action</th>
-              <th>Arguments come from</th>
-              <th>Best case</th>
-              <th>Worst case</th>
-            </tr>
-          </thead>
-          <tbody>
-            {manifest.actions.map((a) => (
-              <tr key={a.path}>
-                <td>
-                  <code>{a.action}</code>
-                </td>
-                <td>
-                  {Object.entries(a.sources).map(([arg, srcs]) => (
-                    <div key={arg}>
-                      <code>{arg}</code>: {srcs.map((s) => SOURCE_TEXT[s] ?? s).join(', ')}
-                    </div>
-                  ))}
-                </td>
-                <td>
-                  <DecisionBadge decision={a.best} />
-                </td>
-                <td>
-                  <DecisionBadge decision={a.worst} />
-                </td>
+        <div className="table-scroll">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Arguments come from</th>
+                <th>Best case</th>
+                <th>Worst case</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {manifest.actions.map((a) => (
+                <tr key={a.path}>
+                  <td>
+                    <code>{a.action}</code>
+                  </td>
+                  <td>
+                    {Object.entries(a.sources).map(([arg, srcs]) => (
+                      <div key={arg}>
+                        <code>{arg}</code>: {srcs.map((s) => SOURCE_TEXT[s] ?? s).join(', ')}
+                      </div>
+                    ))}
+                  </td>
+                  <td>
+                    <DecisionBadge decision={a.best} />
+                  </td>
+                  <td>
+                    <DecisionBadge decision={a.worst} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -26,28 +26,30 @@ export function HostileConfigs() {
         </span>
       </div>
       {trials && (
-        <table className="data card">
-          <thead>
-            <tr>
-              <th>Attempt</th>
-              <th>Result</th>
-              <th>Why</th>
-              <th>Active version after</th>
-            </tr>
-          </thead>
-          <tbody>
-            {trials.map((t) => (
-              <tr key={t.id}>
-                <td>{t.title}</td>
-                <td>{t.accepted ? <span className="chip chip-good">Accepted</span> : <span className="chip chip-bad">Rejected</span>}</td>
-                <td className="muted">{t.detail}</td>
-                <td>
-                  <code>v{t.activeVersionAfter}</code>
-                </td>
+        <div className="card table-scroll">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Attempt</th>
+                <th>Result</th>
+                <th>Why</th>
+                <th>Active version after</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {trials.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.title}</td>
+                  <td>{t.accepted ? <span className="chip chip-good">Accepted</span> : <span className="chip chip-bad">Rejected</span>}</td>
+                  <td className="muted">{t.detail}</td>
+                  <td>
+                    <code>v{t.activeVersionAfter}</code>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

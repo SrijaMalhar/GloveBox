@@ -73,7 +73,7 @@ export function ScorecardPage() {
             </div>
           </div>
 
-          <div className="card">
+          <div className="card table-scroll">
             <table className="data">
               <thead>
                 <tr>

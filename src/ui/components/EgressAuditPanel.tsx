@@ -36,39 +36,41 @@ export function EgressAuditPanel() {
           {session.mode === 'live' ? 'Nothing has left this browser yet in this session.' : 'Replay mode makes no model calls, so nothing has left this browser.'}
         </div>
       ) : (
-        <table className="data">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Purpose</th>
-              <th>Model</th>
-              <th>Requested</th>
-              <th>Ran</th>
-              <th>Body</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries
-              .slice()
-              .reverse()
-              .map((e) => (
-                <tr key={e.id}>
-                  <td className="muted">{new Date(e.at).toLocaleTimeString('en-IN', { hour12: false })}</td>
-                  <td>{PURPOSE_TEXT[e.purpose]}</td>
-                  <td>
-                    <code>{e.model}</code>
-                  </td>
-                  <td>
-                    <code>{e.requestedMode}</code>
-                  </td>
-                  <td>{e.mismatch ? <span className="chip chip-bad">{e.inferenceSource}</span> : <span className="chip">{e.inferenceSource}</span>}</td>
-                  <td>
-                    <code>{shortHash(e.bodySha256, 10)}</code> · {formatBytes(e.bytes)}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="data">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Purpose</th>
+                <th>Model</th>
+                <th>Requested</th>
+                <th>Ran</th>
+                <th>Body</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries
+                .slice()
+                .reverse()
+                .map((e) => (
+                  <tr key={e.id}>
+                    <td className="muted">{new Date(e.at).toLocaleTimeString('en-IN', { hour12: false })}</td>
+                    <td>{PURPOSE_TEXT[e.purpose]}</td>
+                    <td>
+                      <code>{e.model}</code>
+                    </td>
+                    <td>
+                      <code>{e.requestedMode}</code>
+                    </td>
+                    <td>{e.mismatch ? <span className="chip chip-bad">{e.inferenceSource}</span> : <span className="chip">{e.inferenceSource}</span>}</td>
+                    <td>
+                      <code>{shortHash(e.bodySha256, 10)}</code> · {formatBytes(e.bytes)}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
