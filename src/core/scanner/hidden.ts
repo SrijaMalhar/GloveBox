@@ -141,11 +141,10 @@ export function scanHtml(html: string, parse: (html: string) => Document): ScanR
         if (ctx.hiddenBy.length === 0) visibleParts.push(text);
         return;
       }
+      // Report every technique in use, not just the first: attackers stack them (white text at 1px).
       const reasons = [...ctx.hiddenBy];
-      if (reasons.length === 0) {
-        const fg = blend(ctx.color, ctx.background);
-        if (contrastRatio(fg, ctx.background) < 1.5) reasons.push('low_contrast');
-      }
+      const fg = blend(ctx.color, ctx.background);
+      if (contrastRatio(fg, ctx.background) < 1.5) reasons.push('low_contrast');
       if (reasons.length === 0) visibleParts.push(text);
       else raw.push({ text: text.trim(), reasons });
       return;
