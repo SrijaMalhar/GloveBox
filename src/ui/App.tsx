@@ -62,6 +62,9 @@ export function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
+        Skip to content
+      </a>
       <nav className="sidebar" aria-label="Main">
         <div className="brand">
           <Mitt size={34} />
@@ -82,7 +85,7 @@ export function App() {
         </div>
         <div className="sidebar-foot">The model that can act never reads your email. The model that reads can never act.</div>
       </nav>
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <ModeBanner />
         {active.render(route, go)}
       </main>
