@@ -62,14 +62,16 @@ export function App() {
             <div className="brand-tag">Hybrid AI that cannot be talked into it</div>
           </div>
         </div>
-        {NAV.map((n, i) => (
-          <div key={n.page}>
-            {n.section && n.section !== NAV[i - 1]?.section && <div className="nav-section">{n.section}</div>}
-            <a href={`#/${n.page}`} className={`nav-item ${n.page === active.page ? 'active' : ''}`}>
-              {n.label}
-            </a>
-          </div>
-        ))}
+        <div className="nav">
+          {NAV.map((n, i) => (
+            <div key={n.page} className="nav-entry">
+              {n.section && n.section !== NAV[i - 1]?.section && <div className="nav-section">{n.section}</div>}
+              <a href={`#/${n.page}`} className={`nav-item ${n.page === active.page ? 'active' : ''}`} aria-current={n.page === active.page ? 'page' : undefined}>
+                {n.label}
+              </a>
+            </div>
+          ))}
+        </div>
         <div className="sidebar-foot">The model that can act never reads your email. The model that reads can never act.</div>
       </nav>
       <main className="main">

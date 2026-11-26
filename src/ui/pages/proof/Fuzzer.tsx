@@ -59,7 +59,7 @@ export function Fuzzer() {
         </div>
       )}
       {shown && (
-        <div className="grid-3" style={{ gridTemplateColumns: 'repeat(5, minmax(0, 1fr))' }}>
+        <div className="grid-5">
           <div className="card metric">
             <div className="value">{done.toLocaleString('en-IN')}</div>
             <div className="label">attack cases</div>

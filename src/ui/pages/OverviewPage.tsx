@@ -33,7 +33,7 @@ export function OverviewPage({ go }: { go: (r: string) => void }) {
   const session = useSession();
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <div className="card card-pad" style={{ display: 'flex', gap: 24, alignItems: 'center', padding: '24px 28px' }}>
+      <div className="card card-pad hero">
         <Mitt size={110} />
         <div className="stack" style={{ gap: 8 }}>
           <h1 style={{ margin: 0, fontSize: 28, letterSpacing: '-0.02em' }}>An email agent that stays safe when its models do not.</h1>

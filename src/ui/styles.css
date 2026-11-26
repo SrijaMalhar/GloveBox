@@ -98,6 +98,12 @@ code,
   color: var(--ink-3);
 }
 
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .nav-item {
   display: flex;
   align-items: center;
@@ -193,6 +199,19 @@ code,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hero {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 28px;
 }
 
 .stack {
@@ -674,15 +693,50 @@ table.data th {
     background: none;
   }
   .sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-width: 0;
     height: auto;
+    padding: 10px 12px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    padding: 0 4px 8px;
+  }
+  /* One scrollable row of pages instead of a wrapped jumble of sections. */
+  .nav {
     flex-direction: row;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+  .nav-section,
+  .sidebar-foot {
+    display: none;
+  }
+  .nav-item {
+    white-space: nowrap;
+    padding: 6px 10px;
   }
   .inbox,
   .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;
+  }
+  .grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px;
+  }
+  .page-head {
+    flex-direction: column;
+    align-items: stretch;
   }
   .main {
     padding: 18px;
