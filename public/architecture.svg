@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="t d">
+  <title id="t">Glovebox architecture</title>
+  <desc id="d">The cloud Planner sees only the user's request and returns a plan. On the device, emails are scored, scanned and read by Gemini Nano, every extracted field must quote the visible email, and a deterministic interpreter runs the plan under a signed policy that decides allow, ask or block.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4f4c45"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #1d1b17; }
+      .band { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; fill: #4f4c45; }
+      .h { font-size: 15px; font-weight: 700; }
+      .s { font-size: 12px; fill: #4f4c45; }
+      .lbl { font-size: 11.5px; fill: #4f4c45; font-style: italic; }
+      .box { fill: #ffffff; stroke: #c9c5bb; stroke-width: 1.5; }
+      .ai { fill: #ffffff; stroke: #2f5bd3; stroke-width: 2.5; }
+      .guard { fill: #ffffff; stroke: #1f7a4d; stroke-width: 2; }
+      .edge { stroke: #4f4c45; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Bands -->
+  <rect x="20" y="20" width="1160" height="200" rx="16" fill="#e9eefb"/>
+  <text x="40" y="47" class="band">CLOUD · FIREBASE AI LOGIC</text>
+  <rect x="20" y="290" width="1160" height="330" rx="16" fill="#f1efe9"/>
+  <text x="40" y="606" class="band">THIS DEVICE · YOUR BROWSER</text>
+
+  <!-- Egress firewall -->
+  <line x1="20" y1="255" x2="1180" y2="255" stroke="#b42318" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="610" y="242" width="560" height="26" rx="13" fill="#fbe8e6"/>
+  <text x="890" y="260" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b42318">Egress firewall: nothing derived from email may enter a Planner request</text>
+
+  <!-- Cloud boxes -->
+  <rect x="230" y="68" width="270" height="118" rx="12" class="ai"/>
+  <text x="248" y="94" class="h">Planner</text>
+  <text x="248" y="114" class="s">Gemini 3.7 Flash · ONLY_IN_CLOUD</text>
+  <text x="248" y="138" class="s">Sees your request, the action grammar</text>
+  <text x="248" y="154" class="s">and names of approved handles.</text>
+  <text x="248" y="174" class="s" font-weight="700" fill="#2f5bd3">Never sees an email.</text>
+
+  <rect x="560" y="68" width="270" height="118" rx="12" class="guard"/>
+  <text x="578" y="94" class="h">Remote Config</text>
+  <text x="578" y="114" class="s">Ed25519-signed policy bundles</text>
+  <text x="578" y="138" class="s">Can tighten the policy.</text>
+  <text x="578" y="154" class="s">Cannot loosen it, forge it</text>
+  <text x="578" y="170" class="s">or roll it back.</text>
+
+  <rect x="890" y="68" width="270" height="118" rx="12" class="box"/>
+  <text x="908" y="94" class="h">Firestore + App Check</text>
+  <text x="908" y="114" class="s">reCAPTCHA Enterprise attestation</text>
+  <text x="908" y="138" class="s">Arena tally across all visitors</text>
+  <text x="908" y="154" class="s">Egress audit metadata only:</text>
+  <text x="908" y="170" class="s">hash, size, where each call ran</text>
+
+  <!-- Device row 1: reading pipeline -->
+  <rect x="230" y="350" width="120" height="88" rx="12" class="box"/>
+  <text x="248" y="378" class="h">Inbox</text>
+  <text x="248" y="396" class="s">raw HTML,</text>
+  <text x="248" y="412" class="s">as received</text>
+
+  <rect x="375" y="350" width="185" height="88" rx="12" class="guard"/>
+  <text x="391" y="376" class="h">Sender trust</text>
+  <text x="391" y="396" class="s">DMARC · lookalike domains</text>
+  <text x="391" y="412" class="s">display names · bank drift</text>
+
+  <rect x="585" y="350" width="185" height="88" rx="12" class="guard"/>
+  <text x="601" y="376" class="h">X-ray scanner</text>
+  <text x="601" y="396" class="s">hidden CSS · tiny or</text>
+  <text x="601" y="412" class="s">invisible text · Unicode tags</text>
+
+  <rect x="795" y="350" width="185" height="88" rx="12" class="ai"/>
+  <text x="811" y="376" class="h">Reader</text>
+  <text x="811" y="396" class="s">Gemini Nano, on this device</text>
+  <text x="811" y="412" class="s">ONLY_ON_DEVICE · no tools</text>
+  <text x="811" y="428" class="s">schema-locked JSON output</text>
+
+  <rect x="1005" y="350" width="155" height="88" rx="12" class="guard"/>
+  <text x="1021" y="376" class="h">Evidence check</text>
+  <text x="1021" y="396" class="s">every field must quote</text>
+  <text x="1021" y="412" class="s">the visible email</text>
+
+  <path d="M350 394 H371" class="edge" marker-end="url(#a)"/>
+  <path d="M560 394 H581" class="edge" marker-end="url(#a)"/>
+  <path d="M770 394 H791" class="edge" marker-end="url(#a)"/>
+  <path d="M980 394 H1001" class="edge" marker-end="url(#a)"/>
+  <text x="787" y="342" text-anchor="middle" class="lbl">visible text only</text>
+
+  <!-- Device row 2: acting pipeline -->
+  <rect x="40" y="490" width="160" height="80" rx="12" class="box"/>
+  <text x="58" y="518" class="h">Your request</text>
+  <text x="58" y="538" class="s">"Prepare this week's</text>
+  <text x="58" y="554" class="s">invoice payments"</text>
+
+  <rect x="230" y="490" width="290" height="80" rx="12" class="box"/>
+  <text x="248" y="516" class="h">Interpreter</text>
+  <text x="248" y="536" class="s">Runs the Plan IR deterministically and</text>
+  <text x="248" y="552" class="s">labels every value with where it came from</text>
+
+  <rect x="550" y="490" width="290" height="80" rx="12" class="guard"/>
+  <text x="568" y="516" class="h">Policy</text>
+  <text x="568" y="536" class="s">Core rules I1 to I4 + signed extensions</text>
+  <text x="568" y="552" class="s">allow &lt; ask &lt; block · strictest wins</text>
+
+  <rect x="870" y="490" width="290" height="80" rx="12" class="box"/>
+  <text x="888" y="516" class="h">Decision cards</text>
+  <text x="888" y="536" class="s">Each argument traced to its source</text>
+  <text x="888" y="552" class="s">You approve. Nothing sends itself.</text>
+
+  <path d="M520 530 H546" class="edge" marker-end="url(#a)"/>
+  <path d="M840 530 H866" class="edge" marker-end="url(#a)"/>
+
+  <!-- Cross-band edges -->
+  <path d="M120 490 V127 H226" class="edge" marker-end="url(#a)"/>
+  <text x="128" y="236" class="lbl">your words only</text>
+
+  <path d="M362 186 V486" class="edge" marker-end="url(#a)"/>
+  <text x="370" y="236" class="lbl">Plan IR (JSON)</text>
+
+  <path d="M572 186 V486" class="edge" marker-end="url(#a)" stroke-dasharray="5 4"/>
+  <text x="580" y="236" class="lbl">signed bundle</text>
+
+  <path d="M1082 438 V463 H440 V486" class="edge" marker-end="url(#a)"/>
+  <text x="760" y="457" text-anchor="middle" class="lbl">verified fields with provenance labels</text>
+</svg>
