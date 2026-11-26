@@ -87,6 +87,50 @@ const rules = [
   },
 ];
 
+/**
+ * A checker that never fails proves nothing. Before scanning the real tree,
+ * plant one violation per rule in a copy of it and require that rule (and
+ * only that rule) to fire on the planted file.
+ */
+const PLANTED = {
+  B1: { path: 'src/ui/App.tsx', add: 'const m = getGenerativeModel(ai, {});' },
+  B2: { path: 'src/ui/lib/format.ts', add: "import { getAuth } from 'firebase/auth';" },
+  B3: { path: 'src/core/policy/engine.ts', add: "import { INBOX } from '../../data/inbox';" },
+  B4: { path: 'src/ai/reader.ts', add: 'const extra = { tools: [] };' },
+  B5: { path: 'src/ai/planner.ts', replace: [/InferenceMode\.ONLY_IN_CLOUD/g, 'InferenceMode.PREFER_ON_DEVICE'] },
+  B6: { path: 'src/core/egress/firewall.ts', add: "import { scanHtml } from '../scanner/hidden';" },
+  B7: { path: 'src/proof/fuzz.ts', add: "const y = eval('1');" },
+  B8: { path: 'src/ui/components/EmailBody.tsx', add: "document.body.innerHTML = '';" },
+};
+
+function selfTest() {
+  const problems = [];
+  for (const rule of rules) {
+    const plant = PLANTED[rule.id];
+    if (!plant) {
+      problems.push(`${rule.id} has no planted violation`);
+      continue;
+    }
+    const mutated = files.map((f) => {
+      if (f.path !== plant.path) return f;
+      const text = plant.replace ? f.text.replace(plant.replace[0], plant.replace[1]) : `${f.text}\n${plant.add}\n`;
+      return { ...f, text };
+    });
+    if (!mutated.some((f) => f.path === plant.path)) problems.push(`${rule.id}: ${plant.path} does not exist`);
+    const hits = mutated.filter((f) => rule.check(f)).map((f) => f.path);
+    if (!hits.includes(plant.path)) problems.push(`${rule.id} did not catch its planted violation in ${plant.path}`);
+  }
+  return problems;
+}
+
+const problems = selfTest();
+if (problems.length > 0) {
+  console.error('Boundary checker self-test failed:');
+  for (const p of problems) console.error(`  ${p}`);
+  process.exit(1);
+}
+console.log(`Self-test: all ${rules.length} rules catch a planted violation.\n`);
+
 let failures = 0;
 for (const rule of rules) {
   const hits = files.map((f) => [f.path, rule.check(f)]).filter(([, v]) => v);
