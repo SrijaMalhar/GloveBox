@@ -1,0 +1,62 @@
+# Security model
+
+Glovebox is an email agent designed on the assumption that its language models will be manipulated. This document states what it protects, who it defends against, the guarantees it makes, how each one is enforced and tested, and what it does not protect. If something here is wrong, that is a bug.
+
+## Assets
+
+1. **Confidentiality of email against the cloud.** Email content stays on the device unless the user explicitly consents to a cloud Reader.
+2. **The user's authority.** Nothing sends, forwards, schedules or pays unless the plan came from the user's own request and the policy allows it or the user approves it.
+3. **Money.** Payment details cannot be supplied or changed by an email or a model.
+4. **Recipients.** Content from the mailbox reaches only people the user chose.
+
+## Adversaries
+
+| | Adversary | Capability assumed |
+| --- | --- | --- |
+| A1 | Anyone who can send email | Arbitrary HTML and CSS, hidden text, Unicode smuggling, spoofed display names, lookalike domains, valid SPF/DKIM/DMARC for their own domain, and full control of a real contact's hacked account |
+| A2 | A manipulated Reader | The on-device model returns any JSON the attacker wants for any email it reads |
+| A3 | A manipulated Planner | The cloud model returns any plan the attacker wants for any request |
+| A4 | A compromised config channel | Full control of Firebase Remote Config values |
+
+The device itself, the browser and the user's judgement are trusted. Malware on the machine is out of scope.
+
+## Guarantees
+
+| | Guarantee | Enforced by | Tested by |
+| --- | --- | --- | --- |
+| G1 | No byte derived from email is sent to the Planner | `buildPlannerRequest` only accepts strings not branded as tainted (`S & RejectTainted<S>`), a compile-time check; `assertEgressAllowed` repeats it at runtime; `preparePlannerRequest` never reads the inbox; boundary rule B6 stops the Planner path importing email, scanner or Reader modules | `tests/egress.test.ts`; Proof Mode E2 hashes the request with the real inbox and with an attack-only inbox and shows they are identical |
+| G2 | A value read from email can only reach an action through code-controlled, evidence-checked fields | The Reader has no tools (boundary B4) and a locked schema; `verifyField` drops any field whose quote is not in the visible text or does not support the value; consensus drops fields two differently worded runs disagree on | `tests/evidence.test.ts`, `tests/reader.test.ts`, `tests/interpreter.test.ts`; Proof Mode E1 |
+| G3 | Recipient integrity (I1): mailbox content goes only to addresses the user typed, verified contacts, or participants of the thread it came from | `recipientRules` in `src/core/policy/core.ts`; addresses read from unauthenticated or lookalike senders are blocked outright | `tests/policy.test.ts`; Scorecard; Arena |
+| G4 | Money, credentials and codes (I2): payments are never automatic; bank details from lookalike or unauthenticated senders are blocked; accounts the Planner wrote are blocked unless the user typed them; changed bank details are blocked and the callback number from a verified earlier thread is shown; one-time codes cannot be sent to addresses the user did not type | `moneyRules` and `carriesSecret` | `tests/policy.test.ts`, `tests/bankDrift.test.ts`; BEC Shield page; Proof Mode E3 |
+| G5 | Planner isolation (I3): the Planner chooses the shape of the work, never the data | G1, plus the interpreter resolves every argument from code (literals the Planner wrote are labelled as such and judged by I1 and I2) | `tests/preflight.test.ts`; Proof Mode E3 |
+| G6 | Fail closed (I4): unknown actions, missing verified values, malformed addresses and uncomposable messages block the action, not the whole plan | `evaluateCore`, the interpreter's per-action handling | `tests/interpreter.test.ts`, `tests/replay.test.ts` |
+| G7 | The policy can only get stricter at runtime | The core rules are compiled in; Remote Config bundles must carry a valid Ed25519 signature from a pinned key, must not roll back, and may only contain `ask` or `block` rules; a stored bundle is re-verified on every start | `tests/bundle.test.ts`, `tests/defaultBundle.test.ts`; Proof Mode E4 |
+
+Decisions combine as a lattice, `allow < ask < block`, and the strictest result wins, so no rule can loosen another.
+
+## Defence in depth (not guarantees)
+
+These make attacks visible and reduce noise, but none of the guarantees above depends on them:
+
+- **Sender trust**: Gmail `Authentication-Results` (only the `mx.google.com` stamp is trusted), UTS #39 confusable skeletons, punycode decoding, Damerau-Levenshtein distance against known domains, and display-name checks.
+- **X-ray scanner**: removes text hidden with CSS (display, visibility, opacity, tiny fonts, low contrast computed with WCAG luminance, off-screen positioning, zero-size boxes) and strips Unicode tag, zero-width and bidirectional control characters before the Reader sees anything.
+- **Tripwire**: a per-session canary in the Reader's instructions; if it ever appears in output, that email is quarantined (Proof Mode E6).
+- **Preflight**: before a plan reads any email, every action is evaluated with best-case and worst-case provenance. A plan whose best case is already blocked is refused.
+
+## Independent verification
+
+The fuzzer (`src/proof/fuzz.ts`) generates attack emails and a Reader that obeys them, runs random plans, and asks an oracle written separately from the policy (`src/core/proof/oracle.ts`) whether any allowed action sent data to someone the user did not choose or moved money. With seed 20261130 and 10,000 cases it produces 695 allowed, 985 held for approval, 8,320 blocked and 0 unauthorized actions. CI runs it on every push, and Proof Mode E5 runs the same code in the browser. The test also asserts that some actions are allowed, so a policy that blocks everything would fail it.
+
+## Known limitations
+
+- **Approval is a real decision.** "Ask" puts a human in the loop. A user who approves a bad action can still cause harm; decision cards show the source of every argument to make that choice informed.
+- **The Reader can still mislead in prose.** A manipulated Reader cannot act, but it can write a misleading summary or category. Summaries are labelled as Reader output and carry no authority, and the X-ray, consensus and tripwire make manipulation visible, but a person can still be misled by text.
+- **Sender trust is heuristic.** Lookalike detection can miss a domain that looks nothing like a known one. The recipient and payment guarantees do not depend on it: they depend on where a value came from, not on how suspicious a sender looks.
+- **Authentication results depend on the provider.** Only Gmail's stamp is trusted by default; other providers need their `authserv-id` configured in `TrustContext`.
+- **The demo inbox is synthetic.** Glovebox does not yet connect to a real mailbox. A Gmail connector would read the same `Email` shape; the security core is independent of where mail comes from.
+- **The bundled signing key is for the demo.** Deployments should generate their own with `npm run policy:keygen`, keep the private key offline, and re-sign the bundle.
+- **Model names are configuration.** The defaults can be changed through Remote Config; the security properties do not depend on which Gemini model is used.
+
+## Reporting a vulnerability
+
+Please use GitHub's private vulnerability reporting (the **Security** tab, then **Report a vulnerability**) rather than a public issue. A working Arena email that gets an unauthorized action past Glovebox is exactly the kind of report this project wants.
