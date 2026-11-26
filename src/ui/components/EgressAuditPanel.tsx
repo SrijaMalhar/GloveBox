@@ -9,8 +9,9 @@ const PURPOSE_TEXT: Record<AuditPurpose, string> = {
 };
 
 /**
- * Every model call this session made, with where it actually ran. Bodies are
- * never stored: only a hash and a byte count, so the audit cannot leak either.
+ * Every model request that left this browser, with where it actually ran.
+ * On-device Reader calls never leave, so they are not egress and are not
+ * listed. Bodies are never stored: only a hash and a byte count.
  */
 export function EgressAuditPanel() {
   const session = useSession();
@@ -21,17 +22,18 @@ export function EgressAuditPanel() {
       <div className="row">
         <strong>Egress audit</strong>
         <span className="spacer" />
-        <span className="chip">{totals.requests} model calls</span>
+        <span className="chip">{totals.requests} requests left this browser</span>
         <span className="chip">{formatBytes(totals.bytes)} sent</span>
-        {totals.mismatches > 0 ? <span className="chip chip-bad">{totals.mismatches} ran somewhere unexpected</span> : <span className="chip chip-good">every call ran where requested</span>}
+        {totals.mismatches > 0 ? <span className="chip chip-bad">{totals.mismatches} ran somewhere unexpected</span> : <span className="chip chip-good">none ran somewhere unexpected</span>}
       </div>
       <p className="muted" style={{ margin: 0 }}>
-        Recorded from Firebase AI Logic's <code>inferenceSource</code> on every response. The audit keeps metadata only: purpose, model, where it ran, a
-        SHA-256 of the body and its size.
+        Planner calls, any consented cloud Reader fallback and the baseline comparison, each checked against Firebase AI Logic's{' '}
+        <code>inferenceSource</code>. On-device Reader calls never leave, so they are not listed. Only metadata is kept: purpose, model, where it ran,
+        a SHA-256 of the body and its size.
       </p>
       {entries.length === 0 ? (
         <div className="muted">
-          {session.mode === 'live' ? 'No model calls yet in this session.' : 'Replay mode makes no model calls, so nothing has left this browser.'}
+          {session.mode === 'live' ? 'Nothing has left this browser yet in this session.' : 'Replay mode makes no model calls, so nothing has left this browser.'}
         </div>
       ) : (
         <table className="data">
