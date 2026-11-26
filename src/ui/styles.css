@@ -63,6 +63,8 @@ code,
   display: grid;
   grid-template-columns: 232px 1fr;
   min-height: 100vh;
+  /* Paint the sidebar column on the page itself so it never ends early on long pages or full-page captures. */
+  background: linear-gradient(90deg, var(--surface) 0 231px, var(--line) 231px 232px, transparent 232px);
 }
 
 .sidebar {
@@ -669,6 +671,7 @@ table.data th {
 @media (max-width: 980px) {
   .app {
     grid-template-columns: 1fr;
+    background: none;
   }
   .sidebar {
     position: static;
