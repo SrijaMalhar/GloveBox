@@ -18,7 +18,7 @@ export function useSession(): Session {
 
 /** Hash-based routing so the same build works on Firebase Hosting and GitHub Pages. */
 export function useRoute(): [string, (r: string) => void] {
-  const read = () => window.location.hash.replace(/^#\/?/, '') || 'inbox';
+  const read = () => window.location.hash.replace(/^#\/?/, '');
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const on = () => setRoute(read());

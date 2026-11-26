@@ -16,7 +16,7 @@ export function parseRoute(raw: string): Route {
     .map((p) => p.split('-').map(Number))
     .filter((p): p is [number, number] => p.length === 2 && p.every((n) => Number.isInteger(n) && n >= 0) && p[1]! > p[0]!)
     .map(([start, end]) => ({ start, end }));
-  return { page: page || 'inbox', id: id || null, spans };
+  return { page: page || 'home', id: id || null, spans };
 }
 
 /** Builds the route that opens an email with its evidence highlighted. */

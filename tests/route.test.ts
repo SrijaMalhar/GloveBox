@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { evidenceRoute, parseRoute } from '../src/ui/lib/route';
 
 describe('routes', () => {
-  it('defaults to the inbox', () => {
-    expect(parseRoute('')).toEqual({ page: 'inbox', id: null, spans: [] });
-    expect(parseRoute('#/')).toEqual({ page: 'inbox', id: null, spans: [] });
+  it('defaults to the overview', () => {
+    expect(parseRoute('')).toEqual({ page: 'home', id: null, spans: [] });
+    expect(parseRoute('#/')).toEqual({ page: 'home', id: null, spans: [] });
   });
 
   it('reads the page and item', () => {

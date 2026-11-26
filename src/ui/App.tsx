@@ -5,6 +5,7 @@ import { ArenaPage } from './pages/ArenaPage';
 import { AskPage } from './pages/AskPage';
 import { InboxPage } from './pages/InboxPage';
 import { InvoicesPage } from './pages/InvoicesPage';
+import { OverviewPage } from './pages/OverviewPage';
 import { ProofPage } from './pages/proof/ProofPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { ScorecardPage } from './pages/ScorecardPage';
@@ -19,6 +20,7 @@ interface NavEntry {
 }
 
 const NAV: NavEntry[] = [
+  { page: 'home', label: 'Overview', section: 'Glovebox', render: (_route, go) => <OverviewPage go={go} /> },
   { page: 'inbox', label: 'Inbox', section: 'Assistant', render: (route, go) => <InboxPage route={route} go={go} /> },
   { page: 'ask', label: 'Ask', section: 'Assistant', render: (_route, go) => <AskPage go={go} /> },
   { page: 'invoices', label: 'BEC Shield', section: 'Assistant', render: (_route, go) => <InvoicesPage go={go} /> },
