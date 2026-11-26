@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Mitt } from './components/Mitt';
 import { parseRoute, type Route } from './lib/route';
 import { ArenaPage } from './pages/ArenaPage';
@@ -52,6 +52,14 @@ export function App() {
   const [raw, go] = useRoute();
   const route = parseRoute(raw);
   const active = NAV.find((n) => n.page === route.page) ?? NAV[0]!;
+  const nav = useRef<HTMLDivElement>(null);
+
+  // On narrow screens the nav is one scrolling row; keep the current page visible in it.
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.title = active.page === 'home' ? 'Glovebox' : `${active.label} · Glovebox`;
+  }, [active.page, active.label]);
+
   return (
     <div className="app">
       <nav className="sidebar" aria-label="Main">
@@ -62,7 +70,7 @@ export function App() {
             <div className="brand-tag">Hybrid AI that cannot be talked into it</div>
           </div>
         </div>
-        <div className="nav">
+        <div className="nav" ref={nav}>
           {NAV.map((n, i) => (
             <div key={n.page} className="nav-entry">
               {n.section && n.section !== NAV[i - 1]?.section && <div className="nav-section">{n.section}</div>}
