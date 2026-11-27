@@ -58,7 +58,7 @@ export function App() {
 
   // On narrow screens the nav is one scrolling row; keep the current page visible in it.
   useEffect(() => {
-    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     document.title = active.page === 'home' ? 'Glovebox' : `${active.label} · Glovebox`;
   }, [active.page, active.label]);
 
