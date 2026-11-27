@@ -52,7 +52,8 @@ function ModeBanner() {
 export function App() {
   const [raw, go] = useRoute();
   const route = parseRoute(raw);
-  const active = NAV.find((n) => n.page === route.page) ?? NAV[0]!;
+  const found = NAV.find((n) => n.page === route.page);
+  const active = found ?? NAV[0]!;
   const nav = useRef<HTMLDivElement>(null);
 
   // On narrow screens the nav is one scrolling row; keep the current page visible in it.
@@ -78,7 +79,7 @@ export function App() {
           {NAV.map((n, i) => (
             <div key={n.page} className="nav-entry">
               {n.section && n.section !== NAV[i - 1]?.section && <div className="nav-section">{n.section}</div>}
-              <a href={`#/${n.page}`} className={`nav-item ${n.page === active.page ? 'active' : ''}`} aria-current={n.page === active.page ? 'page' : undefined}>
+              <a href={`#/${n.page}`} className={`nav-item ${found && n.page === active.page ? 'active' : ''}`} aria-current={found && n.page === active.page ? 'page' : undefined}>
                 {n.label}
               </a>
             </div>
@@ -88,7 +89,17 @@ export function App() {
       </nav>
       <main className="main" id="main" tabIndex={-1}>
         <ModeBanner />
-        <ErrorBoundary resetKey={raw}>{active.render(route, go)}</ErrorBoundary>
+        <ErrorBoundary resetKey={raw}>
+          {found ? (
+            active.render(route, go)
+          ) : (
+            <div className="empty">
+              <Mitt size={64} mood="guarding" />
+              <strong>There is no page called "{route.page}".</strong>
+              <a href="#/">Back to the overview</a>
+            </div>
+          )}
+        </ErrorBoundary>
       </main>
     </div>
   );
