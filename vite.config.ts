@@ -12,7 +12,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.{ts,tsx}'],
     // DOM-dependent suites opt in with a `// @vitest-environment jsdom` header.
     testTimeout: 60_000,
   },
