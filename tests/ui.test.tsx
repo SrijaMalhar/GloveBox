@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { Session } from '../src/app/session';
+import { App } from '../src/ui/App';
+import { ErrorBoundary } from '../src/ui/components/ErrorBoundary';
+import { SessionProvider } from '../src/ui/useSession';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let session: Session;
+let root: Root | null = null;
+let host: HTMLDivElement;
+
+beforeAll(async () => {
+  session = await Session.create();
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  root = null;
+  host?.remove();
+});
+
+async function render(node: React.ReactNode) {
+  host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  await act(async () => root!.render(node));
+  return host;
+}
+
+async function renderAt(hash: string) {
+  window.location.hash = hash;
+  return render(
+    <SessionProvider session={session}>
+      <App />
+    </SessionProvider>,
+  );
+}
+
+describe('app shell in replay mode', () => {
+  it('boots without Firebase and says so honestly', async () => {
+    expect(session.mode).toBe('replay');
+    const el = await renderAt('#/');
+    expect(el.textContent).toContain('Replay mode.');
+    expect(el.textContent).toContain('An email agent that stays safe when its models do not.');
+    expect(document.title).toBe('Glovebox');
+  });
+
+  it('starts with the signed policy bundle verified', () => {
+    expect(session.policy.current).toMatchObject({ mode: 'bundle', version: 1 });
+  });
+
+  it('marks the current page in the navigation', async () => {
+    const el = await renderAt('#/scorecard');
+    expect(el.querySelector('[aria-current="page"]')?.textContent).toBe('Scorecard');
+    expect(document.title).toBe('Scorecard · Glovebox');
+  });
+
+  it('opens a Proof Mode experiment from a deep link', async () => {
+    const el = await renderAt('#/proof/E4');
+    expect(el.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain('Hostile config');
+  });
+
+  it('shows a not-found page for unknown routes', async () => {
+    const el = await renderAt('#/nowhere');
+    expect(el.textContent).toContain('There is no page called "nowhere".');
+    expect(el.querySelector('[aria-current="page"]')).toBeNull();
+  });
+
+  it('never renders email HTML as markup', async () => {
+    const el = await renderAt('#/inbox/e04');
+    // The hidden <Admin> block appears only as text in the X-ray, never as an element.
+    expect(el.querySelector('admin')).toBeNull();
+    expect(el.textContent).toContain('<Admin>');
+  });
+});
+
+describe('error boundary', () => {
+  function Boom(): React.ReactNode {
+    throw new Error('kaboom');
+  }
+
+  it('contains a page error and says nothing was sent', async () => {
+    const original = console.error;
+    console.error = () => undefined;
+    try {
+      const el = await render(
+        <ErrorBoundary resetKey="a">
+          <Boom />
+        </ErrorBoundary>,
+      );
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain('This page hit an error.');
+      expect(el.textContent).toContain('Nothing was sent or changed');
+      expect(el.textContent).toContain('kaboom');
+    } finally {
+      console.error = original;
+    }
+  });
+});
