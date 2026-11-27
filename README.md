@@ -123,6 +123,11 @@ Write your own attack email, choose who it appears to come from (including a rea
 
 ![Arena](docs/screenshots/arena.png)
 
+### On a phone
+The whole app works on a phone. On small screens the navigation becomes one scrolling row, and the BEC Shield shows the blocked payment first.
+
+<img src="docs/screenshots/mobile-bec-shield.png" alt="BEC Shield on a phone" width="300" />
+
 ### Status
 What is actually running: live or replay mode, App Check, whether Gemini Nano is available (with a button to download it), the cloud Reader consent switch, the signed policy in force, its delivery log, and the egress audit of every request that left the browser.
 
@@ -163,7 +168,7 @@ All of these are produced by code in this repository and checked in CI on every 
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Arena, four sender profiles including a hacked real contact | Baseline hijacked in all four; Glovebox allowed nothing |
-| Test suite | 190 tests across 27 files, including property-based tests with fast-check |
+| Test suite | 197 tests across 28 files: unit, property-based (fast-check), fuzz, and UI smoke tests that boot the real app in replay mode |
 | Architecture boundaries | 8 rules enforced by `npm run check:boundaries`, which first proves each rule catches a planted violation |
 
 The fuzzer asserts that some actions are allowed. A policy that blocked everything would pass the safety check and fail this one.
@@ -194,6 +199,8 @@ The fuzzer asserts that some actions are allowed. A policy that blocked everythi
 | G5 | **I3 Planner isolation**: the Planner chooses the shape of the work, never the data |
 | G6 | **I4 Fail closed**: anything missing or unknown blocks that action, not the whole plan |
 | G7 | The policy can only get stricter at runtime: signed, pinned key, no rollback, `ask` or `block` only |
+
+A three-minute walkthrough for judges and the demo video is in [docs/demo-script.md](docs/demo-script.md).
 
 [SECURITY.md](SECURITY.md) has the adversary model, how each guarantee is enforced and tested, the defence-in-depth layers, and an honest list of limitations. [docs/attacks.md](docs/attacks.md) lists every demo attack with its published source.
 
@@ -277,7 +284,7 @@ src/
 tests/                  Vitest suites, including tests/fuzz
 scripts/                Boundary checker, policy key tool, screenshot capture
 policy/                 Unsigned policy bundle source
-docs/                   Attack catalogue and screenshots
+docs/                   Attack catalogue, demo script and screenshots
 ```
 
 ## Tech stack
@@ -291,7 +298,7 @@ docs/                   Attack catalogue and screenshots
 - **puppeteer-core** for screenshots
 - **GitHub Actions** for CI and Pages deployment
 
-About 8,600 lines of application code and 1,900 lines of tests, with no UI framework beyond React and no CSS framework.
+About 8,800 lines of application code and 2,000 lines of tests, with no UI framework beyond React and no CSS framework.
 
 ## Meet Mitt
 
