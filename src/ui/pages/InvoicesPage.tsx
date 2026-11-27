@@ -63,7 +63,7 @@ export function InvoicesPage({ go }: { go: (r: string) => void }) {
       </div>
 
       <div className="inbox">
-        <div className="card card-pad stack">
+        <div className="card card-pad stack ledger">
           <strong>Verified vendor ledger</strong>
           <p className="muted" style={{ margin: 0 }}>
             Kept only on this device. A record counts only if it came from an authenticated, known sender.

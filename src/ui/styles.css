@@ -760,6 +760,10 @@ table.data th {
   .grid-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* On a phone, the payment decisions come before the reference ledger. */
+  .ledger {
+    order: 2;
+  }
   /* Wide tables scroll sideways instead of crushing their columns. */
   .table-scroll > table.data {
     min-width: 620px;
