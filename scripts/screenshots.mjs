@@ -27,6 +27,7 @@ const SHOTS = [
   { name: 'scorecard', route: 'scorecard', press: 'Run both agents', wait: 1500, height: 1080 },
   { name: 'arena', route: 'arena', press: 'Send it to both agents', wait: 1500, height: 1200 },
   { name: 'status', route: 'status', height: 900 },
+  { name: 'mobile-bec-shield', route: 'invoices', wait: 800, width: 390, height: 844, mobile: true },
 ];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
@@ -35,7 +36,7 @@ try {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewport({ width: 1440, height: shot.height, deviceScaleFactor: 2 });
+    await page.setViewport({ width: shot.width ?? 1440, height: shot.height, deviceScaleFactor: shot.mobile ? 3 : 2, isMobile: Boolean(shot.mobile), hasTouch: Boolean(shot.mobile) });
     await page.goto(`${BASE}#/${shot.route}`, { waitUntil: 'networkidle0' });
     await page.waitForSelector('.brand-name');
     if (shot.type) await page.type('input[aria-label=Request]', shot.type);
