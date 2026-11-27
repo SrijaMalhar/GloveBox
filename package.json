@@ -1,8 +1,27 @@
 {
   "name": "glovebox",
   "version": "0.1.0",
+  "description": "An email agent built on hybrid AI that stays safe when its models do not: a cloud Planner that never reads your mail and an on-device Reader that can never act.",
+  "homepage": "https://srijamalhar.github.io/GloveBox/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrijaMalhar/GloveBox.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SrijaMalhar/GloveBox/issues"
+  },
+  "keywords": [
+    "firebase",
+    "firebase-ai-logic",
+    "gemini",
+    "gemini-nano",
+    "hybrid-ai",
+    "prompt-injection",
+    "email-security",
+    "llm-security",
+    "business-email-compromise"
+  ],
   "private": true,
-  "description": "An inbox assistant whose security does not depend on any AI model behaving well. Built on Firebase AI Logic hybrid inference.",
   "license": "Apache-2.0",
   "author": "Srija Malhar <srijamalhar@gmail.com>",
   "type": "module",
