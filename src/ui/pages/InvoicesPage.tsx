@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Proposal } from '../../core/interpreter/runtime';
+import { DECISION_RANK } from '../../core/policy/lattice';
 import { maskAccount, type DriftResult } from '../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../data/people';
 import { PAY_INVOICES_PLAN } from '../../data/plans';
@@ -40,7 +41,9 @@ export function InvoicesPage({ go }: { go: (r: string) => void }) {
             proposal: p,
             drift: p.args.payee && p.args.account ? ctx.drift(p.args.payee, p.args.account) : null,
             emailId: p.args.account?.label.sources[0] ?? p.args.payee?.label.sources[0] ?? '',
-          })),
+          }))
+          // Most urgent first: blocked payments, then those waiting for approval.
+          .sort((a, b) => DECISION_RANK[b.proposal.decision] - DECISION_RANK[a.proposal.decision]),
       );
     });
     return () => {
