@@ -16,7 +16,7 @@ The model that can act never reads your email. The model that reads can never ac
 
 ### [Open the live demo](https://srijamalhar.github.io/GloveBox/) · [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof/E1) · [Arena](https://srijamalhar.github.io/GloveBox/#/arena) · [Security model](SECURITY.md) · [How it uses Firebase AI Logic](HYBRID.md)
 
-Built for **#BuildHybridAI 2026** (Google Firebase).
+
 
 </div>
 
