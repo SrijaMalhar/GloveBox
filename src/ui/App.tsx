@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Mitt } from './components/Mitt';
 import { parseRoute, type Route } from './lib/route';
 import { ArenaPage } from './pages/ArenaPage';
@@ -87,7 +88,7 @@ export function App() {
       </nav>
       <main className="main" id="main" tabIndex={-1}>
         <ModeBanner />
-        {active.render(route, go)}
+        <ErrorBoundary resetKey={raw}>{active.render(route, go)}</ErrorBoundary>
       </main>
     </div>
   );
