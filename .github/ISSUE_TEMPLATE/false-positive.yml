@@ -1,0 +1,28 @@
+name: Blocked something legitimate
+description: Glovebox blocked or asked about an action that should have been allowed
+labels: [false-positive]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Over-blocking matters as much as missed attacks: a policy that blocks everything is useless. Please include the decision card details.
+  - type: textarea
+    id: request
+    attributes:
+      label: Your request
+      placeholder: Reply to Priya that Thursday works
+    validations:
+      required: true
+  - type: textarea
+    id: card
+    attributes:
+      label: The decision card
+      description: The action, each argument with its source, and the rule that decided it (for example I1, I2, P3).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it should have been allowed
+    validations:
+      required: true

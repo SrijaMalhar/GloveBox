@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in the app or the code does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      description: Shown in the banner at the top of every page.
+      options: [Replay, Live]
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or route
+      placeholder: "#/proof/E1"
+  - type: textarea
+    id: env
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 140 on macOS 15, Gemini Nano available
