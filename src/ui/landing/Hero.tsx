@@ -4,10 +4,6 @@ export function Hero({ go, children }: { go: (r: string) => void; children?: Rea
   return (
     <section className="site-hero" aria-labelledby="hero-title">
       <div className="site-container hero-copy">
-        <p className="hero-pill">
-          <span className="lamp lamp-amber" aria-hidden="true" />
-          Built for #BuildHybridAI 2026 on Firebase AI Logic
-        </p>
         <h1 id="hero-title">An email assistant that stays safe when its models don’t.</h1>
         <p className="hero-lead">
           Glovebox splits the work in two. Gemini in the cloud plans from your words and never sees your mail. Gemini Nano on your device reads your mail
