@@ -99,3 +99,90 @@
     display: none;
   }
 }
+
+/* Status lamps: small square indicator lights, as on lab equipment */
+.lamp {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--ink-3);
+}
+
+.lamp-green {
+  background: #2fb36f;
+}
+
+.lamp-amber {
+  background: var(--amber);
+}
+
+.lamp-red {
+  background: #e5483b;
+}
+
+.lamp-blue {
+  background: #6f95ff;
+}
+
+/* Hero */
+.site-hero {
+  padding: 88px 0 0;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.site-hero h1 {
+  max-width: 15ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 1.35rem + 4.6vw, 4.375rem);
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.hero-lead {
+  max-width: 58ch;
+  margin: 24px 0 0;
+  color: var(--ink-2);
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: 32px;
+}
+
+.btn-lg {
+  min-height: 46px;
+  padding: 10px 20px;
+  font-size: var(--t-base);
+}
+
+.hero-note {
+  margin: 14px 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+}

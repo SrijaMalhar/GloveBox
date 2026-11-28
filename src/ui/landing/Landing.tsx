@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Hero } from './Hero';
 import { SiteHeader } from './SiteHeader';
 import './landing.css';
 
@@ -19,7 +20,9 @@ export function Landing({ go }: { go: (r: string) => void }) {
         Skip to content
       </a>
       <SiteHeader go={go} />
-      <main id="site-main" tabIndex={-1} className="site-main" />
+      <main id="site-main" tabIndex={-1} className="site-main">
+        <Hero go={go} />
+      </main>
     </div>
   );
 }
