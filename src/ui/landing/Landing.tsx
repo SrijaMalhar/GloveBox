@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Benchmarks } from './Benchmarks';
 import { Enclosure } from './Enclosure';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
@@ -35,6 +36,7 @@ export function Landing({ go }: { go: (r: string) => void }) {
         <Incidents />
         <HowItWorks />
         <ProofSection go={go} />
+        <Benchmarks go={go} />
       </main>
     </div>
   );
