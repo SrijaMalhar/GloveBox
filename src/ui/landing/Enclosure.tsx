@@ -12,7 +12,7 @@ const at = (phase: Phase, step: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(
 const lastFour = (account: string) => account.replace(/\D/g, '').slice(-4);
 
 /** One proposed payment, as the decision card shows it, condensed for the demo window. */
-function DecisionRow({ payment }: { payment: CheckedPayment }) {
+export function DecisionRow({ payment }: { payment: CheckedPayment }) {
   const session = useSession();
   const { proposal: p, drift } = payment;
   const email = session.world.inbox.find((e) => e.id === payment.emailId);
