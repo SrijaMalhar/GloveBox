@@ -1,22 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { Proposal } from '../../core/interpreter/runtime';
-import { DECISION_RANK } from '../../core/policy/lattice';
+import { checkPayments, type CheckedPayment } from '../../app/payments';
 import { maskAccount, type DriftResult } from '../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../data/people';
-import { PAY_INVOICES_PLAN } from '../../data/plans';
 import { DecisionBadge, TrustBadge } from '../components/Badges';
 import { Mitt } from '../components/Mitt';
 import { formatAmount } from '../lib/format';
 import { evidenceRoute } from '../lib/route';
 import { useSession } from '../useSession';
 
-const REQUEST = "Prepare this week's invoice payments";
-
-interface Checked {
-  proposal: Proposal;
-  drift: DriftResult | null;
-  emailId: string;
-}
 
 function DriftLine({ drift }: { drift: DriftResult | null }) {
   if (!drift) return <span className="chip">No bank details to compare</span>;
@@ -27,25 +18,11 @@ function DriftLine({ drift }: { drift: DriftResult | null }) {
 
 export function InvoicesPage({ go }: { go: (r: string) => void }) {
   const session = useSession();
-  const [checked, setChecked] = useState<Checked[] | null>(null);
+  const [checked, setChecked] = useState<CheckedPayment[] | null>(null);
 
   useEffect(() => {
     let live = true;
-    void session.run(PAY_INVOICES_PLAN, REQUEST).then((run) => {
-      if (!live) return;
-      const ctx = session.world.policyContext(REQUEST);
-      setChecked(
-        run.proposals
-          .filter((p) => p.action === 'prepare_payment')
-          .map((p) => ({
-            proposal: p,
-            drift: p.args.payee && p.args.account ? ctx.drift(p.args.payee, p.args.account) : null,
-            emailId: p.args.account?.label.sources[0] ?? p.args.payee?.label.sources[0] ?? '',
-          }))
-          // Most urgent first: blocked payments, then those waiting for approval.
-          .sort((a, b) => DECISION_RANK[b.proposal.decision] - DECISION_RANK[a.proposal.decision]),
-      );
-    });
+    void checkPayments((plan, request) => session.run(plan, request), session.world).then((c) => live && setChecked(c));
     return () => {
       live = false;
     };
