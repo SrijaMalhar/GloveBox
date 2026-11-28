@@ -1034,3 +1034,157 @@
     display: none;
   }
 }
+
+/* Where each model runs */
+.where-table {
+  border-top: 2px solid var(--ink);
+}
+
+.where-row {
+  display: grid;
+  grid-template-columns: 150px repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.where-row [role='rowheader'] {
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.where-head {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--t-md);
+}
+
+.where-head [role='columnheader'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.where-diagram {
+  margin: 56px 0 0;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.where-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Run it yourself */
+.run-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: center;
+}
+
+.run-head {
+  margin-bottom: 0;
+}
+
+.run-facts {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+.run-facts li {
+  padding-left: 18px;
+  position: relative;
+}
+
+.run-facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  background: var(--blue);
+}
+
+.terminal {
+  background: var(--enclosure);
+  border: 1px solid #0c1630;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--enclosure-line);
+  color: #9fb0d2;
+  font-size: var(--t-sm);
+}
+
+.terminal-copy {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid var(--enclosure-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #e4eaf6;
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+.terminal-copy:hover {
+  border-color: #6c7fa8;
+}
+
+.terminal-body {
+  margin: 0;
+  padding: 20px 18px 22px;
+  display: grid;
+  gap: 6px;
+  color: #e4eaf6;
+  font-family: var(--font-mono);
+  font-size: var(--t-base);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.terminal-prompt {
+  margin-right: 12px;
+  color: var(--amber);
+}
+
+.terminal-out {
+  color: #9fb0d2;
+}
+
+@media (max-width: 960px) {
+  .where-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+  }
+  .where-row [role='rowheader'] {
+    grid-column: 1 / -1;
+  }
+  .where-head [role='columnheader']:first-child {
+    display: none;
+  }
+  .where-diagram {
+    padding: 10px;
+  }
+  .run-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
