@@ -1,12 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Landing } from './landing/Landing';
 import { Mitt } from './components/Mitt';
 import { parseRoute, type Route } from './lib/route';
 import { ArenaPage } from './pages/ArenaPage';
 import { AskPage } from './pages/AskPage';
 import { InboxPage } from './pages/InboxPage';
 import { InvoicesPage } from './pages/InvoicesPage';
-import { OverviewPage } from './pages/OverviewPage';
 import { ProofPage } from './pages/proof/ProofPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { ScorecardPage } from './pages/ScorecardPage';
@@ -21,7 +21,6 @@ interface NavEntry {
 }
 
 const NAV: NavEntry[] = [
-  { page: 'home', label: 'Overview', section: 'Glovebox', render: (_route, go) => <OverviewPage go={go} /> },
   { page: 'inbox', label: 'Inbox', section: 'Assistant', render: (route, go) => <InboxPage route={route} go={go} /> },
   { page: 'ask', label: 'Ask', section: 'Assistant', render: (_route, go) => <AskPage go={go} /> },
   { page: 'invoices', label: 'BEC Shield', section: 'Assistant', render: (_route, go) => <InvoicesPage go={go} /> },
@@ -52,6 +51,11 @@ function ModeBanner() {
 export function App() {
   const [raw, go] = useRoute();
   const route = parseRoute(raw);
+  if (route.page === 'home') return <Landing go={go} />;
+  return <AppShell raw={raw} route={route} go={go} />;
+}
+
+function AppShell({ raw, route, go }: { raw: string; route: Route; go: (r: string) => void }) {
   const found = NAV.find((n) => n.page === route.page);
   const active = found ?? NAV[0]!;
   const nav = useRef<HTMLDivElement>(null);
@@ -59,8 +63,8 @@ export function App() {
   // On narrow screens the nav is one scrolling row; keep the current page visible in it.
   useEffect(() => {
     nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    document.title = active.page === 'home' ? 'Glovebox' : `${active.label} · Glovebox`;
-  }, [active.page, active.label]);
+    document.title = found ? `${active.label} | Glovebox` : 'Not found | Glovebox';
+  }, [active.page, active.label, found]);
 
   return (
     <div className="app">
@@ -68,13 +72,13 @@ export function App() {
         Skip to content
       </a>
       <nav className="sidebar" aria-label="Main">
-        <div className="brand">
+        <a className="brand" href="#/" aria-label="Glovebox home">
           <Mitt size={34} />
           <div>
             <div className="brand-name">Glovebox</div>
             <div className="brand-tag">Hybrid AI that cannot be talked into it</div>
           </div>
-        </div>
+        </a>
         <div className="nav" ref={nav}>
           {NAV.map((n, i) => (
             <div key={n.page} className="nav-entry">

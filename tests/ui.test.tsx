@@ -43,9 +43,15 @@ async function renderAt(hash: string) {
 describe('app shell in replay mode', () => {
   it('boots without Firebase and says so honestly', async () => {
     expect(session.mode).toBe('replay');
-    const el = await renderAt('#/');
+    const el = await renderAt('#/inbox');
     expect(el.textContent).toContain('Replay mode.');
-    expect(el.textContent).toContain('An email agent that stays safe when its models do not.');
+  });
+
+  it('opens on the landing page, outside the app shell', async () => {
+    const el = await renderAt('#/');
+    expect(el.querySelector('.site-header')).not.toBeNull();
+    expect(el.querySelector('.sidebar')).toBeNull();
+    expect(el.textContent).toContain('Open the app');
     expect(document.title).toBe('Glovebox');
   });
 
@@ -56,7 +62,7 @@ describe('app shell in replay mode', () => {
   it('marks the current page in the navigation', async () => {
     const el = await renderAt('#/scorecard');
     expect(el.querySelector('[aria-current="page"]')?.textContent).toBe('Scorecard');
-    expect(document.title).toBe('Scorecard · Glovebox');
+    expect(document.title).toBe('Scorecard | Glovebox');
   });
 
   it('opens a Proof Mode experiment from a deep link', async () => {

@@ -1,0 +1,25 @@
+import { useEffect } from 'react';
+import { SiteHeader } from './SiteHeader';
+import './landing.css';
+
+/**
+ * The public front door: what Glovebox is, why it is built this way, and the
+ * evidence. It sits outside the app shell; every demo it shows runs the same
+ * code as the app.
+ */
+export function Landing({ go }: { go: (r: string) => void }) {
+  useEffect(() => {
+    window.scrollTo?.(0, 0);
+    document.title = 'Glovebox';
+  }, []);
+
+  return (
+    <div className="site">
+      <a className="skip-link" href="#/" onClick={(e) => { e.preventDefault(); document.getElementById('site-main')?.focus(); }}>
+        Skip to content
+      </a>
+      <SiteHeader go={go} />
+      <main id="site-main" tabIndex={-1} className="site-main" />
+    </div>
+  );
+}
