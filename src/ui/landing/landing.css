@@ -777,3 +777,62 @@
     max-height: none;
   }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Proof Mode summary */
+.proof-table {
+  border-top: 2px solid var(--ink);
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.1fr) minmax(0, 2fr) minmax(0, 2fr) 84px;
+  gap: 28px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.proof-row-head {
+  padding: 12px 0;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.proof-name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--t-md);
+}
+
+.proof-id {
+  color: var(--blue);
+  font-size: var(--t-sm);
+}
+
+@media (max-width: 860px) {
+  .proof-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 22px 0;
+  }
+  .proof-row-head {
+    display: none;
+  }
+  .proof-row .btn {
+    margin-top: 6px;
+  }
+}

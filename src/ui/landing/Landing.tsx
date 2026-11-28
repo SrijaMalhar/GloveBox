@@ -3,6 +3,7 @@ import { Enclosure } from './Enclosure';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { Incidents } from './Incidents';
+import { ProofSection } from './ProofSection';
 import { Readouts } from './Readouts';
 import { SiteHeader } from './SiteHeader';
 import './landing.css';
@@ -33,6 +34,7 @@ export function Landing({ go }: { go: (r: string) => void }) {
         <Readouts go={go} />
         <Incidents />
         <HowItWorks />
+        <ProofSection go={go} />
       </main>
     </div>
   );
