@@ -1188,3 +1188,206 @@
     gap: 40px;
   }
 }
+
+/* FAQ */
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.faq-list {
+  border-top: 2px solid var(--ink);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 60px;
+  padding: 16px 0;
+  font-weight: 500;
+  font-size: var(--t-md);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus: shows the state, nothing more */
+.faq-item summary::after {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background:
+    linear-gradient(var(--ink-2), var(--ink-2)) center / 12px 2px no-repeat,
+    linear-gradient(var(--ink-2), var(--ink-2)) center / 2px 12px no-repeat;
+  transition: transform 160ms var(--ease);
+}
+
+.faq-item[open] summary::after {
+  background: linear-gradient(var(--ink-2), var(--ink-2)) center / 12px 2px no-repeat;
+}
+
+.faq-item summary:hover {
+  color: var(--blue-ink);
+}
+
+.faq-item p {
+  margin: 0 0 22px;
+  max-width: 64ch;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+/* Closing call to action, on the enclosure colour */
+.closing {
+  background: var(--enclosure);
+  color: #fff;
+}
+
+.closing-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 40px;
+  align-items: center;
+  padding-top: 88px;
+  padding-bottom: 88px;
+}
+
+.closing h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.closing p {
+  margin: 12px 0 0;
+  color: #c3cde2;
+  max-width: 52ch;
+}
+
+.closing-cta {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #10151f;
+}
+
+.closing-cta:hover {
+  background: #ffc95c;
+  border-color: #ffc95c;
+  color: #10151f;
+}
+
+/* Footer */
+.site-footer {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 56px 0 28px;
+  font-size: var(--t-sm);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.footer-brand p {
+  margin: 12px 0 0;
+  max-width: 36ch;
+  color: var(--ink-3);
+}
+
+.site-footer h3 {
+  margin: 0 0 12px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.site-footer ul a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.site-footer ul a:hover {
+  color: var(--blue-ink);
+  text-decoration: underline;
+}
+
+.footer-base {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 48px;
+  padding-top: 20px;
+  color: var(--ink-3);
+}
+
+/* The divider spans the columns, not the container's side padding */
+.footer-base::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--space-6);
+  right: var(--space-6);
+  height: 1px;
+  background: var(--line);
+}
+
+.footer-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .faq-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .closing-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .closing-cta {
+    justify-self: start;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-base {
+    flex-direction: column;
+  }
+  .footer-base::before {
+    left: var(--space-4);
+    right: var(--space-4);
+  }
+}

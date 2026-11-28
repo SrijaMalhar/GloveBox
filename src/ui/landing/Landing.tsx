@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { Benchmarks } from './Benchmarks';
 import { Enclosure } from './Enclosure';
+import { Faq } from './Faq';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { Incidents } from './Incidents';
 import { ProofSection } from './ProofSection';
 import { Readouts } from './Readouts';
 import { RunIt } from './RunIt';
+import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { WhereItRuns } from './WhereItRuns';
 import './landing.css';
@@ -41,7 +43,9 @@ export function Landing({ go }: { go: (r: string) => void }) {
         <Benchmarks go={go} />
         <WhereItRuns />
         <RunIt />
+        <Faq />
       </main>
+      <SiteFooter go={go} />
     </div>
   );
 }
