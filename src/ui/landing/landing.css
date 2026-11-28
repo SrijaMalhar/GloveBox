@@ -478,3 +478,143 @@
     border-width: 7px;
   }
 }
+
+/* Sections */
+.site-section {
+  padding: 120px 0;
+}
+
+.site-section-panel {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-section:focus {
+  outline: none;
+}
+
+.section-head {
+  max-width: 720px;
+  margin-bottom: 56px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: clamp(2rem, 1.35rem + 2.3vw, 3rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.section-head p {
+  margin: 20px 0 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: var(--t-md);
+  line-height: 1.6;
+}
+
+.section-coda {
+  margin: 56px 0 0;
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  max-width: 40ch;
+}
+
+/* Readouts: results anyone can re-run */
+.readouts {
+  padding: 96px 0 0;
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.readout {
+  padding: 28px 32px 30px;
+}
+
+.readout + .readout {
+  border-left: 1px solid var(--line);
+}
+
+.readout-value {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-label {
+  margin: 12px 0 14px;
+  max-width: 30ch;
+  color: var(--ink-2);
+}
+
+.readout-link {
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+/* Incidents */
+.incident-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.incident {
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+
+.incident-when {
+  margin: 0 0 10px;
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+.incident h3 {
+  margin: 0 0 10px;
+  font-size: var(--t-lg);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.incident p {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+}
+
+.incident a {
+  font-size: var(--t-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .site-section {
+    padding: 80px 0;
+  }
+  .readouts {
+    padding-top: 72px;
+  }
+  .readout-grid,
+  .incident-grid {
+    grid-template-columns: 1fr;
+  }
+  .readout + .readout {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .incident-grid {
+    gap: 36px;
+  }
+}

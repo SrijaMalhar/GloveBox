@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Enclosure } from './Enclosure';
 import { Hero } from './Hero';
+import { Incidents } from './Incidents';
+import { Readouts } from './Readouts';
 import { SiteHeader } from './SiteHeader';
 import './landing.css';
 
@@ -27,6 +29,8 @@ export function Landing({ go }: { go: (r: string) => void }) {
             <Enclosure />
           </div>
         </Hero>
+        <Readouts go={go} />
+        <Incidents />
       </main>
     </div>
   );
