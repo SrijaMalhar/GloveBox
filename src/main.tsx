@@ -4,6 +4,8 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
+// Condensed, for display type only: the narrow industrial face of lab-equipment labels.
+import '@fontsource/ibm-plex-sans-condensed/600.css';
 // Tokens, then base styles, load before any page stylesheet so pages can build on them.
 import './ui/styles/tokens.css';
 import './ui/styles/base.css';
