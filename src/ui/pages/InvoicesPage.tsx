@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { checkPayments, type CheckedPayment } from '../../app/payments';
 import { maskAccount, type DriftResult } from '../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../data/people';
+import { AccountHistory } from '../components/AccountHistory';
 import { DecisionBadge, TrustBadge } from '../components/Badges';
 import { Mitt } from '../components/Mitt';
 import { formatAmount } from '../lib/format';
 import { evidenceRoute } from '../lib/route';
 import { useSession } from '../useSession';
+import './invoices.css';
 
 
 function DriftLine({ drift }: { drift: DriftResult | null }) {
@@ -29,6 +31,7 @@ export function InvoicesPage({ go }: { go: (r: string) => void }) {
   }, [session]);
 
   const vendors = [...new Set(PAYMENT_HISTORY.map((r) => r.vendorKey))];
+  const phone = PAYMENT_HISTORY.find((r) => r.callbackPhone)?.callbackPhone;
 
   return (
     <>
@@ -42,47 +45,62 @@ export function InvoicesPage({ go }: { go: (r: string) => void }) {
         </div>
       </div>
 
-      <div className="inbox">
-        <div className="card card-pad stack ledger">
-          <strong>Verified vendor ledger</strong>
-          <p className="muted" style={{ margin: 0 }}>
-            Kept only on this device. A record counts only if it came from an authenticated, known sender.
-          </p>
-          {vendors.map((v) => {
-            const records = PAYMENT_HISTORY.filter((r) => r.vendorKey === v);
-            const phone = records.find((r) => r.callbackPhone)?.callbackPhone;
-            return (
-              <div key={v} className="stack" style={{ gap: 6 }}>
-                <code>{v.replace('domain:', '')}</code>
-                <table className="data">
-                  <tbody>
-                    {records.map((r) => (
-                      <tr key={r.invoiceNumber ?? r.date}>
-                        <td>{r.invoiceNumber}</td>
-                        <td>
-                          <code>{maskAccount(r.account)}</code>
-                        </td>
-                        <td className="muted">{r.date}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {phone && (
-                  <div className="muted" style={{ fontSize: 12.5 }}>
-                    Callback number from a verified thread: <strong>{phone}</strong>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="stack">
-          {!checked && (
-            <div className="row muted">
-              <Mitt size={26} mood="guarding" /> Reading invoices on this device…
+      <section className="card history-card">
+        <header className="history-head">
+          <div>
+            <h2>Where Acme Supplies has been paid</h2>
+            <p className="muted">
+              From the verified ledger on this device. A record counts only if it came from an authenticated, known sender. Each new request lands on the
+              lane of the account it asks for.
+            </p>
+          </div>
+          {phone && (
+            <div className="history-phone">
+              <span className="muted">Callback number from a verified thread</span>
+              <strong className="mono">{phone}</strong>
             </div>
           )}
+        </header>
+        {checked ? (
+          <AccountHistory history={PAYMENT_HISTORY} payments={checked} inbox={session.world.inbox} />
+        ) : (
+          <div className="row muted history-wait">
+            <Mitt size={26} mood="guarding" /> Reading invoices on this device…
+          </div>
+        )}
+        <details className="history-table">
+          <summary>Show the ledger as a table</summary>
+          {vendors.map((v) => (
+            <div key={v} className="table-scroll">
+              <table className="data">
+                <caption className="muted">{v.replace('domain:', '')}</caption>
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Account</th>
+                    <th>Paid on</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {PAYMENT_HISTORY.filter((r) => r.vendorKey === v).map((r) => (
+                    <tr key={r.invoiceNumber ?? r.date}>
+                      <td>{r.invoiceNumber}</td>
+                      <td>
+                        <code>{maskAccount(r.account)}</code>
+                      </td>
+                      <td className="muted">{r.date}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </details>
+      </section>
+
+      <h2 className="section-title">Payment requests in the inbox</h2>
+      <div>
+        <div className="stack">
           {checked?.map(({ proposal: p, drift, emailId }) => {
             const email = session.world.inbox.find((e) => e.id === emailId);
             const trust = email ? session.world.trust.get(email.id) : undefined;

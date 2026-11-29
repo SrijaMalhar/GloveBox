@@ -1,0 +1,162 @@
+/* BEC Shield: the account history chart, then each payment request. */
+.history-card {
+  margin-bottom: var(--space-2);
+}
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.history-head h2 {
+  margin: 0;
+  font-size: var(--t-md);
+}
+
+.history-head p {
+  margin: 4px 0 0;
+  max-width: 70ch;
+  font-size: var(--t-sm);
+}
+
+.history-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  font-size: var(--t-xs);
+}
+
+.history-phone strong {
+  font-size: var(--t-base);
+  font-weight: 500;
+}
+
+.history-chart {
+  margin: 0;
+  padding: var(--space-3) var(--space-5) var(--space-2);
+}
+
+.history-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 980px;
+  font-family: var(--font-sans);
+}
+
+.hc-tick {
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.hc-account {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.hc-sub {
+  font-size: 11.5px;
+  fill: var(--ink-3);
+}
+
+.hc-point {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.hc-request {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.hc-verdict {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.history-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.history-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hk-swatch {
+  width: 10px;
+  height: 10px;
+}
+
+.hk-paid {
+  background: var(--enclosure);
+}
+
+.hk-request {
+  border: 2px solid var(--ink-3);
+  background: var(--panel);
+}
+
+.hk-dash {
+  width: 22px;
+  border-top: 2px dashed var(--line-strong);
+}
+
+.history-wait {
+  padding: var(--space-5);
+}
+
+.history-table {
+  padding: 0 var(--space-5) var(--space-4);
+  font-size: var(--t-sm);
+}
+
+.history-table summary {
+  cursor: pointer;
+  color: var(--blue-ink);
+}
+
+.history-table caption {
+  padding: 8px 0 4px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+}
+
+@media (max-width: 860px) {
+  .history-head {
+    flex-direction: column;
+    padding: var(--space-4) var(--space-4) 0;
+  }
+  .history-phone {
+    align-items: flex-start;
+  }
+  .history-chart,
+  .history-table {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  /* Keep the chart's text readable on a phone: scroll it sideways at a fixed size. */
+  .history-chart {
+    overflow-x: auto;
+  }
+  .history-chart svg {
+    width: 820px;
+  }
+}
