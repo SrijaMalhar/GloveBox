@@ -1,0 +1,568 @@
+/*
+ * App frame: cloud on top, the egress firewall as a wall, the device below.
+ * Rail width and the wall's name column share one measure so the port in
+ * the wall sits exactly on the edge of the work area.
+ */
+.shell {
+  --rail-w: 236px;
+  --cloud-h: 52px;
+  --wall-h: 32px;
+  min-height: 100vh;
+  background: var(--steel);
+}
+
+.topside {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+/* Cloud strip: what lives outside the enclosure */
+.cloud {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  height: var(--cloud-h);
+  padding: 0 var(--space-4) 0 20px;
+  background: var(--panel);
+}
+
+.cloud-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(var(--rail-w) - 20px - var(--space-5));
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--t-md);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.cloud-zone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+  font-size: var(--t-sm);
+  white-space: nowrap;
+}
+
+.zone-name {
+  padding-right: var(--space-5);
+  border-right: 1px solid var(--line);
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.cloud-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.part-name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.part-detail {
+  color: var(--ink-3);
+}
+
+.cloud-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.mode-pill {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-replay {
+  border-color: #e7c37a;
+  background: var(--amber-wash);
+  color: var(--amber-ink);
+}
+
+.mode-live {
+  border-color: #9fd3b6;
+  background: var(--green-wash);
+  color: var(--green);
+}
+
+.mode-pop {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  z-index: 60;
+  width: min(360px, calc(100vw - 24px));
+  padding: 14px 40px 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-top: 3px solid var(--enclosure);
+  background: var(--panel);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.mode-pop strong {
+  color: var(--ink);
+}
+
+.mode-pop-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 250px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--steel);
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  cursor: pointer;
+}
+
+.search-trigger:hover {
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+}
+
+.search-trigger kbd,
+kbd {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.cloud-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.cloud-icon:hover {
+  color: var(--ink);
+}
+
+/* The wall */
+.wall {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  height: var(--wall-h);
+  padding-left: 20px;
+  background: var(--enclosure);
+  color: #aebbd6;
+  font-size: var(--t-xs);
+  transition: background-color 0.3s;
+}
+
+.wall-name {
+  display: flex;
+  align-items: center;
+  width: calc(var(--rail-w) - 20px - 7px);
+  flex: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+/* The opening a Planner request passes through */
+.wall-port {
+  position: relative;
+  width: 14px;
+  flex: none;
+  background: #0b1428;
+  box-shadow: inset 1px 0 #3a4d78, inset -1px 0 #3a4d78;
+}
+
+.packet {
+  position: absolute;
+  left: 3px;
+  bottom: -16px;
+  width: 8px;
+  height: 8px;
+  animation: packet-cross 1s cubic-bezier(0.3, 0.6, 0.2, 1) forwards;
+}
+
+.packet-sent {
+  background: var(--blue);
+}
+
+/* Replay mode: the request is built and checked at the wall, then kept. */
+.packet-held {
+  background: var(--amber);
+  animation-name: packet-held;
+}
+
+@keyframes packet-cross {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-84px);
+    opacity: 0;
+  }
+}
+
+@keyframes packet-held {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55%,
+  80% {
+    transform: translateY(-28px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+}
+
+.wall-gauges {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0 var(--space-5);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.gauge {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 6px;
+  margin: 0 -6px;
+  transition: background-color 0.4s;
+}
+
+.gauge dt {
+  color: #aebbd6;
+}
+
+.gauge dd {
+  margin: 0;
+  color: #fff;
+}
+
+.gauge-key dd {
+  font-weight: 500;
+}
+
+.gauge-flash {
+  background: var(--enclosure-line);
+}
+
+.wall-breached {
+  background: var(--red);
+}
+
+/* Inside the enclosure */
+.inside {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+}
+
+.rail {
+  position: sticky;
+  top: calc(var(--cloud-h) + var(--wall-h));
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--cloud-h) - var(--wall-h));
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.rail-group + .rail-group {
+  margin-top: var(--space-3);
+}
+
+.rail-section {
+  margin: var(--space-3) 10px 6px;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.nav-link svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.nav-link:hover {
+  background: var(--steel);
+  color: var(--ink);
+}
+
+.nav-link.active {
+  background: var(--enclosure);
+  color: #fff;
+}
+
+.nav-link.active svg {
+  color: #fff;
+}
+
+.nav-count {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-wash);
+  color: var(--amber-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.nav-link.active .nav-count {
+  background: var(--enclosure-line);
+  color: #fff;
+}
+
+.device-parts {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.device-part {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 4px 10px;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+}
+
+.device-part .lamp {
+  position: relative;
+  top: -1px;
+}
+
+.rail-foot {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.shell .main {
+  padding: var(--space-6) var(--space-7) var(--space-8);
+}
+
+/* Phone tab bar and the More sheet */
+.tabbar {
+  display: none;
+}
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(20, 33, 61, 0.45);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+  border-top: 3px solid var(--enclosure);
+  background: var(--panel);
+  animation: sheet-up 0.18s ease-out;
+}
+
+.sheet .device-parts {
+  margin-top: var(--space-3);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 8px;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1180px) {
+  .cloud-part-wide,
+  .gauge-hash {
+    display: none;
+  }
+  .search-trigger {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .shell {
+    --cloud-h: 48px;
+    --wall-h: 30px;
+  }
+  .cloud {
+    gap: var(--space-3);
+    padding: 0 6px 0 12px;
+  }
+  .cloud-brand {
+    width: auto;
+  }
+  .cloud-zone,
+  .search-label,
+  .search-trigger kbd {
+    display: none;
+  }
+  .search-trigger {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+  }
+  .wall {
+    padding-left: 12px;
+  }
+  .wall-name {
+    width: auto;
+    padding-right: 12px;
+    font-size: var(--t-xs);
+  }
+  .gauge:not(.gauge-key) {
+    display: none;
+  }
+  .wall-gauges {
+    padding: 0 12px;
+  }
+  .inside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    display: none;
+  }
+  .shell .main {
+    padding: var(--space-5) var(--space-4) calc(96px + env(safe-area-inset-bottom));
+  }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line-strong);
+    background: var(--panel);
+  }
+  .tabbar .nav-link {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 60px;
+    padding: 6px 2px;
+    font-size: 11px;
+    text-align: center;
+    border-top: 2px solid transparent;
+  }
+  .tabbar .nav-link.active {
+    background: var(--steel);
+    color: var(--enclosure);
+    border-top-color: var(--enclosure);
+  }
+  .tabbar .nav-link.active svg {
+    color: var(--enclosure);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .packet,
+  .sheet {
+    animation: none;
+  }
+  .packet {
+    display: none;
+  }
+}

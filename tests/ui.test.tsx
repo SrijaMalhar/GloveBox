@@ -44,13 +44,15 @@ describe('app shell in replay mode', () => {
   it('boots without Firebase and says so honestly', async () => {
     expect(session.mode).toBe('replay');
     const el = await renderAt('#/inbox');
-    expect(el.textContent).toContain('Replay mode.');
+    expect(el.querySelector('.mode-pill')?.textContent).toBe('Replay mode');
+    expect(el.textContent).toContain('replaying built-in plans');
+    expect(el.querySelector('.gauge-key')?.textContent).toBe('Email that crossed0 B');
   });
 
   it('opens on the landing page, outside the app shell', async () => {
     const el = await renderAt('#/');
     expect(el.querySelector('.site-header')).not.toBeNull();
-    expect(el.querySelector('.sidebar')).toBeNull();
+    expect(el.querySelector('.rail')).toBeNull();
     expect(el.textContent).toContain('Open the app');
     expect(document.title).toBe('Glovebox');
   });

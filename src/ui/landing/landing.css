@@ -100,31 +100,6 @@
   }
 }
 
-/* Status lamps: small square indicator lights, as on lab equipment */
-.lamp {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  flex: none;
-  background: var(--ink-3);
-}
-
-.lamp-green {
-  background: #2fb36f;
-}
-
-.lamp-amber {
-  background: var(--amber);
-}
-
-.lamp-red {
-  background: #e5483b;
-}
-
-.lamp-blue {
-  background: #6f95ff;
-}
-
 /* Hero */
 .site-hero {
   padding: 88px 0 0;

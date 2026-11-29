@@ -1,0 +1,41 @@
+/**
+ * Glovebox's own icon set: drawn on a 20px grid with a 1.5px stroke, square
+ * caps and mitred corners, to match the square panels of the interface.
+ */
+const PATHS = {
+  inbox: 'M3 4h14v12H3zM3 11h4.5l1 2h3l1-2H17',
+  ask: 'M4 6l4 4-4 4M10 14h6',
+  shield: 'M10 2.8l6.2 2.4v4.6c0 3.6-2.6 6.2-6.2 7.4-3.6-1.2-6.2-3.8-6.2-7.4V5.2zM7 10h6M7 12.8h6',
+  requests: 'M3.5 5.5h13M3.5 10h7M3.5 14.5h5M12.5 13.5l2 2 3.5-4',
+  proof: 'M8 3v5.2L3.8 16.2h12.4L12 8.2V3M6.8 3h6.4M5.6 12.8h8.8',
+  scorecard: 'M3 16.5h14M5.5 16.5V7M9 16.5V10M12.5 16.5V4.5M16 16.5v-3',
+  arena: 'M10 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 1 1 0-11zM10 1.8v4M10 14.2v4M1.8 10h4M14.2 10h4',
+  status: 'M2 10.5h3.8l2-5 4.4 9.5 2-4.5H18',
+  search: 'M8.5 3.5a5 5 0 1 1 0 10 5 5 0 1 1 0-10zM12.2 12.2l4.3 4.3',
+  more: 'M4 9h3v3H4zM8.5 9h3v3h-3zM13 9h3v3h-3z',
+  close: 'M5 5l10 10M15 5L5 15',
+  arrowUp: 'M10 16V4M5 9l5-5 5 5',
+  enter: 'M16 4v6H5M8 7l-3 3 3 3',
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
