@@ -80,7 +80,16 @@
   --space-7: 48px;
   --space-8: 64px;
   --shadow: none;
+
+  /* Motion. Small interactions 150 to 250 ms, component changes 250 to 500 ms,
+     storytelling longer. Only transform and opacity are animated where it matters. */
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --dur-3: 400ms;
+  --dur-4: 700ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   color-scheme: light;
 }

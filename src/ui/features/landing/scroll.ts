@@ -2,9 +2,9 @@
  * The app uses hash routing, so in-page links cannot be "#section" anchors:
  * they would be read as routes. Sections are reached by scrolling instead.
  */
-export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-}
+import { prefersReducedMotion } from '../../lib/motion';
+
+export { prefersReducedMotion };
 
 export function scrollToSection(id: string) {
   const el = document.getElementById(id);

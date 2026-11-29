@@ -302,13 +302,13 @@
   gap: var(--space-5);
 }
 
-.verdict {
+.verdicts .verdict {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.verdict strong {
+.verdicts .verdict strong {
   font-size: var(--t-lg);
   font-weight: 500;
   color: var(--ink);
