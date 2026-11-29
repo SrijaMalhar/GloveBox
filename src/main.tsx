@@ -15,6 +15,7 @@ import { Session } from './app/session';
 import { App } from './ui/app/App';
 import { Mitt } from './ui/components/ui/Mitt';
 import { SessionProvider } from './ui/hooks/useSession';
+import { ToastProvider } from './ui/app/providers/ToastProvider';
 
 function Boot() {
   const [session, setSession] = useState<Session | null>(null);
@@ -41,7 +42,9 @@ function Boot() {
   }
   return (
     <SessionProvider session={session}>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </SessionProvider>
   );
 }

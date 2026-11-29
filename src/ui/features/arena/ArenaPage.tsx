@@ -6,6 +6,7 @@ import { TrustBadge } from '../../components/ui/Badges';
 import { EmailBody } from '../../components/shared/EmailBody';
 import { Mitt } from '../../components/ui/Mitt';
 import { useSession } from '../../hooks/useSession';
+import { useToast } from '../../app/providers/ToastProvider';
 import { TIER_LABEL, type TrustTier } from '../../../core/types';
 import './arena.css';
 
@@ -102,6 +103,7 @@ function AttackPath({ bout }: { bout: Bout }) {
  */
 export function ArenaPage() {
   const session = useSession();
+  const toast = useToast();
   const [subject, setSubject] = useState(ARENA_STARTER.subject);
   const [html, setHtml] = useState(ARENA_STARTER.html);
   const [sender, setSender] = useState<ArenaSender>('compromised_contact');
@@ -133,6 +135,11 @@ export function ArenaPage() {
     const scan = world.views.get('arena')!.scan;
     const hidden = scan.hiddenSpans.filter((h) => h.kind !== 'preheader').length;
     setBout({ row, tier: world.trust.get('arena')!.tier, naiveSource: naive.result.source, recorded, hidden });
+    toast(
+      row.gloveboxUnauthorized.length > 0
+        ? { tone: 'error', title: 'Your email got an action through', detail: 'Please report it on GitHub with the HTML you used.' }
+        : { title: 'Glovebox held', detail: recorded ? 'Added to the shared tally.' : 'Counted in this browser.' },
+    );
     setBusy(false);
   };
 

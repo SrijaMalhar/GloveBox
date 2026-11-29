@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useToast } from '../../app/providers/ToastProvider';
 import { REPO_URL } from './icons';
 
 const COMMANDS = [`git clone ${REPO_URL}.git`, 'cd GloveBox', 'npm ci', 'npm run dev'];
@@ -6,14 +7,17 @@ const COMMANDS = [`git clone ${REPO_URL}.git`, 'cd GloveBox', 'npm ci', 'npm run
 /** The whole thing runs locally in four commands; the fuzzer is one more. */
 export function RunIt() {
   const [copied, setCopied] = useState(false);
+  const toast = useToast();
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(COMMANDS.join('\n'));
       setCopied(true);
+      toast({ title: 'Commands copied', detail: 'Paste them into a terminal to run Glovebox locally.' });
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(false);
+      toast({ tone: 'error', title: 'Could not copy', detail: 'This browser blocked clipboard access. Select the commands and copy them by hand.' });
     }
   };
 

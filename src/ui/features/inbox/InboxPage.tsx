@@ -4,7 +4,7 @@ import type { TrustTier } from '../../../core/types';
 import { SourceBadge, TrustBadge } from '../../components/ui/Badges';
 import { EmailBody, xraySummary } from '../../components/shared/EmailBody';
 import { Icon } from '../../components/ui/Icon';
-import { Mitt } from '../../components/ui/Mitt';
+import { Skeleton } from '../../components/ui/Skeleton';
 import { TrustPanel } from '../../components/shared/TrustPanel';
 import { formatDate } from '../../lib/format';
 import type { Route } from '../../lib/route';
@@ -171,9 +171,7 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
               {summary ? (
                 <p style={{ margin: 0 }}>{summary.text || <span className="muted">The Reader returned no summary.</span>}</p>
               ) : (
-                <div className="row muted">
-                  <Mitt size={22} mood="guarding" /> Reading on device…
-                </div>
+                <Skeleton lines={3} label="The Reader is summarising this email on this device" />
               )}
               <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
                 The Reader is quarantined: it can describe this email, but nothing it says can choose a recipient, an account or an action.

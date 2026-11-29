@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from '../lib/motion';
 import type { Session } from '../../app/session';
 
 const SessionContext = createContext<Session | null>(null);
@@ -25,8 +27,18 @@ export function useRoute(): [string, (r: string) => void] {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
+  // Navigation runs inside a view transition where the browser has one, so
+  // the page eases from one screen to the next instead of jumping.
   const go = useCallback((r: string) => {
-    window.location.hash = `/${r}`;
+    const apply = () => {
+      flushSync(() => setRoute(r));
+      window.location.hash = `/${r}`;
+    };
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+    if (doc.startViewTransition && !prefersReducedMotion() && r !== read()) doc.startViewTransition(apply);
+    else apply();
   }, []);
   return [route, go];
 }

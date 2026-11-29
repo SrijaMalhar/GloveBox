@@ -3,11 +3,12 @@ import type { Rec, RunResult } from '../../../core/interpreter/runtime';
 import type { Plan } from '../../../core/plan/ir';
 import { TRUST_RANK, type Value } from '../../../core/types';
 import { TrustBadge } from '../../components/ui/Badges';
-import { Mitt } from '../../components/ui/Mitt';
 import { ProposalCard } from '../../components/shared/ProposalCard';
 import { showValue } from '../../lib/format';
 import { evidenceRoute } from '../../lib/route';
 import { useSession } from '../../hooks/useSession';
+import { useToast } from '../../app/providers/ToastProvider';
+import { Skeleton } from '../../components/ui/Skeleton';
 
 const EXTRACT_REQUESTS: Plan = {
   version: 1,
@@ -28,6 +29,7 @@ const KIND_TEXT: Record<string, string> = { schedule: 'Meeting', send_file: 'Sen
 
 export function RequestsPage({ go }: { go: (r: string) => void }) {
   const session = useSession();
+  const toast = useToast();
   const [records, setRecords] = useState<Rec[] | null>(null);
   const [handles, setHandles] = useState<Record<string, string>>({});
   const [used, setUsed] = useState<{ handle: string; request: string; run: RunResult } | null>(null);
@@ -41,6 +43,7 @@ export function RequestsPage({ go }: { go: (r: string) => void }) {
     const fields: Record<string, Value> = { ...rec.fields, from: { v: rec.email.from.address, label: rec.label }, id: { v: rec.email.id, label: rec.label } };
     const name = session.approveHandle('request', fields, rec.email.id);
     setHandles((h) => ({ ...h, [rec.email.id]: name }));
+    toast({ title: `Approved as ${name}`, detail: 'The Planner can now refer to it by name. It never sees the values.' });
   };
 
   const use = async (handle: string) => {
@@ -62,8 +65,12 @@ export function RequestsPage({ go }: { go: (r: string) => void }) {
         </div>
       </div>
       {!records && (
-        <div className="row muted">
-          <Mitt size={26} mood="guarding" /> Reading requests…
+        <div className="stack">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card card-pad">
+              <Skeleton lines={3} label={i === 0 ? 'Reading requests on this device' : 'Loading'} />
+            </div>
+          ))}
         </div>
       )}
       <div className="stack">

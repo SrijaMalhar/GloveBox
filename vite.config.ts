@@ -9,6 +9,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // Never inline fonts as data: URLs. The content security policy only allows
+    // fonts from this site, and a separate file can be cached on its own.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
   },
   test: {
     environment: 'node',

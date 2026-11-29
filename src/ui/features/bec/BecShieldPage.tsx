@@ -3,6 +3,7 @@ import { checkPayments, type CheckedPayment } from '../../../app/payments';
 import { maskAccount, type DriftResult } from '../../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../../data/people';
 import { AccountHistory } from './AccountHistory';
+import { SkeletonBlock } from '../../components/ui/Skeleton';
 import { DecisionBadge, TrustBadge } from '../../components/ui/Badges';
 import { Mitt } from '../../components/ui/Mitt';
 import { formatAmount } from '../../lib/format';
@@ -64,8 +65,8 @@ export function BecShieldPage({ go }: { go: (r: string) => void }) {
         {checked ? (
           <AccountHistory history={PAYMENT_HISTORY} payments={checked} inbox={session.world.inbox} />
         ) : (
-          <div className="row muted history-wait">
-            <Mitt size={26} mood="guarding" /> Reading invoices on this device…
+          <div className="history-wait">
+            <SkeletonBlock height={236} label="Reading invoices on this device" />
           </div>
         )}
         <details className="history-table">

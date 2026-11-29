@@ -6,10 +6,12 @@ import { ProposalCard } from '../../components/shared/ProposalCard';
 import { RecordList } from '../../components/shared/RecordList';
 import { RunTrace, TracePreview, type TraceOutcome } from './RunTrace';
 import { useSession } from '../../hooks/useSession';
+import { useToast } from '../../app/providers/ToastProvider';
 import './ask.css';
 
 export function AskPage({ go, initial = null }: { go: (r: string) => void; initial?: string | null }) {
   const session = useSession();
+  const toast = useToast();
   const [request, setRequest] = useState('');
   const [outcome, setOutcome] = useState<TraceOutcome | null>(null);
   const [approved, setApproved] = useState<Set<string>>(new Set());
@@ -52,7 +54,10 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     if (initial) void ask(initial);
   }, [initial]);
 
-  const approve = (p: Proposal) => setApproved((s) => new Set(s).add(p.id));
+  const approve = (p: Proposal) => {
+    setApproved((s) => new Set(s).add(p.id));
+    toast({ title: 'Approved', detail: `${p.action.replace(/_/g, ' ')} is recorded on this device. The demo inbox never sends real mail.` });
+  };
   const run = outcome?.run;
   // Most serious first: what was stopped, then what waits for you.
   const order = { block: 0, ask: 1, allow: 2 } as const;
