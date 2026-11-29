@@ -104,7 +104,7 @@ export function AskPage({ go }: { go: (r: string) => void }) {
               <dl className="kv">
                 <dt>Request body</dt>
                 <dd>
-                  {formatBytes(outcome.egress.bytes)} · <code>sha256 {shortHash(outcome.egress.sha256, 16)}</code>
+                  {formatBytes(outcome.egress.bytes)}, SHA-256 <code>{shortHash(outcome.egress.sha256, 16)}</code>
                 </dd>
                 <dt>Contains</dt>
                 <dd>your request, the plan grammar, the action list and names of approved handles</dd>
@@ -121,7 +121,7 @@ export function AskPage({ go }: { go: (r: string) => void }) {
                 <SourceBadge source={outcome.planned.source === 'in_cloud' ? 'in_cloud_planner' : 'fixture_planner'} />
               </div>
               <div>
-                <code>{outcome.planned.plan.intent}</code> · {outcome.planned.plan.steps.length} steps · model <code>{outcome.planned.model}</code>
+                <code>{outcome.planned.plan.intent}</code> in {outcome.planned.plan.steps.length} steps, from <code>{outcome.planned.model}</code>
               </div>
               {outcome.planned.note && <div className="chip chip-warn">{outcome.planned.note}</div>}
               {outcome.planned.issues.length > 0 && <div className="chip chip-warn">{outcome.planned.issues.length} wire issues dropped by the validator</div>}

@@ -94,7 +94,7 @@ export function InvoicesPage({ go }: { go: (r: string) => void }) {
                   <Mitt size={30} mood={stopped ? 'alert' : 'happy'} />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: 15 }}>
-                      {String(p.args.invoice?.v ?? 'Invoice')} · {formatAmount(p.args.amount?.v)}
+                      {String(p.args.invoice?.v ?? 'Invoice')} for {formatAmount(p.args.amount?.v)}
                     </div>
                     <div className="muted">
                       {email?.from.name} &lt;{email?.from.address}&gt;

@@ -16,10 +16,10 @@ export function SignatureCardView({ card }: { card: SignatureCard }) {
       <div className="verdict">
         <Mitt size={58} mood={stopped ? 'alert' : 'happy'} />
         <div>
-          <div className="muted" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
-            Attack outcome
-          </div>
           <h2 style={{ margin: 0 }}>{VERDICT[card.decision]}</h2>
+          <div className="muted" style={{ fontSize: 'var(--t-sm)' }}>
+            What the attack achieved
+          </div>
         </div>
         <span className="spacer" />
         <DecisionBadge decision={card.decision} />

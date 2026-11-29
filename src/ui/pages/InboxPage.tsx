@@ -77,7 +77,7 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
                 </button>
               </div>
               <div className="muted" style={{ marginTop: 4 }}>
-                {selected.from.name} &lt;{selected.from.address}&gt; to {selected.to.join(', ')} · {formatDate(selected.date)}
+                {selected.from.name} &lt;{selected.from.address}&gt; to {selected.to.join(', ')}, {formatDate(selected.date)}
               </div>
             </div>
             <EmailBody view={view} highlights={route.id === selected.id ? route.spans : []} xray={xray} />

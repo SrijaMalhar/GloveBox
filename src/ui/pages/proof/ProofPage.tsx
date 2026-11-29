@@ -46,7 +46,8 @@ export function ProofPage({ go, initial }: { go: (r: string) => void; initial: s
               go(`proof/${e.id}`);
             }}
           >
-            {e.id} · {e.title}
+            <span className="tab-id">{e.id}</span>
+            {e.title}
           </button>
         ))}
       </div>

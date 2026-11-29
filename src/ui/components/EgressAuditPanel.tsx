@@ -64,7 +64,7 @@ export function EgressAuditPanel() {
                     </td>
                     <td>{e.mismatch ? <span className="chip chip-bad">{e.inferenceSource}</span> : <span className="chip">{e.inferenceSource}</span>}</td>
                     <td>
-                      <code>{shortHash(e.bodySha256, 10)}</code> · {formatBytes(e.bytes)}
+                      {formatBytes(e.bytes)}, <code>{shortHash(e.bodySha256, 10)}</code>
                     </td>
                   </tr>
                 ))}

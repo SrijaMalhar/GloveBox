@@ -42,7 +42,7 @@ function ArgRow({ name, v, go }: { name: string; v: Value; go: (r: string) => vo
           {origin(v)}
           {email && spans.length === 0 && (
             <>
-              {' · '}
+              {', '}
               <a
                 href={`#/inbox/${email.id}`}
                 onClick={(e) => {
@@ -56,7 +56,7 @@ function ArgRow({ name, v, go }: { name: string; v: Value; go: (r: string) => vo
           )}
           {spans.length > 0 && (
             <>
-              {' · '}
+              {', '}
               <a
                 href={`#/${evidenceRoute(spans[0]!.messageId, spans.filter((s) => s.messageId === spans[0]!.messageId))}`}
                 onClick={(e) => {
