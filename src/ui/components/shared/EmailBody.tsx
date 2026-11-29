@@ -3,7 +3,7 @@ import type { HiddenReason, HiddenSpan } from '../../../core/scanner/hidden';
 import type { ReaderView } from '../../../core/scanner/view';
 import { interleave } from '../../lib/format';
 
-const REASON_TEXT: Record<HiddenReason, string> = {
+export const REASON_TEXT: Record<HiddenReason, string> = {
   display_none: 'display: none',
   visibility_hidden: 'visibility: hidden',
   hidden_attribute: 'hidden attribute',

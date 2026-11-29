@@ -19,6 +19,8 @@ const SHOTS = [
   { name: 'landing', route: '', wait: 4500, height: 900 },
   { name: 'ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, height: 1500 },
   { name: 'inbox-xray', route: 'inbox/e05', wait: 2000, height: 900 },
+  { name: 'inspect', route: 'inspect', wait: 2200, height: 1500 },
+  { name: 'lookalike-radar', route: 'radar/acmesupplies.example', wait: 2400, height: 1120 },
   { name: 'command-palette', route: 'inbox', keys: ['Control+k'], type: 'bank', wait: 500, height: 760 },
   { name: 'bec-shield', route: 'invoices', wait: 800, height: 1100 },
   { name: 'proof-hijacked-reader', route: 'proof/E1', press: 'Run the attack', wait: 800, height: 960 },
@@ -29,6 +31,7 @@ const SHOTS = [
   { name: 'arena', route: 'arena', press: 'Send it to both agents', wait: 2000, height: 1100 },
   { name: 'status', route: 'status', height: 900 },
   { name: 'mobile-inbox-xray', route: 'inbox/e03', wait: 2000, width: 390, height: 844, mobile: true },
+  { name: 'mobile-landing', route: '', wait: 2600, width: 390, height: 844, mobile: true },
   { name: 'mobile-ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, width: 390, height: 844, mobile: true },
 ];
 

@@ -22,7 +22,7 @@ body {
 h1,
 h2,
 h3 {
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
@@ -142,9 +142,10 @@ code,
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--t-xl);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  font-weight: 760;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+  letter-spacing: -0.025em;
 }
 
 .page-head p {
@@ -885,4 +886,16 @@ table.data th {
 .suggestion:active:not(:disabled),
 .tab:active {
   transform: translateY(1px);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

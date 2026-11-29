@@ -6,6 +6,8 @@ import { parseRoute, type Route } from '../lib/route';
 import { ArenaPage } from '../features/arena/ArenaPage';
 import { AskPage } from '../features/ask/AskPage';
 import { InboxPage } from '../features/inbox/InboxPage';
+import { InspectPage } from '../features/inspect/InspectPage';
+import { RadarPage } from '../features/radar/RadarPage';
 import { BecShieldPage } from '../features/bec/BecShieldPage';
 import { ProofPage } from '../features/proof/ProofPage';
 import { RequestsPage } from '../features/requests/RequestsPage';
@@ -25,6 +27,8 @@ const PAGES: PageEntry[] = [
   { page: 'ask', render: (route, go) => <AskPage go={go} initial={route.q} /> },
   { page: 'invoices', render: (_route, go) => <BecShieldPage go={go} /> },
   { page: 'requests', render: (_route, go) => <RequestsPage go={go} /> },
+  { page: 'inspect', render: () => <InspectPage /> },
+  { page: 'radar', render: (route) => <RadarPage initial={route.id} /> },
   { page: 'proof', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', render: () => <ScorecardPage /> },
   { page: 'arena', render: () => <ArenaPage /> },

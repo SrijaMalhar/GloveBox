@@ -214,7 +214,7 @@ function NavLink({ item, active, compact = false }: { item: NavItem; active: boo
 function Rail({ page }: { page: string | null }) {
   return (
     <nav className="rail" aria-label="Main">
-      {(['Assistant', 'Evidence', 'System'] as const).map((section) => (
+      {(['Assistant', 'Tools', 'Evidence', 'System'] as const).map((section) => (
         <div key={section} className="rail-group">
           <div className="rail-section">{section}</div>
           {NAV.filter((n) => n.section === section).map((n) => (

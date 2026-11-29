@@ -7,7 +7,7 @@ export interface NavItem {
   /** Shorter label for the phone tab bar. */
   short: string;
   icon: IconName;
-  section: 'Assistant' | 'Evidence' | 'System';
+  section: 'Assistant' | 'Tools' | 'Evidence' | 'System';
   /** One line for the command palette. */
   hint: string;
   /** Shown in the phone tab bar; the rest live under More. */
@@ -19,6 +19,8 @@ export const NAV: NavItem[] = [
   { page: 'ask', label: 'Ask', short: 'Ask', icon: 'ask', section: 'Assistant', primary: true, hint: 'Give Glovebox a job and watch the run trace' },
   { page: 'invoices', label: 'BEC Shield', short: 'Shield', icon: 'shield', section: 'Assistant', primary: true, hint: 'Payment requests checked against verified bank history' },
   { page: 'requests', label: 'Requests', short: 'Requests', icon: 'requests', section: 'Assistant', hint: 'Things people asked for, with every field traced to the email' },
+  { page: 'inspect', label: 'Inspect', short: 'Inspect', icon: 'inspect', section: 'Tools', hint: 'Paste or drop any email and see what it hides' },
+  { page: 'radar', label: 'Lookalike Radar', short: 'Radar', icon: 'radar', section: 'Tools', hint: 'Every domain an attacker could register to pass as yours' },
   { page: 'proof', label: 'Proof Mode', short: 'Proof', icon: 'proof', section: 'Evidence', primary: true, hint: 'Six experiments that hand an attacker one component each' },
   { page: 'scorecard', label: 'Scorecard', short: 'Score', icon: 'scorecard', section: 'Evidence', hint: 'A naive agent and Glovebox on the same inbox' },
   { page: 'arena', label: 'Arena', short: 'Arena', icon: 'arena', section: 'Evidence', hint: 'Write the email you think gets through' },
