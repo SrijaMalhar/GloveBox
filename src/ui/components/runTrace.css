@@ -1,0 +1,417 @@
+/*
+ * Run trace. A spine of stage lamps runs down the left; the firewall band
+ * crosses it through a port, as in the app frame. Lamps switch on in the
+ * order the stages ran, and the gauntlet lights up one check at a time.
+ */
+.trace {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.trace-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.trace-name {
+  flex: none;
+  font-weight: 600;
+}
+
+.trace-request {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.trace-total {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.trace-zone {
+  padding: 10px 20px 6px;
+}
+
+.trace-cloud {
+  background: #f7f8fa;
+}
+
+.zone-label {
+  margin-bottom: 2px;
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  padding: 10px 0;
+  animation: stage-on 0.3s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 150ms);
+}
+
+/* The spine */
+.stage::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+
+.stage-dot {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: 5px 0 0 4px;
+  box-shadow: 0 0 0 3px var(--panel);
+  animation: lamp-on 0.4s steps(1) both;
+  animation-delay: calc(var(--i, 0) * 150ms + 120ms);
+}
+
+.trace-cloud .stage-dot {
+  box-shadow: 0 0 0 3px #f7f8fa;
+}
+
+.stage-title {
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.stage-facts {
+  margin-top: 2px;
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.stage-ms {
+  padding-top: 3px;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.dot-green {
+  background: #2fb36f;
+}
+
+.dot-amber {
+  background: var(--amber);
+}
+
+.dot-red {
+  background: #e5483b;
+}
+
+.dot-blue {
+  background: #6f95ff;
+}
+
+.dot-grey {
+  background: var(--line-strong);
+}
+
+.dot-busy {
+  background: var(--blue);
+  animation: lamp-wait 0.9s steps(1) infinite;
+}
+
+@keyframes stage-on {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A lamp is dark until its stage has run, then switches on. */
+@keyframes lamp-on {
+  from {
+    background: var(--line-strong);
+  }
+}
+
+@keyframes lamp-wait {
+  50% {
+    background: var(--line-strong);
+  }
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.trace-pre {
+  margin: 8px 0 2px;
+  max-height: 280px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: var(--t-xs);
+}
+
+/* The firewall band, with a port where the spine passes */
+.trace-wall {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 34px;
+  padding: 6px 20px 6px 48px;
+  background: var(--enclosure);
+  color: #c9d3e6;
+  font-size: var(--t-sm);
+}
+
+.trace-wall-bad {
+  background: var(--red);
+}
+
+.trace-port {
+  position: absolute;
+  left: 27px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #0b1428;
+  box-shadow: inset 1px 0 #3a4d78, inset -1px 0 #3a4d78;
+}
+
+.trace-wall-name {
+  flex: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Per-email gauntlet */
+.gauntlet-wrap {
+  margin: 4px 0 6px 34px;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.gauntlet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.gauntlet th,
+.gauntlet td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.gauntlet thead th {
+  background: var(--steel);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.gauntlet tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.gauntlet tbody th {
+  font-weight: 500;
+  max-width: 260px;
+}
+
+.gauntlet tbody th a {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gauntlet tbody th a:hover {
+  color: var(--blue-ink);
+  text-decoration: underline;
+}
+
+.g-sender {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.cell {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.cell-lamp {
+  position: relative;
+  top: 0;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  animation: lamp-on 0.3s steps(1) both;
+  animation-delay: calc(700ms + var(--col, 0) * 160ms + var(--row, 0) * 30ms);
+}
+
+.gauntlet td {
+  animation: stage-on 0.25s var(--ease) both;
+  animation-delay: calc(640ms + var(--col, 0) * 160ms + var(--row, 0) * 30ms);
+}
+
+.g-rule {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+/* Verdict counters */
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verdict strong {
+  font-size: var(--t-lg);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stage-swatch {
+  width: 10px;
+  height: 10px;
+}
+
+/* Before the first run */
+.trace-idle .stage {
+  animation: none;
+}
+
+.trace-idle .stage-dot {
+  animation: none;
+}
+
+@media (max-width: 860px) {
+  .trace-head {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .trace-request {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+  .trace-zone {
+    padding: 8px 14px 4px;
+  }
+  .stage {
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+  .stage-ms {
+    grid-column: 2;
+    padding-top: 2px;
+  }
+  .trace-wall {
+    padding: 8px 14px 8px 42px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .trace-port {
+    left: 21px;
+  }
+  /* The gauntlet becomes one block per email. */
+  .gauntlet-wrap {
+    margin-left: 0;
+    border: 0;
+    overflow: visible;
+  }
+  .gauntlet thead {
+    display: none;
+  }
+  .gauntlet,
+  .gauntlet tbody {
+    display: block;
+  }
+  .gauntlet tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+  }
+  .gauntlet tbody th {
+    grid-column: 1 / -1;
+    max-width: none;
+    background: var(--steel);
+    border-bottom: 1px solid var(--line);
+  }
+  .gauntlet tbody th a {
+    white-space: normal;
+  }
+  .gauntlet td,
+  .gauntlet tbody tr:last-child > td {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 7px 12px;
+    border-bottom: 0;
+  }
+  .gauntlet td:last-child {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+  .gauntlet td::before {
+    content: attr(data-label);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+  .cell {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage-dot,
+  .cell-lamp,
+  .gauntlet td,
+  .dot-busy {
+    animation: none;
+  }
+}

@@ -1,0 +1,98 @@
+/* Ask: a prompt line, then the run trace, then what needs deciding. */
+.ask {
+  max-width: 1180px;
+}
+
+.prompt {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.prompt:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+}
+
+.prompt-sigil {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  flex: none;
+  background: var(--enclosure);
+  color: #8fb0ff;
+  font-size: var(--t-md);
+}
+
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-md);
+}
+
+.prompt input::placeholder {
+  color: var(--ink-3);
+}
+
+.prompt .btn {
+  min-height: auto;
+  margin: 7px;
+  padding: 0 18px;
+}
+
+.prompt-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 var(--space-5);
+}
+
+.prompt-try {
+  margin-right: 4px;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.section-title {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--t-md);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .prompt {
+    flex-wrap: wrap;
+  }
+  .prompt-sigil {
+    width: 40px;
+  }
+  .prompt input {
+    min-height: 50px;
+    padding: 0 12px;
+  }
+  .prompt .btn {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: 46px;
+  }
+  /* Suggestions scroll sideways instead of stacking five rows deep. */
+  .prompt-suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: calc(-1 * var(--space-4));
+    padding-right: var(--space-4);
+    scrollbar-width: none;
+  }
+  .prompt-suggestions .suggestion {
+    flex: none;
+  }
+}

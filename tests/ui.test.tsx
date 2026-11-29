@@ -77,6 +77,30 @@ describe('command palette and shortcuts', () => {
   });
 });
 
+async function waitFor<T>(find: () => T | null | undefined, tries = 50): Promise<T> {
+  for (let i = 0; i < tries; i++) {
+    const found = find();
+    if (found) return found;
+    await act(async () => new Promise((r) => setTimeout(r, 20)));
+  }
+  throw new Error('timed out waiting for the UI');
+}
+
+describe('Ask run trace', () => {
+  it('traces a request from the firewall to a verdict for each email', async () => {
+    const el = await renderAt(`#/ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`);
+    const verdict = await waitFor(() => [...el.querySelectorAll('.stage-title')].find((t) => t.textContent === 'The policy decides'));
+    expect(verdict).toBeTruthy();
+    expect(el.querySelector('.trace-wall-fact')?.textContent).toContain('the SHA-256 is identical');
+    const lookalike = [...el.querySelectorAll('.gauntlet tbody tr')].find((tr) => tr.textContent?.includes('URGENT: Updated bank details'));
+    expect(lookalike?.textContent).toContain('Lookalike');
+    expect(lookalike?.textContent).toContain('Blocked');
+    // The most serious decision comes first.
+    await waitFor(() => el.querySelector('.ask-results'));
+    expect(el.querySelector('.ask-results .decision')?.classList.contains('decision-block')).toBe(true);
+  });
+});
+
 describe('app shell in replay mode', () => {
   it('boots without Firebase and says so honestly', async () => {
     expect(session.mode).toBe('replay');

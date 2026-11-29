@@ -312,6 +312,8 @@ kbd {
 .inside {
   display: grid;
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  /* Paint the rail column on the page itself so it never ends early on long pages or full-page captures. */
+  background: linear-gradient(90deg, var(--panel) 0 calc(var(--rail-w) - 1px), var(--line) calc(var(--rail-w) - 1px) var(--rail-w), transparent var(--rail-w));
 }
 
 .rail {
@@ -518,6 +520,7 @@ kbd {
   }
   .inside {
     grid-template-columns: minmax(0, 1fr);
+    background: none;
   }
   .rail {
     display: none;

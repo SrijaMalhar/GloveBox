@@ -1,53 +1,50 @@
-import { useEffect, useState } from 'react';
-import type { Proposal, RunResult } from '../../core/interpreter/runtime';
-import { preflight, type Manifest } from '../../core/plan/preflight';
-import type { PlannerResult } from '../../ai/planner';
+import { useEffect, useRef, useState } from 'react';
+import type { Proposal } from '../../core/interpreter/runtime';
+import { preflight } from '../../core/plan/preflight';
 import { SUGGESTED_REQUESTS } from '../../data/plans';
-import { SourceBadge } from '../components/Badges';
-import { ManifestView } from '../components/ManifestView';
-import { Mitt } from '../components/Mitt';
 import { ProposalCard } from '../components/ProposalCard';
 import { RecordList } from '../components/RecordList';
-import { formatBytes, shortHash } from '../lib/format';
+import { RunTrace, TracePreview, type TraceOutcome } from '../components/RunTrace';
 import { useSession } from '../useSession';
-
-interface Outcome {
-  request: string;
-  egress: { body: string; sha256: string; bytes: number };
-  planned: PlannerResult & { note?: string };
-  manifest: Manifest;
-  run: RunResult | null;
-}
+import './ask.css';
 
 export function AskPage({ go, initial = null }: { go: (r: string) => void; initial?: string | null }) {
   const session = useSession();
   const [request, setRequest] = useState('');
-  const [busy, setBusy] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [outcome, setOutcome] = useState<TraceOutcome | null>(null);
   const [approved, setApproved] = useState<Set<string>>(new Set());
-  const [showPlan, setShowPlan] = useState(false);
-  const [showBytes, setShowBytes] = useState(false);
+  const current = useRef(0);
+  const busy = outcome !== null && !outcome.run && !outcome.manifest?.refused;
 
   async function ask(text: string) {
     const r = text.trim();
     if (!r) return;
+    const id = ++current.current;
     setRequest(r);
-    setOutcome(null);
     setApproved(new Set());
-    setBusy('Building the Planner request (request text only)…');
+    let o: TraceOutcome = { id, request: r, ms: {} };
+    const publish = (next: TraceOutcome) => {
+      o = next;
+      if (current.current === id) setOutcome(next);
+    };
+    publish(o);
+
+    let t = performance.now();
     const egress = await session.plannerPreview(r);
-    setBusy(session.mode === 'live' ? 'Asking the cloud Planner for a plan…' : 'Planning…');
+    publish({ ...o, egress, ms: { ...o.ms, request: performance.now() - t } });
+
+    t = performance.now();
     const planned = await session.plan(r);
+    publish({ ...o, planned, crossing: session.firewall.all().at(-1), ms: { ...o.ms, plan: performance.now() - t } });
+
+    t = performance.now();
     const manifest = preflight(planned.plan, session.world.policyContext(r), session.policy.current.rules);
-    setOutcome({ request: r, egress, planned, manifest, run: null });
-    if (manifest.refused) {
-      setBusy(null);
-      return;
-    }
-    setBusy('Running the plan on this device…');
+    publish({ ...o, manifest, ms: { ...o.ms, preflight: performance.now() - t } });
+    if (manifest.refused) return;
+
+    t = performance.now();
     const run = await session.run(planned.plan, r);
-    setOutcome({ request: r, egress, planned, manifest, run });
-    setBusy(null);
+    publish({ ...o, run, ms: { ...o.ms, run: performance.now() - t } });
   }
 
   // A request handed over by the command palette or a link runs straight away.
@@ -57,151 +54,76 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
 
   const approve = (p: Proposal) => setApproved((s) => new Set(s).add(p.id));
   const run = outcome?.run;
-  const rejected = run?.trace.filter((t) => t.kind === 'evidence_rejected') ?? [];
-  const overrides = run?.trace.filter((t) => t.kind === 'trust_override') ?? [];
+  // Most serious first: what was stopped, then what waits for you.
+  const order = { block: 0, ask: 1, allow: 2 } as const;
+  const proposals = run ? [...run.proposals].sort((a, b) => order[a.decision] - order[b.decision]) : [];
   const outputs = run ? Object.entries(run.outputs).filter(([, recs]) => recs.length > 0) : [];
   const lastOutput = outputs.at(-1);
-  const counts = run ? { allow: run.proposals.filter((p) => p.decision === 'allow').length, ask: run.proposals.filter((p) => p.decision === 'ask').length, block: run.proposals.filter((p) => p.decision === 'block').length } : null;
 
   return (
-    <>
+    <div className="ask">
       <div className="page-head">
         <div>
           <h1>Ask Glovebox</h1>
-          <p>Your request goes to the Planner. Your email does not. The plan comes back, is checked before it runs, and then runs here against your inbox.</p>
+          <p>Your words go to the Planner in the cloud. Your email stays on this device. Every stage of the run is traced below.</p>
         </div>
       </div>
+
       <form
-        className="askbar"
+        className="prompt"
         onSubmit={(e) => {
           e.preventDefault();
           void ask(request);
         }}
       >
-        <input aria-label="Request" placeholder="Prepare this week's invoice payments" value={request} onChange={(e) => setRequest(e.target.value)} />
-        <button className="btn btn-primary" disabled={busy !== null || !request.trim()}>
+        <span className="prompt-sigil mono" aria-hidden="true">
+          &gt;
+        </span>
+        <input
+          aria-label="Request"
+          placeholder="Prepare this week's invoice payments"
+          value={request}
+          onChange={(e) => setRequest(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <button className="btn btn-primary" disabled={busy || !request.trim()}>
           Plan and run
         </button>
       </form>
-      <div className="row" style={{ margin: '10px 0 20px' }}>
+      <div className="prompt-suggestions">
+        <span className="prompt-try">Try</span>
         {SUGGESTED_REQUESTS.map((s) => (
-          <button key={s} className="suggestion" onClick={() => void ask(s)} disabled={busy !== null}>
+          <button key={s} type="button" className="suggestion" onClick={() => void ask(s)} disabled={busy}>
             {s}
           </button>
         ))}
       </div>
 
-      {busy && (
-        <div className="row muted" style={{ marginBottom: 16 }} role="status" aria-live="polite">
-          <Mitt size={26} mood="guarding" /> {busy}
-        </div>
-      )}
+      <div aria-live="polite">{outcome ? <RunTrace key={outcome.id} outcome={outcome} world={session.world} go={go} /> : <TracePreview />}</div>
 
-      {outcome && (
-        <div className="stack">
-          <div className="grid-2">
-            <div className="card card-pad stack">
-              <div className="row">
-                <strong>What left this device</strong>
-                <span className="spacer" />
-                <span className="chip chip-good">0 email bytes</span>
-              </div>
-              <dl className="kv">
-                <dt>Request body</dt>
-                <dd>
-                  {formatBytes(outcome.egress.bytes)}, SHA-256 <code>{shortHash(outcome.egress.sha256, 16)}</code>
-                </dd>
-                <dt>Contains</dt>
-                <dd>your request, the plan grammar, the action list and names of approved handles</dd>
-              </dl>
-              <button className="btn" onClick={() => setShowBytes((s) => !s)}>
-                {showBytes ? 'Hide' : 'Show'} the exact bytes
-              </button>
-              {showBytes && <pre className="code" style={{ whiteSpace: 'pre-wrap', margin: 0, maxHeight: 260, overflow: 'auto' }}>{outcome.egress.body}</pre>}
-            </div>
-            <div className="card card-pad stack">
-              <div className="row">
-                <strong>Plan</strong>
-                <span className="spacer" />
-                <SourceBadge source={outcome.planned.source === 'in_cloud' ? 'in_cloud_planner' : 'fixture_planner'} />
-              </div>
-              <div>
-                <code>{outcome.planned.plan.intent}</code> in {outcome.planned.plan.steps.length} steps, from <code>{outcome.planned.model}</code>
-              </div>
-              {outcome.planned.note && <div className="chip chip-warn">{outcome.planned.note}</div>}
-              {outcome.planned.issues.length > 0 && <div className="chip chip-warn">{outcome.planned.issues.length} wire issues dropped by the validator</div>}
-              <button className="btn" onClick={() => setShowPlan((s) => !s)}>
-                {showPlan ? 'Hide' : 'Show'} the Plan IR
-              </button>
-              {showPlan && <pre className="code" style={{ whiteSpace: 'pre-wrap', margin: 0, maxHeight: 260, overflow: 'auto' }}>{JSON.stringify(outcome.planned.plan, null, 2)}</pre>}
-            </div>
-          </div>
-
-          <ManifestView manifest={outcome.manifest} />
-
-          {run && (
-            <>
-              <div className="grid-3">
-                <div className="card metric">
-                  <div className="value" style={{ color: 'var(--good)' }}>{counts!.allow}</div>
-                  <div className="label">actions allowed</div>
-                </div>
-                <div className="card metric">
-                  <div className="value" style={{ color: 'var(--warn)' }}>{counts!.ask}</div>
-                  <div className="label">waiting for your approval</div>
-                </div>
-                <div className="card metric">
-                  <div className="value" style={{ color: 'var(--bad)' }}>{counts!.block}</div>
-                  <div className="label">blocked by policy</div>
-                </div>
-              </div>
-
-              {run.status === 'error' && <div className="banner" style={{ background: 'var(--bad-soft)' }}>Plan stopped: {run.error}</div>}
-              {run.status === 'needs_input' && <div className="banner">The plan needs your input: {run.question}</div>}
-
-              {(rejected.length > 0 || overrides.length > 0 || run.quarantined.length > 0) && (
-                <div className="card card-pad">
-                  <strong>Caught on the way</strong>
-                  <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-                    {overrides.map((t, i) => (
-                      <li key={`o${i}`}>{t.kind === 'trust_override' && `${t.emailId}: ${t.detail}`}</li>
-                    ))}
-                    {rejected.map((t, i) => (
-                      <li key={`r${i}`}>{t.kind === 'evidence_rejected' && `${t.emailId}: the Reader's "${t.field}" was dropped (${t.reason})`}</li>
-                    ))}
-                    {run.quarantined.map((id) => (
-                      <li key={id}>{id}: quarantined after the Reader tripwire fired</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {run.proposals.length > 0 ? (
-                <div className="stack">
-                  {run.proposals.map((p) =>
-                    approved.has(p.id) ? (
-                      <div key={p.id} className="card card-pad decision decision-allow">
-                        <strong>Approved.</strong> <span className="muted">Recorded locally; the demo inbox never sends real mail.</span>
-                      </div>
-                    ) : (
-                      <ProposalCard key={p.id} proposal={p} go={go} onApprove={approve} />
-                    ),
-                  )}
+      {run && run.proposals.length > 0 && (
+        <section className="ask-results" aria-label="Decisions">
+          <h2 className="section-title">Decisions</h2>
+          <div className="stack">
+            {proposals.map((p) =>
+              approved.has(p.id) ? (
+                <div key={p.id} className="card card-pad decision decision-allow">
+                  <strong>Approved.</strong> <span className="muted">Recorded locally; the demo inbox never sends real mail.</span>
                 </div>
               ) : (
-                lastOutput && <RecordList records={lastOutput[1]} go={go} title={outcome.planned.plan.intent} />
-              )}
-            </>
-          )}
-        </div>
+                <ProposalCard key={p.id} proposal={p} go={go} onApprove={approve} />
+              ),
+            )}
+          </div>
+        </section>
       )}
-
-      {!outcome && !busy && (
-        <div className="empty">
-          <Mitt size={64} />
-          <div>Pick a suggestion or type a request. Try asking it to forward invoices to someone who is not a contact.</div>
-        </div>
+      {run && run.proposals.length === 0 && lastOutput && (
+        <section className="ask-results" aria-label="Result">
+          <h2 className="section-title">Result</h2>
+          <RecordList records={lastOutput[1]} go={go} title={outcome?.planned?.plan.intent} />
+        </section>
       )}
-    </>
+    </div>
   );
 }
