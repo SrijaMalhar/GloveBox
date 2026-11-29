@@ -40,7 +40,8 @@
     "policy:keygen": "node scripts/policy-keys.mjs keygen",
     "policy:sign": "node scripts/policy-keys.mjs sign",
     "screenshots": "node scripts/screenshots.mjs",
-    "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build"
+    "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build",
+    "art": "node scripts/build-art.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -58,6 +59,7 @@
     "fast-check": "^4.11.0",
     "jsdom": "^31.0.1",
     "puppeteer-core": "^25.19.0",
+    "subset-font": "^2.9.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

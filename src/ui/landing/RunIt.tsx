@@ -28,7 +28,7 @@ export function RunIt() {
           </p>
           <ul className="run-facts">
             <li>
-              <span className="mono">npm test</span> runs 197 tests, including the 10,000-case fuzzer
+              <span className="mono">npm test</span> runs over 200 tests, including the 10,000-case fuzzer
             </li>
             <li>
               <span className="mono">npm run check:boundaries</span> enforces the architecture rules

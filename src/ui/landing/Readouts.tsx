@@ -10,7 +10,7 @@ interface Readout {
 const READOUTS: Readout[] = [
   { value: '0', label: 'unauthorized actions across 10,000 generated attacks', link: { text: 'Run the fuzzer yourself', route: 'proof/E5' } },
   { value: '0 bytes', label: 'of email in any request sent to the cloud Planner', link: { text: 'Compare the request hashes', route: 'proof/E2' } },
-  { value: '197', label: 'tests and 8 architecture rules checked on every commit', link: { text: 'See the CI runs', href: `${REPO_URL}/actions/workflows/ci.yml` } },
+  { value: '200+', label: 'tests and 8 architecture rules checked on every commit', link: { text: 'See the CI runs', href: `${REPO_URL}/actions/workflows/ci.yml` } },
 ];
 
 export function Readouts({ go }: { go: (r: string) => void }) {
