@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /*@fonts@*/
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #edf0f3;
+        color: #18202e;
+        font-family: 'IBM Plex Sans', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .cloud { height: 452px; padding: 56px 72px 0; }
+      .brand { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+      .brand img { width: 58px; height: 58px; }
+      h1 {
+        max-width: 900px;
+        margin-top: 44px;
+        font-size: 74px;
+        font-weight: 500;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+      .wall {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 58px;
+        padding: 0 72px 0 132px;
+        background: #14213d;
+        color: #aebbd6;
+        font-size: 21px;
+      }
+      .port { position: absolute; left: 96px; top: 0; bottom: 0; width: 16px; background: #0b1428; box-shadow: inset 1px 0 #3a4d78, inset -1px 0 #3a4d78; }
+      .wall strong { color: #fff; font-weight: 600; }
+      .wall .mono { font-family: 'IBM Plex Mono', monospace; color: #fff; }
+      .device { display: flex; align-items: center; justify-content: space-between; height: 120px; padding: 0 72px; background: #fff; font-size: 21px; line-height: 1.4; color: #485266; }
+      .device .mono { font-family: 'IBM Plex Mono', monospace; font-size: 19px; color: #2448a6; }
+    </style>
+  </head>
+  <body>
+    <div class="cloud">
+      <div class="brand"><img src="@mitt@" alt="" />Glovebox</div>
+      <h1>An email assistant that stays safe when its models&nbsp;don’t.</h1>
+    </div>
+    <div class="wall">
+      <span class="port"></span>
+      <strong>Egress firewall</strong>
+      <span>Email that crossed <span class="mono">0 B</span></span>
+    </div>
+    <div class="device">
+      <span>The model that can act never reads your email.<br />The model that reads can never act.</span>
+      <span class="mono">srijamalhar.github.io/GloveBox</span>
+    </div>
+  </body>
+</html>
