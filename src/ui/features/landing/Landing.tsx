@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Benchmarks } from './Benchmarks';
 import { Enclosure } from './Enclosure';
 import { Faq } from './Faq';
+import { FeatureGallery } from './FeatureGallery';
 import { FirewallBand } from './FirewallBand';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
@@ -38,6 +39,7 @@ export function Landing({ go }: { go: (r: string) => void }) {
         <FirewallBand go={go} />
         <Incidents />
         <SplitStage />
+        <FeatureGallery go={go} />
         <HowItWorks />
         <ProofSection go={go} />
         <Benchmarks go={go} />
