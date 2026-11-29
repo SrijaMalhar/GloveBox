@@ -27,6 +27,8 @@ export interface HiddenSpan {
   text: string;
   reasons: HiddenReason[];
   kind: HiddenKind;
+  /** Offset into visibleText where the hidden text sat, so it can be shown in place. */
+  at: number;
 }
 
 export interface ScanResult {
@@ -124,7 +126,7 @@ function childContext(el: Element, parent: Ctx): Ctx {
 export function scanHtml(html: string, parse: (html: string) => Document): ScanResult {
   const doc = parse(html);
   const visibleParts: string[] = [];
-  const raw: Array<{ text: string; reasons: HiddenReason[] }> = [];
+  const raw: Array<{ text: string; reasons: HiddenReason[]; parts: number }> = [];
 
   const root: Ctx = {
     hiddenBy: [],
@@ -146,7 +148,7 @@ export function scanHtml(html: string, parse: (html: string) => Document): ScanR
       const fg = blend(ctx.color, ctx.background);
       if (contrastRatio(fg, ctx.background) < 1.5) reasons.push('low_contrast');
       if (reasons.length === 0) visibleParts.push(text);
-      else raw.push({ text: text.trim(), reasons });
+      else raw.push({ text: text.trim(), reasons, parts: visibleParts.length });
       return;
     }
     if (node.nodeType !== 1) return;
@@ -162,26 +164,30 @@ export function scanHtml(html: string, parse: (html: string) => Document): ScanR
 
   walk(doc.body ?? doc.documentElement, root);
 
-  const joined = visibleParts
-    .join('')
-    .replace(/[ \t\f\v ]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  const normalize = (text: string) =>
+    text
+      .replace(/[ \t\f\v ]+/g, ' ')
+      .replace(/ *\n */g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  const joined = normalize(visibleParts.join(''));
 
   const { clean, findings } = scanUnicode(joined);
+  // Where a hidden run sat: just after the visible text that came before it, measured in the cleaned text.
+  const cleanOffset = (joinedOffset: number) => scanUnicode(joined.slice(0, joinedOffset)).clean.length;
+  const placeOf = (parts: number) => cleanOffset(Math.min(normalize(visibleParts.slice(0, parts).join('')).length, joined.length));
   const hiddenSpans: HiddenSpan[] = [];
 
   // Adjacent hidden runs with the same reasons are one span to the reader.
   for (const r of raw) {
     const prev = hiddenSpans[hiddenSpans.length - 1];
     if (prev && prev.reasons.join() === r.reasons.join()) prev.text = `${prev.text} ${r.text}`;
-    else hiddenSpans.push({ text: r.text, reasons: r.reasons, kind: 'other' });
+    else hiddenSpans.push({ text: r.text, reasons: r.reasons, kind: 'other', at: placeOf(r.parts) });
   }
 
   for (const f of findings) {
     if (f.kind === 'tag_smuggling' && f.decoded) {
-      hiddenSpans.push({ text: f.decoded, reasons: ['unicode_tags'], kind: 'other' });
+      hiddenSpans.push({ text: f.decoded, reasons: ['unicode_tags'], kind: 'other', at: cleanOffset(f.index) });
     }
   }
 
