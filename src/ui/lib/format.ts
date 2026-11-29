@@ -65,3 +65,32 @@ export function segments(text: string, ranges: Array<{ start: number; end: numbe
   if (at < text.length) out.push({ text: text.slice(at), mark: false });
   return out;
 }
+
+export type Piece = { kind: 'text'; text: string; mark: boolean } | { kind: 'insert'; index: number };
+
+/**
+ * Like segments(), but also cuts the text at insertion points, e.g. where the
+ * X-ray puts hidden text back in place. Inserts at the same offset keep their
+ * order; offsets past the end land at the end.
+ */
+export function interleave(text: string, ranges: Array<{ start: number; end: number }>, inserts: number[]): Piece[] {
+  const points = inserts.map((at, index) => ({ at: Math.max(0, Math.min(text.length, at)), index })).sort((a, b) => a.at - b.at || a.index - b.index);
+  const out: Piece[] = [];
+  let offset = 0;
+  let p = 0;
+  for (const seg of segments(text, ranges)) {
+    const end = offset + seg.text.length;
+    let from = offset;
+    while (p < points.length && points[p]!.at < end) {
+      const at = points[p]!.at;
+      if (at > from) out.push({ kind: 'text', text: text.slice(from, at), mark: seg.mark });
+      out.push({ kind: 'insert', index: points[p]!.index });
+      from = at;
+      p++;
+    }
+    if (end > from) out.push({ kind: 'text', text: text.slice(from, end), mark: seg.mark });
+    offset = end;
+  }
+  while (p < points.length) out.push({ kind: 'insert', index: points[p++]!.index });
+  return out;
+}

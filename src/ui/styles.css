@@ -407,58 +407,6 @@ code,
   background: var(--green-wash);
 }
 
-/* Inbox */
-.inbox {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: start;
-}
-
-.mail-list {
-  overflow: hidden;
-}
-
-.mail-item {
-  display: block;
-  width: 100%;
-  padding: 12px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-left: 2px solid transparent;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mail-item:hover {
-  background: var(--steel);
-}
-
-.mail-item.selected {
-  border-left-color: var(--blue);
-  background: var(--blue-wash);
-}
-
-.mail-item .from {
-  font-weight: 600;
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.mail-item .subject {
-  color: var(--ink-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mail-item.unread .subject {
-  color: var(--ink);
-  font-weight: 500;
-}
-
 .mail-body {
   padding: var(--space-5) var(--space-5);
   white-space: pre-wrap;
@@ -473,20 +421,112 @@ code,
   color: inherit;
 }
 
-.hidden-span {
-  display: block;
-  margin: 8px 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--red);
-  background: var(--red-wash);
-  font-family: var(--font-mono);
-  font-size: var(--t-sm);
-  white-space: pre-wrap;
+/* X-ray: hidden passages put back where they sat, hatched to show they were never visible */
+.mail-body {
+  position: relative;
 }
 
-.hidden-span.preheader {
+.xray-hit {
+  display: block;
+  margin: 10px 0;
+  padding: 9px 12px 10px;
+  border-left: 3px solid var(--red);
+  background: repeating-linear-gradient(135deg, var(--red-wash) 0 7px, #f7d8d3 7px 9px);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+  white-space: normal;
+  animation: xray-develop 0.45s var(--ease) both;
+  animation-delay: calc(var(--t, 0) * 1.2s + 0.05s);
+}
+
+.xray-preheader,
+.xray-other {
   border-left-color: var(--ink-3);
-  background: var(--steel);
+  background: repeating-linear-gradient(135deg, var(--steel) 0 7px, var(--steel-2) 7px 9px);
+}
+
+.xray-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.xray-label strong {
+  margin-right: 2px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.xray-preheader .xray-label strong,
+.xray-other .xray-label strong {
+  color: var(--ink-2);
+}
+
+.xray-reason {
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.xray-text {
+  display: block;
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The scanner sweep */
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--blue);
+  pointer-events: none;
+  animation: scan-sweep 1.25s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+.scan-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 44px;
+  background: rgba(47, 91, 211, 0.07);
+}
+
+@keyframes scan-sweep {
+  from {
+    top: 0;
+  }
+  92% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes xray-develop {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    display: none;
+  }
 }
 
 .signals {
@@ -818,7 +858,6 @@ table.data th {
 }
 
 @media (max-width: 980px) {
-  .inbox,
   .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;

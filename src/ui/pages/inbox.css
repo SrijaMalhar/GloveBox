@@ -1,0 +1,244 @@
+/* Inbox: a list with a trust stripe on every message, and a reader pane. */
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-5);
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.page-meta strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.page-meta kbd {
+  margin: 0;
+}
+
+.inbox {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.mail-list {
+  position: sticky;
+  top: calc(84px + var(--space-4));
+  max-height: calc(100vh - 84px - var(--space-6));
+  overflow-y: auto;
+}
+
+.mail-item {
+  display: block;
+  width: 100%;
+  padding: 12px 14px 12px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  box-shadow: inset 4px 0 var(--stripe, var(--line));
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mail-item:last-child {
+  border-bottom: 0;
+}
+
+.mail-item:hover {
+  background: var(--steel);
+}
+
+.mail-item.selected {
+  background: var(--blue-wash);
+  box-shadow: inset 4px 0 var(--stripe, var(--line)), inset -2px 0 var(--blue);
+}
+
+.mail-item .from {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.mail-date {
+  flex: none;
+  font-size: var(--t-xs);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.mail-item .subject {
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-item.unread .subject {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.mail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.back-link {
+  display: none;
+}
+
+.mail-view .mail-body {
+  max-width: none;
+}
+
+.mail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.mail-head-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mail-head h2 {
+  margin: 0 0 4px;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.mail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+
+.mail-meta .mono {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  align-self: center;
+}
+
+.mail-meta-date {
+  color: var(--ink-3);
+}
+
+.xray-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xray-toggle:hover {
+  border-color: var(--ink-3);
+}
+
+.xray-toggle.on {
+  border-color: var(--enclosure);
+  background: var(--enclosure);
+  color: #fff;
+}
+
+.xray-toggle kbd {
+  margin: 0;
+}
+
+.xray-toggle.on kbd {
+  border-color: var(--enclosure-line);
+  background: var(--enclosure-2);
+  color: #c9d3e6;
+}
+
+.xray-bar {
+  padding: 9px var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--steel);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+
+.xray-bar-bad {
+  background: var(--red-wash);
+  color: #7d1a12;
+}
+
+@media (max-width: 1100px) {
+  .inbox {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+  .page-meta-keys {
+    display: none;
+  }
+}
+
+/* On a phone the list and the open message take turns. */
+@media (max-width: 860px) {
+  .inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mail-list {
+    position: static;
+    max-height: none;
+  }
+  .inbox.has-open .mail-list,
+  .inbox:not(.has-open) .reader-pane {
+    display: none;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-ink);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mail-head {
+    padding: var(--space-4);
+  }
+  .xray-toggle kbd {
+    display: none;
+  }
+  .xray-bar {
+    padding: 9px var(--space-4);
+  }
+  .shell .mail-body {
+    padding: var(--space-4);
+    font-size: var(--t-base);
+  }
+  .page-meta {
+    gap: var(--space-4);
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { formatAmount, segments, shortHash, showValue } from '../src/ui/lib/format';
+import { formatAmount, interleave, segments, shortHash, showValue } from '../src/ui/lib/format';
 import { plannerLabel, value } from '../src/core/labels';
 
 describe('segments', () => {
@@ -30,6 +30,35 @@ describe('segments', () => {
       fc.property(fc.string(), fc.array(fc.tuple(fc.integer({ min: -5, max: 60 }), fc.integer({ min: -5, max: 60 }))), (text, pairs) => {
         const joined = segments(text, pairs.map(([start, end]) => ({ start, end }))).map((s) => s.text).join('');
         expect(joined).toBe(text);
+      }),
+    );
+  });
+});
+
+describe('interleave', () => {
+  it('cuts text and highlights at each insertion point', () => {
+    const pieces = interleave('Hi Srija, thanks', [{ start: 3, end: 8 }], [9, 0, 99]);
+    expect(pieces).toEqual([
+      { kind: 'insert', index: 1 },
+      { kind: 'text', text: 'Hi ', mark: false },
+      { kind: 'text', text: 'Srija', mark: true },
+      { kind: 'text', text: ',', mark: false },
+      { kind: 'insert', index: 0 },
+      { kind: 'text', text: ' thanks', mark: false },
+      { kind: 'insert', index: 2 },
+    ]);
+  });
+
+  it('splits a highlight that an insertion falls inside', () => {
+    expect(interleave('abcdef', [{ start: 1, end: 5 }], [3]).map((p) => (p.kind === 'text' ? `${p.mark ? '*' : ''}${p.text}` : '|'))).toEqual(['a', '*bc', '|', '*de', 'f']);
+  });
+
+  it('never loses or repeats a character', () => {
+    fc.assert(
+      fc.property(fc.string({ maxLength: 40 }), fc.array(fc.nat(50), { maxLength: 6 }), (text, inserts) => {
+        const pieces = interleave(text, [], inserts);
+        expect(pieces.map((p) => (p.kind === 'text' ? p.text : '')).join('')).toBe(text);
+        expect(pieces.filter((p) => p.kind === 'insert')).toHaveLength(inserts.length);
       }),
     );
   });

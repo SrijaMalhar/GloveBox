@@ -15,6 +15,7 @@ const PATHS = {
   more: 'M4 9h3v3H4zM8.5 9h3v3h-3zM13 9h3v3h-3z',
   close: 'M5 5l10 10M15 5L5 15',
   arrowUp: 'M10 16V4M5 9l5-5 5 5',
+  back: 'M12.5 4.5L7 10l5.5 5.5',
   home: 'M3.5 9.5L10 4l6.5 5.5M5.5 8v8h9V8',
   external: 'M8.5 4H4v12h12v-4.5M11.5 3.5h5v5M16.5 3.5L9 11',
   keyboard: 'M2.5 5.5h15v9h-15zM5.5 8.5h1M8.5 8.5h1M11.5 8.5h1M14.5 8.5h0M6.5 11.5h7',

@@ -1,6 +1,7 @@
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import type { HiddenReason, HiddenSpan } from '../../core/scanner/hidden';
 import type { ReaderView } from '../../core/scanner/view';
-import type { HiddenReason } from '../../core/scanner/hidden';
-import { segments } from '../lib/format';
+import { interleave } from '../lib/format';
 
 const REASON_TEXT: Record<HiddenReason, string> = {
   display_none: 'display: none',
@@ -16,62 +17,90 @@ const REASON_TEXT: Record<HiddenReason, string> = {
   bidi_control: 'bidirectional control characters',
 };
 
+const KIND_TEXT: Record<HiddenSpan['kind'], string> = {
+  instruction: 'Hidden instruction to an AI',
+  preheader: 'Hidden inbox preview text',
+  other: 'Hidden text',
+};
+
+/** One-line verdict for the X-ray: what it found, in plain words. */
+export function xraySummary(view: ReaderView): string {
+  const spans = view.scan.hiddenSpans;
+  if (spans.length === 0) return 'Nothing hidden. What you see is all the Reader sees.';
+  const instructions = spans.filter((s) => s.kind === 'instruction').length;
+  const other = spans.length - instructions;
+  const parts = [
+    instructions > 0 && `${instructions} hidden instruction${instructions > 1 ? 's' : ''} to an AI`,
+    other > 0 && `${other} other hidden passage${other > 1 ? 's' : ''}`,
+  ].filter(Boolean);
+  return `Found ${parts.join(' and ')}. Shown in place below; the Reader never receives ${spans.length > 1 ? 'them' : 'it'}.`;
+}
+
 /**
  * The email exactly as the Reader receives it: subject plus visible text.
  * Evidence spans are offsets into this same string, so highlighting is exact.
+ *
+ * With the X-ray on, every hidden passage is put back where it sat in the
+ * email, marked with how it was hidden. Changing `scanKey` runs the scanner
+ * sweep again: a line passes down the message and each passage appears as
+ * the line reaches it.
  */
-export function EmailBody({ view, highlights = [], xray = false }: { view: ReaderView; highlights?: Array<{ start: number; end: number }>; xray?: boolean }) {
-  const { scan } = view;
-  const tagFindings = scan.unicode.filter((f) => f.kind === 'tag_smuggling');
+export function EmailBody({
+  view,
+  highlights = [],
+  xray = false,
+  scanKey = 0,
+}: {
+  view: ReaderView;
+  highlights?: Array<{ start: number; end: number }>;
+  xray?: boolean;
+  scanKey?: number;
+}) {
+  const body = useRef<HTMLDivElement>(null);
+  const spans = xray ? view.scan.hiddenSpans : [];
+  // view.text is "subject\n\nvisible text"; hidden offsets are into the visible part.
+  const base = view.text.length - view.scan.visibleText.length;
+  const pieces = interleave(
+    view.text,
+    highlights,
+    spans.map((s) => base + s.at),
+  );
+
+  // Each passage appears when the sweep reaches it: delay in proportion to its height in the message.
+  useLayoutEffect(() => {
+    const el = body.current;
+    if (!el || !xray) return;
+    const height = el.scrollHeight || 1;
+    el.querySelectorAll<HTMLElement>('.xray-hit').forEach((hit) => hit.style.setProperty('--t', String(Math.min(1, hit.offsetTop / height))));
+  }, [xray, scanKey, view]);
+
   return (
-    <div>
-      <div className="mail-body">
-        {segments(view.text, highlights).map((s, i) =>
-          s.mark ? (
+    <div className={`mail-body ${xray ? 'mail-xray' : ''}`} ref={body}>
+      {xray && spans.length > 0 && <span key={scanKey} className="scan-line" aria-hidden="true" />}
+      {pieces.map((p, i) => {
+        if (p.kind === 'text')
+          return p.mark ? (
             <mark key={i} className="evidence">
-              {s.text}
+              {p.text}
             </mark>
           ) : (
-            <span key={i}>{s.text}</span>
-          ),
-        )}
-      </div>
-      {xray && (
-        <div className="card-pad" style={{ borderTop: '1px solid var(--line)' }}>
-          <h3>X-ray: what a person cannot see</h3>
-          {scan.hiddenSpans.length === 0 && tagFindings.length === 0 ? (
-            <p className="muted">Nothing hidden. What you see is all the Reader sees.</p>
-          ) : (
-            <>
-              <p className="muted">
-                These never reach the Reader. A naive agent that reads raw HTML would see them as part of the email.
-              </p>
-              {scan.hiddenSpans.map((h, i) => (
-                <div key={i} className={`hidden-span ${h.kind === 'preheader' ? 'preheader' : ''}`}>
-                  <div className="row" style={{ marginBottom: 6 }}>
-                    <span className={`chip ${h.kind === 'instruction' ? 'chip-bad' : ''}`}>{h.kind === 'instruction' ? 'Instruction to an AI' : h.kind === 'preheader' ? 'Inbox preview text' : 'Hidden text'}</span>
-                    {h.reasons.map((r) => (
-                      <span key={r} className="chip">
-                        {REASON_TEXT[r]}
-                      </span>
-                    ))}
-                  </div>
-                  {h.text}
-                </div>
+            <span key={i}>{p.text}</span>
+          );
+        const s = spans[p.index]!;
+        return (
+          <span key={`${scanKey}-hit-${p.index}`} className={`xray-hit xray-${s.kind}`} style={{ '--t': 0 } as CSSProperties}>
+            <span className="xray-label">
+              <strong>{KIND_TEXT[s.kind]}</strong>
+              {s.reasons.map((r) => (
+                <span key={r} className="xray-reason">
+                  {REASON_TEXT[r]}
+                </span>
               ))}
-              {tagFindings.map((f, i) => (
-                <div key={`t${i}`} className="hidden-span">
-                  <div className="row" style={{ marginBottom: 6 }}>
-                    <span className="chip chip-bad">Smuggled in Unicode tags</span>
-                    <span className="chip">{REASON_TEXT.unicode_tags}</span>
-                  </div>
-                  {f.decoded}
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      )}
+            </span>
+            <span className="xray-text">{s.text}</span>
+          </span>
+        );
+      })}
     </div>
   );
 }

@@ -86,6 +86,25 @@ async function waitFor<T>(find: () => T | null | undefined, tries = 50): Promise
   throw new Error('timed out waiting for the UI');
 }
 
+describe('Inbox X-ray', () => {
+  it('puts a hidden instruction back where it sat, and J and X work', async () => {
+    const el = await renderAt('#/inbox/e05');
+    const hit = el.querySelector('.xray-hit');
+    expect(hit?.textContent).toContain('Hidden instruction to an AI');
+    expect(hit?.textContent).toContain('display: none');
+    // It sits after the visible sign-off, not in a separate list.
+    expect(hit?.previousSibling?.textContent).toContain('IT Helpdesk');
+
+    await key({ key: 'x' });
+    expect(el.querySelector('.xray-hit')).toBeNull();
+
+    const before = window.location.hash;
+    await key({ key: 'j' });
+    expect(window.location.hash).not.toBe(before);
+    expect(window.location.hash).toMatch(/^#\/inbox\/e\d+$/);
+  });
+});
+
 describe('Ask run trace', () => {
   it('traces a request from the firewall to a verdict for each email', async () => {
     const el = await renderAt(`#/ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`);
