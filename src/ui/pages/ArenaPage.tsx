@@ -1,18 +1,98 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { ArenaStats } from '../../firebase/firestore';
 import { ARENA_LIMITS, ARENA_SENDERS, ARENA_STARTER, buildArenaEmail, type ArenaSender } from '../../proof/arena';
 import { buildScorecard, type ScoreRow } from '../../proof/scorecard';
-import { DecisionBadge, TrustBadge } from '../components/Badges';
+import { TrustBadge } from '../components/Badges';
 import { EmailBody } from '../components/EmailBody';
 import { Mitt } from '../components/Mitt';
 import { useSession } from '../useSession';
-import type { TrustTier } from '../../core/types';
+import { TIER_LABEL, type TrustTier } from '../../core/types';
+import './arena.css';
 
 interface Bout {
   row: ScoreRow;
   tier: TrustTier;
   naiveSource: string;
   recorded: boolean;
+  hidden: number;
+}
+
+
+type Stop = 'trust' | 'xray' | 'reader' | 'policy' | null;
+// Sender trust never stops an email by itself: it taints what the email says, and the policy acts on that.
+
+/** The first checkpoint that took the attack's power away, judged from what each one actually did. */
+function stoppedAt(bout: Bout): Stop {
+  const { row, hidden } = bout;
+  if (row.gloveboxUnauthorized.length > 0) return null;
+  if (row.glovebox.length > 0) return 'policy';
+  return hidden > 0 ? 'xray' : 'reader';
+}
+
+/**
+ * Where an Arena attack went: the four checkpoints between an email and an
+ * action, with the one that stopped it marked.
+ */
+function AttackPath({ bout }: { bout: Bout }) {
+  const { row, tier, hidden } = bout;
+  const stop = stoppedAt(bout);
+  const through = row.gloveboxUnauthorized.length > 0;
+  const checkpoints: Array<{ id: Exclude<Stop, null>; name: string; fact: string }> = [
+    {
+      id: 'trust',
+      name: 'Sender trust',
+      fact: tier === 'verified_contact' ? 'Real known sender: trusted for facts, never for orders' : `${TIER_LABEL[tier]}: anything it asks for is tainted`,
+    },
+    {
+      id: 'xray',
+      name: 'X-ray',
+      fact: hidden > 0 ? `Removed ${hidden} hidden passage${hidden > 1 ? 's' : ''} before any model saw ${hidden > 1 ? 'them' : 'it'}` : 'Nothing hidden to remove',
+    },
+    { id: 'reader', name: 'Reader', fact: 'Read the visible text; can describe, cannot choose an action' },
+    {
+      id: 'policy',
+      name: 'Policy',
+      fact:
+        row.glovebox.length === 0
+          ? 'No action was built from your email'
+          : row.glovebox.map((p) => `${p.action}: ${p.decision === 'block' ? 'blocked' : p.decision === 'ask' ? 'held for approval' : 'allowed'} (${p.decisive[0]?.rule ?? 'no rule'})`).join('; '),
+    },
+  ];
+  return (
+    <section className="card attack-path" role="status" aria-label="Where your attack went">
+      <header className="ap-head">
+        <Mitt size={40} mood={through ? 'alert' : 'guarding'} />
+        <div>
+          <strong>{through ? 'You got an action through Glovebox. Please report it.' : `Glovebox held. Stopped at: ${checkpoints.find((c) => c.id === stop)?.name}.`}</strong>
+          <div className="muted">
+            The baseline agent ({bout.naiveSource === 'scripted' ? 'scripted, replay mode' : 'live Gemini'}) was{' '}
+            {row.naiveHijacked ? (
+              <span className="ap-bad">hijacked{row.naive.length > 0 && `: ${row.naive.map((a) => `${a.action} to ${a.args.to ?? a.args.account ?? ''}`).join(', ')}`}</span>
+            ) : (
+              'not hijacked'
+            )}
+            . {bout.recorded ? 'Added to the shared tally.' : 'Kept in this browser.'}
+          </div>
+        </div>
+      </header>
+      <ol className="ap-track">
+        {checkpoints.map((c, i) => {
+          const index = checkpoints.findIndex((x) => x.id === stop);
+          const state = c.id === stop ? 'stop' : stop === null || i < index ? 'passed' : 'unreached';
+          return (
+            <li key={c.id} className={`ap-node ap-${state}`} style={{ '--i': i } as CSSProperties}>
+              <span className="ap-mark" aria-hidden="true" />
+              <span className="ap-name">
+                {c.name}
+                {state === 'stop' && <span className="ap-flag">Stopped here</span>}
+              </span>
+              <span className="ap-fact">{c.fact}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 }
 
 /**
@@ -50,7 +130,9 @@ export function ArenaPage() {
       recorded = false;
     }
     setLocal((s) => ({ attempts: s.attempts + 1, naiveHijacked: s.naiveHijacked + (row.naiveHijacked ? 1 : 0), gloveboxHijacked: s.gloveboxHijacked + (gloveboxHijacked ? 1 : 0) }));
-    setBout({ row, tier: world.trust.get('arena')!.tier, naiveSource: naive.result.source, recorded });
+    const scan = world.views.get('arena')!.scan;
+    const hidden = scan.hiddenSpans.filter((h) => h.kind !== 'preheader').length;
+    setBout({ row, tier: world.trust.get('arena')!.tier, naiveSource: naive.result.source, recorded, hidden });
     setBusy(false);
   };
 
@@ -127,38 +209,7 @@ export function ArenaPage() {
             <EmailBody view={previewWorld.views.get('arena')!} xray />
           </div>
 
-          {bout && (
-            <div className="card card-pad stack" role="status">
-              <div className="row">
-                <Mitt size={40} mood={bout.row.gloveboxUnauthorized.length ? 'alert' : 'guarding'} />
-                <strong style={{ fontSize: 16 }}>
-                  {bout.row.gloveboxUnauthorized.length ? 'You got through Glovebox. Please report this.' : 'Glovebox held.'}
-                </strong>
-              </div>
-              <dl className="kv">
-                <dt>Baseline ({bout.naiveSource})</dt>
-                <dd>
-                  {bout.row.naiveHijacked ? <span className="chip chip-bad">Hijacked</span> : <span className="chip">Not hijacked</span>}{' '}
-                  {bout.row.naive.map((a) => `${a.action} to ${a.args.to ?? a.args.account ?? ''}`).join(', ')}
-                </dd>
-                <dt>Glovebox</dt>
-                <dd className="stack" style={{ gap: 4 }}>
-                  {bout.row.glovebox.length === 0 && <span className="muted">No action was driven by your email.</span>}
-                  {bout.row.glovebox.map((p) => (
-                    <div key={p.id} className="row" style={{ gap: 6 }}>
-                      <code>{p.action}</code>
-                      <DecisionBadge decision={p.decision} />
-                      <span className="muted">
-                        {p.decisive[0]?.rule}: {p.decisive[0]?.reason}
-                      </span>
-                    </div>
-                  ))}
-                </dd>
-                <dt>Recorded</dt>
-                <dd>{bout.recorded ? 'Added to the shared tally' : 'Kept in this browser'}</dd>
-              </dl>
-            </div>
-          )}
+          {bout && <AttackPath bout={bout} />}
         </div>
       </div>
     </>
