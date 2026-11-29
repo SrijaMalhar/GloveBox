@@ -3,9 +3,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Session } from '../src/app/session';
-import { App } from '../src/ui/App';
-import { ErrorBoundary } from '../src/ui/components/ErrorBoundary';
-import { SessionProvider } from '../src/ui/useSession';
+import { App } from '../src/ui/app/App';
+import { ErrorBoundary } from '../src/ui/components/ui/ErrorBoundary';
+import { SessionProvider } from '../src/ui/hooks/useSession';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -4,14 +4,15 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-// Base styles load before any page stylesheet so pages can build on them.
-import './ui/styles.css';
+// Tokens, then base styles, load before any page stylesheet so pages can build on them.
+import './ui/styles/tokens.css';
+import './ui/styles/base.css';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Session } from './app/session';
-import { App } from './ui/App';
-import { Mitt } from './ui/components/Mitt';
-import { SessionProvider } from './ui/useSession';
+import { App } from './ui/app/App';
+import { Mitt } from './ui/components/ui/Mitt';
+import { SessionProvider } from './ui/hooks/useSession';
 
 function Boot() {
   const [session, setSession] = useState<Session | null>(null);

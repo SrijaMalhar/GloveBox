@@ -1,0 +1,78 @@
+/*
+ * Glovebox design tokens: colours, type, space and shape, defined once.
+ *
+ * The visual language comes from the thing the product is named after: a
+ * sealed laboratory enclosure. Cool steel surfaces, a navy enclosure, Mitt's
+ * blue for actions and its amber for caution. Green, amber and red appear
+ * only where they mean allow, ask and block.
+ *
+ * Panels have square corners; controls get a 2px machined edge.
+ */
+:root {
+  /* Palette */
+  --steel: #edf0f3;
+  --steel-2: #e2e7ed;
+  --panel: #ffffff;
+  --ink: #18202e;
+  --ink-2: #485266;
+  --ink-3: #5e6779;
+  --line: #d3d9e1;
+  --line-strong: #b8c1cd;
+  --enclosure: #14213d;
+  --enclosure-2: #1d2c4f;
+  --enclosure-line: #2c3d63;
+  --blue: #2f5bd3;
+  --blue-ink: #2448a6;
+  --blue-wash: #e3eafa;
+  --amber: #f5b841;
+  --amber-ink: #7a4b00;
+  --amber-wash: #fdf1d6;
+  --green: #18794e;
+  --green-wash: #e1f2e8;
+  --red: #b42318;
+  --red-wash: #fbe6e3;
+
+  /* Older names, kept so every component reads from one palette */
+  --bg: var(--steel);
+  --surface: var(--panel);
+  --surface-2: var(--steel-2);
+  --surface-3: var(--line);
+  --accent: var(--blue);
+  --accent-2: var(--blue-ink);
+  --accent-soft: var(--blue-wash);
+  --good: var(--green);
+  --good-soft: var(--green-wash);
+  --warn: var(--amber-ink);
+  --warn-soft: var(--amber-wash);
+  --bad: var(--red);
+  --bad-soft: var(--red-wash);
+  --mitt: var(--amber);
+
+  /* Type */
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font: var(--font-sans);
+  --mono: var(--font-mono);
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-base: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.375rem;
+  --t-xl: 1.75rem;
+
+  /* Shape and space */
+  --radius: 0;
+  --radius-sm: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --shadow: none;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}

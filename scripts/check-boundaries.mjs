@@ -93,14 +93,14 @@ const rules = [
  * only that rule) to fire on the planted file.
  */
 const PLANTED = {
-  B1: { path: 'src/ui/App.tsx', add: 'const m = getGenerativeModel(ai, {});' },
+  B1: { path: 'src/ui/app/App.tsx', add: 'const m = getGenerativeModel(ai, {});' },
   B2: { path: 'src/ui/lib/format.ts', add: "import { getAuth } from 'firebase/auth';" },
   B3: { path: 'src/core/policy/engine.ts', add: "import { INBOX } from '../../data/inbox';" },
   B4: { path: 'src/ai/reader.ts', add: 'const extra = { tools: [] };' },
   B5: { path: 'src/ai/planner.ts', replace: [/InferenceMode\.ONLY_IN_CLOUD/g, 'InferenceMode.PREFER_ON_DEVICE'] },
   B6: { path: 'src/core/egress/firewall.ts', add: "import { scanHtml } from '../scanner/hidden';" },
   B7: { path: 'src/proof/fuzz.ts', add: "const y = eval('1');" },
-  B8: { path: 'src/ui/components/EmailBody.tsx', add: "document.body.innerHTML = '';" },
+  B8: { path: 'src/ui/components/shared/EmailBody.tsx', add: "document.body.innerHTML = '';" },
 };
 
 function selfTest() {
