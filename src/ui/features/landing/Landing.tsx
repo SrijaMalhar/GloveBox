@@ -4,6 +4,7 @@ import { Enclosure } from './Enclosure';
 import { Faq } from './Faq';
 import { FeatureGallery } from './FeatureGallery';
 import { FirewallBand } from './FirewallBand';
+import { Guarantees } from './Guarantees';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { Incidents } from './Incidents';
@@ -44,6 +45,7 @@ export function Landing({ go }: { go: (r: string) => void }) {
         <ProofSection go={go} />
         <Benchmarks go={go} />
         <WhereItRuns />
+        <Guarantees />
         <RunIt />
         <Faq />
       </main>

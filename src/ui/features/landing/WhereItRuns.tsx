@@ -37,7 +37,7 @@ export function WhereItRuns() {
           ))}
         </div>
         <figure className="where-diagram">
-          <img src="./architecture.svg" alt="Architecture: the cloud Planner sees only your request; on the device, sender trust, the X-ray scanner, the Reader and an evidence check feed an interpreter and a signed policy that produce decision cards." width="1200" height="640" loading="lazy" />
+          <img src="./architecture.svg" alt="Architecture: the cloud Planner sees only your request; on the device, sender trust, the X-ray scanner, the Reader and an evidence check feed an interpreter and a signed policy that produce decision cards." width="1200" height="720" loading="lazy" decoding="async" />
         </figure>
       </div>
     </section>
