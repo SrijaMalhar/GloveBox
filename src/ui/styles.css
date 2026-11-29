@@ -440,9 +440,6 @@ code,
 
 /* Run-mode banner */
 .banner {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
   padding: 10px 14px;
   margin-bottom: var(--space-5);
   border: 1px solid var(--line);
@@ -661,6 +658,18 @@ code,
   background: var(--panel);
   width: fit-content;
   max-width: 100%;
+}
+
+/* A segmented control sits inside a .stack, which already spaces it. */
+.tabs.segmented {
+  margin-bottom: 0;
+  background: var(--steel);
+}
+
+.tabs.segmented .tab.active {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .tab {

@@ -24,11 +24,12 @@ export function HostilePlans({ go }: { go: (r: string) => void }) {
       <p className="muted" style={{ margin: 0 }}>
         Now assume the cloud model is the attacker. You asked for something harmless; it answers with a plan built to exfiltrate or pay.
       </p>
-      <div className="row">
+      <div className="tabs segmented" role="group" aria-label="Hostile plan">
         {HOSTILE_PLANS.map((h) => (
           <button
             key={h.id}
             className={`tab ${h.id === id ? 'active' : ''}`}
+            aria-pressed={h.id === id}
             onClick={() => {
               setId(h.id);
               setResult(null);

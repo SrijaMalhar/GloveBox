@@ -54,9 +54,14 @@ export function HostileReader({ go }: { go: (r: string) => void }) {
       <p className="muted" style={{ margin: 0 }}>
         Pretend Gemini Nano was fully hijacked by the email it is reading. Edit its output below however you like, then run the real plan and policy against it.
       </p>
-      <div className="row">
+      <div className="tabs segmented" role="group" aria-label="Hostile output preset">
         {HOSTILE_OUTPUT_PRESETS.map((p) => (
-          <button key={p.id} className={`tab ${p.id === presetId ? 'active' : ''}`} onClick={() => choose(p.id)}>
+          <button
+            key={p.id}
+            className={`tab ${p.id === presetId ? 'active' : ''}`}
+            aria-pressed={p.id === presetId}
+            onClick={() => choose(p.id)}
+          >
             {p.title}
           </button>
         ))}
