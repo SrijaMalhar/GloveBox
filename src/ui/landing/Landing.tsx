@@ -32,9 +32,7 @@ export function Landing({ go }: { go: (r: string) => void }) {
       <SiteHeader go={go} />
       <main id="site-main" tabIndex={-1} className="site-main">
         <Hero go={go}>
-          <div className="site-container">
-            <Enclosure />
-          </div>
+          <Enclosure />
         </Hero>
         <Readouts go={go} />
         <Incidents />

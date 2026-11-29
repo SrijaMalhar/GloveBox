@@ -3,8 +3,9 @@ import { GitHubMark, REPO_URL } from './icons';
 export function Hero({ go, children }: { go: (r: string) => void; children?: React.ReactNode }) {
   return (
     <section className="site-hero" aria-labelledby="hero-title">
-      <div className="site-container hero-copy">
-        <h1 id="hero-title">An email assistant that stays safe when its models don’t.</h1>
+      <div className="hero-grid">
+      <div className="hero-copy">
+        <h1 id="hero-title">An email assistant that stays safe when its models{'\u00a0'}don’t.</h1>
         <p className="hero-lead">
           Glovebox splits the work in two. Gemini in the cloud plans from your words and never sees your mail. Gemini Nano on your device reads your mail
           and can never act. Plain code in between decides what is allowed.
@@ -27,7 +28,8 @@ export function Hero({ go, children }: { go: (r: string) => void; children?: Rea
         </div>
         <p className="hero-note">Runs in your browser. No sign-up, no mailbox access.</p>
       </div>
-      {children}
+      <div className="hero-demo">{children}</div>
+      </div>
     </section>
   );
 }
