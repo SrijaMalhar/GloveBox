@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '../app/session';
 
 const SessionContext = createContext<Session | null>(null);
@@ -25,5 +25,8 @@ export function useRoute(): [string, (r: string) => void] {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return [route, (r: string) => (window.location.hash = `/${r}`)];
+  const go = useCallback((r: string) => {
+    window.location.hash = `/${r}`;
+  }, []);
+  return [route, go];
 }

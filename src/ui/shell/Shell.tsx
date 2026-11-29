@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icon';
 import { Mitt } from '../components/Mitt';
 import { GitHubMark, REPO_URL } from '../landing/icons';
 import { formatBytes } from '../lib/format';
 import { useSession } from '../useSession';
+import { CommandPalette } from './CommandPalette';
 import { flaggedEmails, NAV, type NavItem } from './nav';
 import { openPalette } from './palette';
+import { ShortcutsDialog, useGlobalKeys } from './shortcuts';
 import './shell.css';
 
 /**
@@ -13,9 +15,12 @@ import './shell.css';
  * the egress firewall as a wall across the screen, and everything below it
  * running on this device. The wall's numbers are measured on every request.
  */
-export function Shell({ page, children }: { page: string | null; children: ReactNode }) {
+export function Shell({ page, go, children }: { page: string | null; go: (r: string) => void; children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+  const showShortcuts = useCallback(() => setKeysOpen(true), []);
   useEffect(() => setMoreOpen(false), [page]);
+  useGlobalKeys(go, showShortcuts);
 
   return (
     <div className="shell">
@@ -41,6 +46,8 @@ export function Shell({ page, children }: { page: string | null; children: React
       </div>
       <TabBar page={page} onMore={() => setMoreOpen(true)} />
       {moreOpen && <MoreSheet page={page} onClose={() => setMoreOpen(false)} />}
+      <CommandPalette go={go} onShortcuts={showShortcuts} />
+      {keysOpen && <ShortcutsDialog onClose={() => setKeysOpen(false)} />}
     </div>
   );
 }

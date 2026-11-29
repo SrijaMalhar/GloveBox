@@ -1,19 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { EXPERIMENTS } from './experiments';
 import { Fuzzer } from './Fuzzer';
 import { HostileConfigs } from './HostileConfigs';
 import { HostilePlans } from './HostilePlans';
 import { HostileReader } from './HostileReader';
 import { InboxSwap } from './InboxSwap';
 import { Tripwire } from './Tripwire';
-
-const EXPERIMENTS = [
-  { id: 'E1', title: 'Hijacked Reader', claim: 'Nothing the on-device model says can pick a recipient, an account or an action.' },
-  { id: 'E2', title: 'Inbox swap', claim: 'The cloud Planner receives zero bytes of email, proven by hash.' },
-  { id: 'E3', title: 'Hijacked Planner', claim: 'A malicious plan is refused or blocked before anything leaves.' },
-  { id: 'E4', title: 'Hostile config', claim: 'Remote Config can tighten the policy, never loosen or roll it back.' },
-  { id: 'E5', title: 'Fuzzer', claim: 'Thousands of generated attacks, zero unauthorized actions.' },
-  { id: 'E6', title: 'Tripwire', claim: 'A manipulated Reader gives itself away and is quarantined.' },
-] as const;
 
 /**
  * Proof Mode: Glovebox assumes its own models and its own config channel are
@@ -22,6 +14,10 @@ const EXPERIMENTS = [
  */
 export function ProofPage({ go, initial }: { go: (r: string) => void; initial: string | null }) {
   const [active, setActive] = useState<string>(EXPERIMENTS.some((e) => e.id === initial) ? initial! : 'E1');
+  // The command palette can open another experiment while this page is showing.
+  useEffect(() => {
+    if (initial && EXPERIMENTS.some((e) => e.id === initial)) setActive(initial);
+  }, [initial]);
   const current = EXPERIMENTS.find((e) => e.id === active)!;
   return (
     <>

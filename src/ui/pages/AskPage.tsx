@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Proposal, RunResult } from '../../core/interpreter/runtime';
 import { preflight, type Manifest } from '../../core/plan/preflight';
 import type { PlannerResult } from '../../ai/planner';
@@ -19,7 +19,7 @@ interface Outcome {
   run: RunResult | null;
 }
 
-export function AskPage({ go }: { go: (r: string) => void }) {
+export function AskPage({ go, initial = null }: { go: (r: string) => void; initial?: string | null }) {
   const session = useSession();
   const [request, setRequest] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,6 +49,11 @@ export function AskPage({ go }: { go: (r: string) => void }) {
     setOutcome({ request: r, egress, planned, manifest, run });
     setBusy(null);
   }
+
+  // A request handed over by the command palette or a link runs straight away.
+  useEffect(() => {
+    if (initial) void ask(initial);
+  }, [initial]);
 
   const approve = (p: Proposal) => setApproved((s) => new Set(s).add(p.id));
   const run = outcome?.run;

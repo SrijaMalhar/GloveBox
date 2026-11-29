@@ -40,6 +40,43 @@ async function renderAt(hash: string) {
   );
 }
 
+async function key(init: KeyboardEventInit, target: EventTarget = window) {
+  await act(async () => {
+    target.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+  });
+}
+
+describe('command palette and shortcuts', () => {
+  it('opens with Ctrl K, filters, and jumps to the chosen experiment', async () => {
+    const el = await renderAt('#/inbox');
+    await key({ key: 'k', ctrlKey: true });
+    const input = el.querySelector<HTMLInputElement>('.palette input')!;
+    expect(input).not.toBeNull();
+    await act(async () => {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setValue.call(input, 'hijacked planner');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(el.querySelector('.palette-item[aria-selected="true"] .palette-title')?.textContent).toBe('E3 Hijacked Planner');
+    await key({ key: 'Enter' }, input);
+    expect(window.location.hash).toBe('#/proof/E3');
+    expect(el.querySelector('.palette')).toBeNull();
+  });
+
+  it('navigates with G then a letter, but not while typing', async () => {
+    const el = await renderAt('#/inbox');
+    await key({ key: 'g' });
+    await key({ key: 'b' });
+    expect(window.location.hash).toBe('#/invoices');
+
+    const box = document.createElement('input');
+    el.append(box);
+    await key({ key: 'g' }, box);
+    await key({ key: 'a' }, box);
+    expect(window.location.hash).toBe('#/invoices');
+  });
+});
+
 describe('app shell in replay mode', () => {
   it('boots without Firebase and says so honestly', async () => {
     expect(session.mode).toBe('replay');

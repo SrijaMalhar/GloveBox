@@ -22,7 +22,7 @@ interface PageEntry {
 
 const PAGES: PageEntry[] = [
   { page: 'inbox', render: (route, go) => <InboxPage route={route} go={go} /> },
-  { page: 'ask', render: (_route, go) => <AskPage go={go} /> },
+  { page: 'ask', render: (route, go) => <AskPage go={go} initial={route.q} /> },
   { page: 'invoices', render: (_route, go) => <InvoicesPage go={go} /> },
   { page: 'requests', render: (_route, go) => <RequestsPage go={go} /> },
   { page: 'proof', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
@@ -47,7 +47,7 @@ function AppShell({ raw, route, go }: { raw: string; route: Route; go: (r: strin
   }, [found, label]);
 
   return (
-    <Shell page={found ? found.page : null}>
+    <Shell page={found ? found.page : null} go={go}>
       <ErrorBoundary resetKey={raw}>
         {found ? (
           found.render(route, go)
