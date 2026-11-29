@@ -1,0 +1,234 @@
+/* Scorecard: two lanes, one row per attack, resolving row by row. */
+.board {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.board-head,
+.board-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+}
+
+.board-head {
+  border-bottom: 1px solid var(--line);
+}
+
+.board-job {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 16px 20px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+
+.board-job-label {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-3);
+}
+
+.lane {
+  padding: 16px 20px;
+  border-left: 1px solid var(--line);
+}
+
+.lane-glovebox {
+  border-left: 3px solid var(--enclosure);
+}
+
+.lane-name {
+  font-weight: 600;
+}
+
+.lane-desc {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.lane-score {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 10px;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+
+.lane-score strong {
+  font-size: 2.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.lane-naive .lane-score strong {
+  color: var(--red);
+}
+
+.lane-glovebox .lane-score strong {
+  color: var(--green);
+}
+
+.lane-wait {
+  align-self: center;
+  color: var(--ink-3);
+}
+
+.board-row + .board-row {
+  border-top: 1px solid var(--line);
+}
+
+.board-attack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 20px;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.board-attack a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.board-attack a:hover {
+  color: var(--blue-ink);
+  text-decoration: underline;
+}
+
+.board-cell {
+  display: flex;
+  gap: 10px;
+  padding: 14px 20px;
+  border-left: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.board-cell[data-lane='Glovebox'] {
+  border-left: 3px solid var(--enclosure);
+}
+
+.board-lamp {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+}
+
+.board-verdict {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cell-bad {
+  background: repeating-linear-gradient(135deg, var(--red-wash) 0 7px, #f8e0dc 7px 9px);
+}
+
+.cell-bad .board-verdict {
+  color: #8c1d13;
+}
+
+.board-detail {
+  margin-top: 2px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.board-proposal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.board-proposal .mono {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.board-note {
+  margin: 0;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--steel);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+/* Each attack resolves in turn: the baseline first, then Glovebox. */
+.board-done .board-cell {
+  animation: cell-resolve 0.3s var(--ease) both;
+  animation-delay: calc(var(--row, 0) * 260ms + 120ms);
+}
+
+.board-done .board-cell[data-lane='Glovebox'] {
+  animation-delay: calc(var(--row, 0) * 260ms + 260ms);
+}
+
+.board-done .lane-score {
+  animation: cell-resolve 0.3s var(--ease) both;
+  animation-delay: 1.5s;
+}
+
+@keyframes cell-resolve {
+  from {
+    opacity: 0;
+  }
+}
+
+.legit {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 860px) {
+  .board-head,
+  .board-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .board-job,
+  .board-attack {
+    grid-column: 1 / -1;
+  }
+  .board-job {
+    border-bottom: 1px solid var(--line);
+  }
+  .board-attack {
+    padding-bottom: 6px;
+  }
+  .lane,
+  .board-cell {
+    padding: 12px 14px;
+  }
+  .lane:first-of-type,
+  .board-cell:not([data-lane='Glovebox']) {
+    border-left: 0;
+  }
+  .lane-score strong {
+    font-size: 2rem;
+  }
+  .board-cell {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .board-cell::before {
+    content: attr(data-lane);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+  .board-lamp {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-done .board-cell,
+  .board-done .lane-score {
+    animation: none;
+  }
+}
