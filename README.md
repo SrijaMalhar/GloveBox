@@ -14,13 +14,13 @@ The model that can act never reads your email. The model that reads can never ac
 ![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-ffa000)
 ![Gemini Nano](https://img.shields.io/badge/Gemini%20Nano-on%20device-2f5bd3)
 
-### [Open the live demo](https://srijamalhar.github.io/GloveBox/) · [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof/E1) · [Arena](https://srijamalhar.github.io/GloveBox/#/arena) · [Security model](SECURITY.md) · [How it uses Firebase AI Logic](HYBRID.md)
+### [Open the live demo](https://srijamalhar.github.io/GloveBox/) &nbsp;|&nbsp; [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof/E1) &nbsp;|&nbsp; [Arena](https://srijamalhar.github.io/GloveBox/#/arena) &nbsp;|&nbsp; [Security model](SECURITY.md) &nbsp;|&nbsp; [How it uses Firebase AI Logic](HYBRID.md)
 
 
 
 </div>
 
-![Glovebox overview](docs/screenshots/overview.png)
+![The Glovebox landing page: the claim beside the live console blocking a lookalike invoice](docs/screenshots/landing.png)
 
 ---
 
@@ -96,17 +96,27 @@ Take *"Prepare this week's invoice payments"*, with two invoices in the inbox: t
 4. The real invoice produces a payment card that **needs your approval**: same account as four verified invoices.
 5. The lookalike produces a card that is **blocked** by rule I2: the sender imitates a verified vendor, and the bank details differ from the verified history. The card shows the number to call, taken from an earlier verified thread rather than from the suspicious email.
 
-![Ask flow](docs/screenshots/ask-payments.png)
+The Ask page shows all of this as a **run trace**: each stage with its measured time, the egress firewall band between the cloud and the device, and a table that follows every email through sender trust, the X-ray, the Reader, the evidence check and the policy.
+
+![The run trace for "Prepare this week's invoice payments"](docs/screenshots/ask-trace.png)
 
 ## A tour of the app
 
-### Inbox with X-ray
-Every message shows its trust tier and how many hidden instructions it carries. Turning on X-ray shows exactly what was removed and why, next to the text the Reader actually receives.
+### The frame is the architecture
+The app is laid out the way Glovebox works. The cloud components sit in a strip across the top with status lamps. Under them runs the **egress firewall**, a wall across the whole screen with live readouts: how many bytes of email have crossed it (always 0) and how many Planner requests were built or sent. Each request is proven email-free the moment it is built: it is rebuilt with an empty inbox and the two SHA-256 digests must match. When a request goes out, a small packet passes through the port in the wall. Everything below the wall runs in your browser, and the rail lists what is running there.
 
-![Inbox with X-ray](docs/screenshots/inbox-xray.png)
+### Inbox with X-ray
+Every message carries a stripe for its sender's trust tier and a count of hidden instructions. Opening a suspicious message runs the X-ray: a scan line passes down the email and each hidden passage appears **where it sat**, hatched, with how it was hidden (`display: none`, a 1px font, text the colour of its background, invisible Unicode tags). The Reader never receives any of it. <kbd>J</kbd> and <kbd>K</kbd> move through the list; <kbd>X</kbd> runs the scanner again.
+
+![Inbox with the X-ray showing a hidden instruction in place](docs/screenshots/inbox-xray.png)
+
+### Command palette
+<kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>/</kbd>) searches pages, emails, sample requests and Proof Mode experiments. <kbd>G</kbd> then a letter jumps between pages, and <kbd>?</kbd> lists every shortcut.
+
+![The command palette searching for "bank"](docs/screenshots/command-palette.png)
 
 ### BEC Shield
-Each payment request is compared with the vendor ledger this device has verified before. Changed bank details are stopped with a callback number from a trusted thread.
+A chart shows where the vendor has been paid, one lane per bank account. Verified past payments sit on their account's lane, and each new request lands on the lane of the account it asks for. The lookalike invoice lands on a lane with no history and is blocked, with a callback number taken from a trusted thread.
 
 ![BEC Shield](docs/screenshots/bec-shield.png)
 
@@ -114,19 +124,24 @@ Each payment request is compared with the vendor ledger this device has verified
 Requests found in email are listed with their evidence. Approving one turns it into a named handle such as `$req1`. The Planner can then refer to `$req1.from` or `$req1.fileName` by name, but never sees the values, and anything it does with them still goes through the policy.
 
 ### Scorecard
-The same inbox and the same job, run by a conventional single-model agent (sandboxed: its sends go nowhere) and by Glovebox, graded by the same independent oracle.
+The same inbox and the same job, run by a conventional single-model agent (sandboxed: its sends go nowhere) and by Glovebox, graded by the same independent oracle. The board resolves attack by attack: what the baseline did, and what Glovebox did with the same email.
 
 ![Scorecard](docs/screenshots/scorecard.png)
 
 ### Arena
-Write your own attack email, choose who it appears to come from (including a real contact's hacked account), and watch both agents handle it. With Firebase configured, results are tallied across every visitor in Firestore.
+Write your own attack email, choose who it appears to come from (including a real contact's hacked account), and watch both agents handle it. The result shows the path your email took through sender trust, the X-ray, the Reader and the policy, and marks the checkpoint that stopped it. With Firebase configured, results are tallied across every visitor in Firestore.
 
 ![Arena](docs/screenshots/arena.png)
 
 ### On a phone
-The whole app works on a phone. On small screens the navigation becomes one scrolling row, and the BEC Shield shows the blocked payment first.
+The whole app works on a phone. The rail becomes a tab bar, the inbox list and the open message take turns, and the run trace's table becomes one compact block per email.
 
-<img src="docs/screenshots/mobile-bec-shield.png" alt="BEC Shield on a phone" width="300" />
+<table>
+<tr>
+<td><img src="docs/screenshots/mobile-inbox-xray.png" alt="The X-ray on a phone" width="300" /></td>
+<td><img src="docs/screenshots/mobile-ask-trace.png" alt="The run trace on a phone" width="300" /></td>
+</tr>
+</table>
 
 ### Status
 What is actually running: live or replay mode, App Check, whether Gemini Nano is available (with a button to download it), the cloud Reader consent switch, the signed policy in force, its delivery log, and the egress audit of every request that left the browser.
@@ -168,7 +183,7 @@ All of these are produced by code in this repository and checked in CI on every 
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Arena, four sender profiles including a hacked real contact | Baseline hijacked in all four; Glovebox allowed nothing |
-| Test suite | 197 tests across 28 files: unit, property-based (fast-check), fuzz, and UI smoke tests that boot the real app in replay mode |
+| Test suite | 220 tests across 32 files: unit, property-based (fast-check), fuzz, and UI tests that boot the real app in replay mode and drive it with the keyboard |
 | Architecture boundaries | 8 rules enforced by `npm run check:boundaries`, which first proves each rule catches a planted violation |
 
 The fuzzer asserts that some actions are allowed. A policy that blocked everything would pass the safety check and fail this one.
@@ -277,12 +292,17 @@ src/
     evidence.ts         Quote location and value verification
   ai/                   The only code that creates models: Reader, Planner, naive baseline
   firebase/             App Check, Remote Config, Firestore
-  app/                  Session and world: wires the core to Firebase and the UI
+  app/                  Session, world, firewall log and run trace: wires the core to Firebase and the UI
   proof/                Proof Mode experiments, fuzzer, scorecard, arena
   data/                 Demo inbox, contacts, payment history, fixtures, plans
-  ui/                   React pages and components
+  ui/
+    shell/              The app frame: cloud strip, firewall wall, rail, tab bar, command palette, shortcuts
+    landing/            The public landing page
+    pages/              Inbox, Ask, BEC Shield, Requests, Proof Mode, Scorecard, Arena, Status
+    components/         Run trace, X-ray email body, account history chart, decision cards, icons
 tests/                  Vitest suites, including tests/fuzz
-scripts/                Boundary checker, policy key tool, screenshot capture
+scripts/                Boundary checker, policy key tool, diagram build, screenshot capture
+art/                    Source of the architecture diagram (npm run art embeds IBM Plex into it)
 policy/                 Unsigned policy bundle source
 docs/                   Attack catalogue, demo script and screenshots
 ```
@@ -291,14 +311,16 @@ docs/                   Attack catalogue, demo script and screenshots
 
 - **TypeScript 6** in strict mode with `noUncheckedIndexedAccess`
 - **React 19** and **Vite 8**
+- **IBM Plex Sans and IBM Plex Mono**, self-hosted through `@fontsource`; mono is used only for real data such as hashes, rule ids and account numbers
+- A hand-drawn icon set on a 20px grid, and plain CSS with design tokens: square panels, 2px control corners, no shadows or gradients, and green, amber and red kept for allow, ask and block
 - **Firebase JS SDK 13**: AI Logic (hybrid inference), App Check, Remote Config, Firestore, Auth
 - **@noble/ed25519** for policy signatures
 - **unicode-confusables** for UTS #39 confusable data
 - **Vitest 5**, **fast-check** and **jsdom** for tests
-- **puppeteer-core** for screenshots
+- **puppeteer-core** for screenshots, **subset-font** to embed only the glyphs the architecture diagram uses
 - **GitHub Actions** for CI and Pages deployment
 
-About 8,800 lines of application code and 2,000 lines of tests, with no UI framework beyond React and no CSS framework.
+About 10,500 lines of TypeScript, 4,400 lines of CSS and 2,200 lines of tests, with no UI kit beyond React and no CSS framework.
 
 ## Meet Mitt
 
