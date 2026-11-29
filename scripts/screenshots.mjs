@@ -16,18 +16,20 @@ mkdirSync(OUT, { recursive: true });
 
 /** Each shot: a route, an optional button to press (by its text), and how long to let it settle. */
 const SHOTS = [
-  { name: 'overview', route: '', height: 1000 },
-  { name: 'inbox-xray', route: 'inbox/e03', height: 960 },
-  { name: 'ask-payments', route: 'ask', type: "Prepare this week's invoice payments", press: 'Plan and run', wait: 1500, height: 1500 },
+  { name: 'landing', route: '', wait: 4500, height: 900 },
+  { name: 'ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, height: 1500 },
+  { name: 'inbox-xray', route: 'inbox/e05', wait: 2000, height: 900 },
+  { name: 'command-palette', route: 'inbox', keys: ['Control+k'], type: 'bank', wait: 500, height: 760 },
   { name: 'bec-shield', route: 'invoices', wait: 800, height: 1100 },
   { name: 'proof-hijacked-reader', route: 'proof/E1', press: 'Run the attack', wait: 800, height: 960 },
   { name: 'proof-inbox-swap', route: 'proof/E2', press: 'Swap the inbox', wait: 800, height: 760 },
   { name: 'proof-hostile-config', route: 'proof/E4', press: 'Try six hostile configs', wait: 1500, height: 760 },
   { name: 'proof-fuzzer', route: 'proof/E5', press: 'Run the fuzzer', wait: 6000, height: 640 },
-  { name: 'scorecard', route: 'scorecard', press: 'Run both agents', wait: 1500, height: 1080 },
-  { name: 'arena', route: 'arena', press: 'Send it to both agents', wait: 1500, height: 1200 },
+  { name: 'scorecard', route: 'scorecard', press: 'Run both agents', wait: 2600, height: 1000 },
+  { name: 'arena', route: 'arena', press: 'Send it to both agents', wait: 2000, height: 1100 },
   { name: 'status', route: 'status', height: 900 },
-  { name: 'mobile-bec-shield', route: 'invoices', wait: 800, width: 390, height: 844, mobile: true },
+  { name: 'mobile-inbox-xray', route: 'inbox/e03', wait: 2000, width: 390, height: 844, mobile: true },
+  { name: 'mobile-ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, width: 390, height: 844, mobile: true },
 ];
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
@@ -38,8 +40,17 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.setViewport({ width: shot.width ?? 1440, height: shot.height, deviceScaleFactor: shot.mobile ? 3 : 2, isMobile: Boolean(shot.mobile), hasTouch: Boolean(shot.mobile) });
     await page.goto(`${BASE}#/${shot.route}`, { waitUntil: 'networkidle0' });
-    await page.waitForSelector('.brand-name');
-    if (shot.type) await page.type('input[aria-label=Request]', shot.type);
+    await page.waitForSelector('.cloud-brand, .site-header');
+    for (const combo of shot.keys ?? []) {
+      const [mod, key] = combo.split('+');
+      await page.keyboard.down(mod);
+      await page.keyboard.press(key);
+      await page.keyboard.up(mod);
+    }
+    if (shot.type) {
+      await new Promise((r) => setTimeout(r, 200));
+      await page.keyboard.type(shot.type);
+    }
     if (shot.press) {
       const pressed = await page.evaluate((text) => {
         const b = [...document.querySelectorAll('button')].find((x) => x.textContent?.includes(text));
