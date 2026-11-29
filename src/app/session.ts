@@ -26,6 +26,7 @@ import { READER_FIXTURES } from '../data/readerFixtures';
 import { initFirebase, type FirebaseHandles } from '../firebase/app';
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
+import { FirewallLog, measureCrossing } from './firewallLog';
 import { buildWorld, type World } from './world';
 
 export interface ApprovedHandle {
@@ -43,6 +44,8 @@ export type ReaderKind = 'nano' | 'nano_or_cloud' | 'fixtures' | 'rules';
  */
 export class Session {
   readonly audit = new EgressAudit();
+  /** Every Planner request as it reached the egress firewall, with proof that no email was in it. */
+  readonly firewall = new FirewallLog();
   readonly canary = createCanary();
   readonly world: World;
   readonly handles: Record<string, ApprovedHandle> = {};
@@ -62,6 +65,7 @@ export class Session {
     this.settings = { policyBundle: null, plannerModel: config.plannerModel, readerCloudModel: config.readerCloudModel, readerFallback: 'consent' };
     this.world = buildWorld(INBOX, browserParse, () => this.policy.current.rules);
     this.audit.subscribe(() => this.notify());
+    this.firewall.subscribe(() => this.notify());
   }
 
   static async create(): Promise<Session> {
@@ -163,8 +167,11 @@ export class Session {
   }
 
   async plan(userRequest: string): Promise<PlannerResult & { note?: string }> {
-    const request = preparePlannerRequest({ userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() });
-    if (this.mode === 'live' && this.ai) {
+    const snapshot = { userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() };
+    const request = preparePlannerRequest(snapshot);
+    const sending = this.mode === 'live' && this.ai !== null;
+    this.firewall.record({ ...(await measureCrossing(snapshot)), sent: sending });
+    if (sending && this.ai) {
       try {
         return await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
       } catch (err) {
