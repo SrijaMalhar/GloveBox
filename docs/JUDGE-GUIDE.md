@@ -6,6 +6,10 @@ Everything an evaluator needs, in the order you will need it. No account, clone 
 
 Open **[the complete demonstration](https://srijamalhar.github.io/GloveBox/#/judge/demo)** and press **Run the complete demonstration**. One click runs a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. The report ends with what the attacker attempted, what Glovebox prevented and what proves it.
 
+## In Gmail
+
+The **Glovebox Shield for Gmail** extension (developer preview) runs the Inspect checks inside Gmail. In `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the repository's `extension/dist` folder, then open any email at mail.google.com. A badge above the message lists what was found. It sends nothing and calls no model.
+
 ## On a phone
 
 Glovebox is installable on **Android and iPhone**. On Android, open the live demo in Chrome and choose **Install app** (or **Add to Home screen**) from the ⋮ menu. On iPhone, open it in Safari, tap **Share** and choose **Add to Home Screen**. It opens full screen with the phone layout and bottom tab bar. Gemini Nano is not available in phone browsers, so on a phone the Reader uses its rule-based fallback and says so; for on-device Gemini Nano, use desktop Chrome.

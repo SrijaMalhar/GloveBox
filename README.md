@@ -44,6 +44,14 @@ No account, key or install is needed. Start with [the complete demonstration](ht
 | **Potential impact** | Business email compromise cost USD 2.77 billion in 2024 (FBI IC3), usually through one email that changes where money goes. Glovebox is for the people who pay invoices from email: a lookalike or a taken-over vendor asking for a new account is blocked until a call to a verified number. | [BEC Shield](https://srijamalhar.github.io/GloveBox/#/invoices), **Run the scenario**; the [benchmark](https://srijamalhar.github.io/GloveBox/#/scorecard): 49 unauthorized actions for an unprotected agent, 0 for Glovebox |
 | **Quality of the idea** | The on-device model's limits (single turn, no tools, schema-only output) are exactly what a quarantined reader needs, so hybrid inference becomes the security boundary: the model that acts never reads email, and the model that reads can never act. It is proved, not promised: by hash, by byte count and against a Reader assumed completely fooled. | [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof) E2 **Inbox swap**; [Attack Lab](https://srijamalhar.github.io/GloveBox/#/lab) with **Assume the Reader is completely fooled**; [Permissions](https://srijamalhar.github.io/GloveBox/#/permissions), **Run the tampering attacks** |
 
+### Glovebox Shield for Gmail (Chrome extension, developer preview)
+
+The same checks behind the Inspect page, run inside Gmail. Open an email and a Glovebox Shield badge appears above it, flagging lookalike senders, hidden instructions aimed at an AI and risky links. It runs inside the Gmail tab and sends nothing: no request is made and no model is called, so 0 bytes of your email leave the browser.
+
+To try it: download this repository, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the `extension/dist` folder, then open an email at mail.google.com. To rebuild it: `npm run build:extension`.
+
+This first version uses the checks that need no model. Running the on-device Gemini Nano Reader, the Planner and the action gateway inside the extension is the next step: it needs the extension's own Firebase App Check setup, and it will be added only once it has been tested in Chrome. It reads sender, subject and body from Gmail's page, where Gmail's own authentication results are not shown, so it makes no claim about SPF, DKIM or DMARC.
+
 ### Four fair questions, answered on the page
 
 **Is the inbox real?** No. The sample inbox is made up, so that every attack can be reproduced exactly by anyone. A live Gmail connection is designed but not built ([GMAIL-INTEGRATION.md](docs/GMAIL-INTEGRATION.md)), because Gmail's read scope is restricted and needs Google's verification first. Until then, Judge Mode's **A real email** runs the whole agent on any message you export from your own inbox, as a `.eml` file or Gmail's *Show original*, with its real `Authentication-Results` stamp.
@@ -348,8 +356,8 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 
 ```
 All boundaries hold across 182 source files.
- Test Files  52 passed (52)
-      Tests  361 passed (361)
+ Test Files  53 passed (53)
+      Tests  364 passed (364)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -385,7 +393,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 361 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 364 tests in 53 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.

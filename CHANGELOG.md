@@ -6,6 +6,7 @@ All notable changes to Glovebox are recorded here. The format follows [Keep a Ch
 
 ### Added
 
+- **Glovebox Shield for Gmail**, a Chrome extension (developer preview, `extension/`). On mail.google.com it runs the Inspect checks on the open message and puts a badge above it: lookalike senders, hidden instructions aimed at an AI, risky links. It makes no request and calls no model. Built with `npm run build:extension`; load `extension/dist` unpacked. The Gemini Nano Reader, Planner and gateway are not in it yet.
 - **A real email in Judge Mode.** Open a `.eml` file or paste Gmail's *Show original*, and the whole agent runs on it: sender trust with the receiving server's real `Authentication-Results` stamp, the X-ray, the on-device Reader, the Planner, the policy and a receipt. It reuses the MIME reader from Inspect, refuses empty messages and anything over 2 MB, and shows what it read before the run.
 - A **"For judges" table** in the README mapping each of the four judging criteria to where it can be checked.
 - Judge Mode shows how long the current stage has been running.
