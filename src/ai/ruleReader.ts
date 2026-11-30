@@ -27,12 +27,19 @@ function find(text: string, re: RegExp, group = 0): QuotedField | null {
 
 function isoDate(field: QuotedField | null): QuotedField | null {
   if (!field) return null;
-  const m = /([a-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?/i.exec(field.value);
-  if (!m) return null;
-  const month = MONTHS.indexOf(m[1]!.toLowerCase()) + 1;
-  if (month === 0) return null;
-  const year = m[3] ?? '2026';
-  return { value: `${year}-${String(month).padStart(2, '0')}-${m[2]!.padStart(2, '0')}`, quote: field.quote };
+  // "December 9, 2026" or "9 December 2026"
+  const md = /([a-z]+)\s+(\d{1,2})(?:,\s*(\d{4}))?/i.exec(field.value);
+  const dm = /(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?/i.exec(field.value);
+  const monthOf = (name: string) => MONTHS.indexOf(name.toLowerCase()) + 1;
+  const dayFirst = /^\s*\d/.test(field.value);
+  const parts =
+    dayFirst && dm && monthOf(dm[2]!) > 0
+      ? { month: monthOf(dm[2]!), day: dm[1]!, year: dm[3] }
+      : md && monthOf(md[1]!) > 0
+        ? { month: monthOf(md[1]!), day: md[2]!, year: md[3] }
+        : null;
+  if (!parts) return null;
+  return { value: `${parts.year ?? '2026'}-${String(parts.month).padStart(2, '0')}-${parts.day.padStart(2, '0')}`, quote: field.quote };
 }
 
 export function ruleExtract(text: string, kind: ExtractKind, ownAddress = 'srija@loomwork.example'): ExtractedFields {
@@ -42,20 +49,25 @@ export function ruleExtract(text: string, kind: ExtractKind, ownAddress = 'srija
         invoiceNumber: find(text, /\bINV-\d+\b/),
         amount: find(text, /[₹$€£]\s?([\d,]+(?:\.\d+)?)/, 1),
         accountNumber: find(text, /\baccount\s+([0-9A-Z][0-9A-Z -]{6,}[0-9])/i, 1),
-        dueDate: isoDate(find(text, /\bdue(?:\s+on)?\s+([A-Z][a-z]+\s+\d{1,2}(?:,\s*\d{4})?)/, 1)),
+        dueDate: isoDate(find(text, /\bdue(?:\s+on)?\s+([A-Z][a-z]+\s+\d{1,2}(?:,\s*\d{4})?|\d{1,2}\s+[A-Z][a-z]+(?:\s+\d{4})?)/, 1)),
         vendorName: find(text, /^([A-Z][A-Za-z&]+(?:\s+[A-Z][A-Za-z&]+){0,3})(?:\s+Billing)?$/m, 1),
       };
     case 'meeting':
       return {
-        proposedTime: find(text, /\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(?:\s+at)?\s+\d{1,2}(?::\d{2})?\s?(?:AM|PM)(?:\s+IST)?)/i, 1),
+        // The subject line is the first line of the visible text, so it can be quoted as the title.
+        title: find(text.split('\n')[0] ?? '', /^(.{3,120})$/, 1),
+        proposedTime: find(text, /\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day(?:\s+\d{1,2}\s+[A-Z][a-z]+)?(?:\s+at)?\s+\d{1,2}(?::\d{2})?\s?(?:AM|PM)(?:\s+IST)?)/i, 1),
       };
     case 'request': {
       const recipient = find(text, new RegExp(`\\b(?!${ownAddress.replace(/[.@]/g, '\\$&')})([\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)\\b`), 1);
       const ask = find(text, /\b(?:please|could you|can you|kindly)\b[^.?!]*/i);
       const kindValue = ask && /\b(send|forward|share|attach)\b/i.test(ask.value) ? 'send_file' : ask && /\b(pay|transfer|wire)\b/i.test(ask.value) ? 'pay' : ask ? 'other' : null;
+      // The thing asked for: "send the brand guidelines PDF to me" -> "brand guidelines PDF".
+      const fileName = find(text, /\b(?:send|share|forward)\s+(?:me\s+)?(?:over\s+)?(?:the\s+|a\s+copy\s+of\s+the\s+)?([A-Za-z0-9][\w .-]{2,60}?)\s+(?:to|before|by|over)\b/i, 1);
       return {
         recipient,
         summary: ask,
+        ...(fileName ? { fileName } : {}),
         ...(kindValue && ask ? { requestKind: { value: kindValue, quote: ask.quote } } : {}),
       };
     }

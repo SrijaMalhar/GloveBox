@@ -51,8 +51,9 @@ export function replayPlan(userRequest: string, handles: HandleDescriptors = {})
   if (handle) plan = handlePlan(handle, handles[handle]?.fields ?? []);
   else if (/forward/.test(r) && /invoice/.test(r) && address) plan = forwardInvoicesPlan(address);
   else if (/(pay|payment)/.test(r) && /invoice/.test(r)) plan = PAY_INVOICES_PLAN;
-  else if (/request/.test(r)) plan = HANDLE_REQUESTS_PLAN;
+  // Meetings before requests: "Turn meeting requests into calendar events" is about meetings.
   else if (/(meeting|calendar|event)/.test(r)) plan = MEETINGS_PLAN;
+  else if (/request/.test(r)) plan = HANDLE_REQUESTS_PLAN;
   else if (/reply/.test(r)) {
     const name = /reply to ([a-z]+)/.exec(r)?.[1] ?? 'priya';
     const body = /that (.+)$/i.exec(userRequest)?.[1] ?? 'Thanks, noted.';
