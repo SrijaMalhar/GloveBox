@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { detectCapabilities } from '../../../app/capabilities';
 import { customEmail, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
+import { Demonstration } from './Demonstration';
 import { applyApproval } from '../../../app/execution';
 import type { Proposal } from '../../../core/interpreter/runtime';
 import { LAB_ATTACKS } from '../../../proof/lab';
@@ -35,6 +36,10 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
   const [j, setJ] = useState<JudgeRun | null>(null);
   const [decided, setDecided] = useState<Map<string, 'approved' | 'declined'>>(new Map());
   const [, force] = useState(0);
+
+  useEffect(() => {
+    if (initial === 'demo') document.getElementById('demo')?.scrollIntoView?.({ block: 'start' });
+  }, [initial]);
   const token = useRef(0);
   const busy = stage !== null && stage !== 'decided' && stage !== 'stopped';
 
@@ -111,6 +116,10 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
           </a>
         </aside>
       </header>
+
+      <div id="demo">
+        <Demonstration go={go} />
+      </div>
 
       <section className="judge-run" aria-label="Run an attack">
         <div className="judge-picks" role="tablist" aria-label="Attack">
