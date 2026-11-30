@@ -23,6 +23,16 @@ export function Hero({ go, children }: { go: (r: string) => void; children?: Rea
               >
                 Try it on a sample inbox
               </a>
+              <a
+                className="btn btn-lg"
+                href="#/judge"
+                onClick={(e) => {
+                  e.preventDefault();
+                  go('judge');
+                }}
+              >
+                Judge Mode: run an attack
+              </a>
               <a className="btn btn-lg" href={REPO_URL}>
                 <GitHubMark size={16} />
                 View the source
