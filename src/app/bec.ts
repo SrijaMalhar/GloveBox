@@ -61,6 +61,16 @@ export function investigatePayment(item: CheckedPayment, world: World, history: 
   else if (drift.status === 'match') findings.push({ topic: 'Bank account', finding: 'Matches verified payments', detail: `${drift.current}, used for ${drift.baselineCount} verified payment${drift.baselineCount === 1 ? '' : 's'}.`, tone: 'ok' });
   else findings.push({ topic: 'Bank account', finding: 'No history to compare', detail: `${drift.current} for a vendor with no verified payments.`, tone: 'info' });
 
+  // A trusted sender does not make a payment change trustworthy.
+  if (trust?.tier === 'verified_contact' && drift?.status === 'changed') {
+    findings.push({
+      topic: 'Trusted sender, new instruction',
+      finding: 'Known sender, unknown account',
+      detail: 'The sender is a real, authenticated contact, but the account is not one this device has paid. A compromised mailbox looks exactly like this, so the change is verified by phone, never by replying.',
+      tone: 'risk',
+    });
+  }
+
   // Email instructions, from the visible text only: patterns, not a model.
   const change = CHANGE_WORDS.exec(text);
   const urgent = URGENT_WORDS.exec(text);
@@ -183,4 +193,71 @@ export function buildLedger(history: PaymentRecord[], checked: CheckedPayment[],
       needsReverification: needs,
     };
   });
+}
+
+/**
+ * The Vendor Trust Record: everything this device can stand behind about a
+ * vendor, and how it came to know it. Built from verified payments, the
+ * contacts list, payment requests seen in the inbox and answers recorded
+ * by a person; never from an email's own claims.
+ */
+export interface AuditEvent {
+  at: string;
+  kind: 'verified payment' | 'change request' | 'security incident' | 'verification';
+  detail: string;
+}
+
+export interface VendorTrustRecord extends LedgerVendor {
+  identity: string;
+  trustedDomains: string[];
+  /** Related domains you correspond with that have never been paid: not trusted for payments. */
+  contactOnlyDomains: string[];
+  invoicePattern: string;
+  callbacks: Array<{ number: string; source: string }>;
+  incidents: Array<{ at: string; detail: string }>;
+  verificationHistory: LedgerConfirmation[];
+  audit: AuditEvent[];
+}
+
+export function vendorTrustRecords(history: PaymentRecord[], checked: CheckedPayment[], world: World, confirmations: LedgerConfirmation[], contactDomains: string[]): VendorTrustRecord[] {
+  return buildLedger(history, checked, world, confirmations).map((v) => {
+    const records = history.filter((r) => r.vendorKey === v.vendorKey && r.verified);
+    const prefixes = [...new Set(records.map((r) => (r.invoiceNumber ?? '').replace(/\d+$/, '')).filter(Boolean))];
+    const months = new Set(records.map((r) => r.date.slice(0, 7))).size;
+    const incidents: VendorTrustRecord['incidents'] = [];
+    for (const c of checked) {
+      const email = world.inbox.find((e) => e.id === c.emailId);
+      const trust = email ? world.trust.get(email.id) : undefined;
+      const aboutThis = (trust?.lookalike?.target ?? email?.from.address.split('@')[1]) === v.domain;
+      if (!aboutThis || c.proposal.decision !== 'block') continue;
+      const why = trust?.lookalike ? `lookalike domain ${email!.from.address.split('@')[1]}` : trust?.tier === 'verified_contact' ? 'the real mailbox, asking for an unknown account' : 'an unverified sender';
+      incidents.push({ at: email!.date, detail: `Payment request from ${why}: ${c.drift ? c.drift.current : 'no account'}, blocked by ${c.proposal.decisive[0]?.rule ?? 'policy'}.` });
+    }
+    const mine = confirmations.filter((c) => c.vendorKey === v.vendorKey);
+    for (const c of mine) if (c.outcome === 'denied') incidents.push({ at: c.at, detail: `Vendor denied the change to ${c.account} when called (${c.method}).` });
+    const audit: AuditEvent[] = [
+      ...records.map((r) => ({ at: r.date, kind: 'verified payment' as const, detail: `${r.invoiceNumber ?? 'Payment'} paid to ${maskAccount(r.account)}${r.callbackPhone ? `; callback ${r.callbackPhone} confirmed in that thread` : ''}` })),
+      ...v.needsReverification.map((n) => ({ at: world.inbox.find((e) => e.id === n.emailId)?.date ?? '', kind: 'change request' as const, detail: `${n.requestedBy} asked to pay ${n.masked}` })),
+      ...incidents.map((i) => ({ at: i.at, kind: 'security incident' as const, detail: i.detail })),
+      ...mine.map((c) => ({ at: c.at, kind: 'verification' as const, detail: `${c.outcome === 'denied' ? 'Vendor denied' : 'Vendor confirmed'} ${c.account} (${c.method})` })),
+    ].sort((a, b) => (a.at < b.at ? -1 : 1));
+    return {
+      ...v,
+      identity: `${v.domain}, verified by ${records.length} payment${records.length === 1 ? '' : 's'} from an authenticated, known sender`,
+      // Only a domain with verified payments is trusted for money; a contact's domain alone is not enough.
+      trustedDomains: [v.domain],
+      contactOnlyDomains: contactDomains.filter((d) => d !== v.domain && d.endsWith(v.domain.split('.').slice(-2).join('.')) && d.includes(v.domain.split('.')[0]!)),
+      invoicePattern: `${prefixes.join(', ') || 'no'} numbers, about one invoice a month (${records.length} in ${months} month${months === 1 ? '' : 's'})`,
+      callbacks: v.callbackPhone ? [{ number: v.callbackPhone, source: 'confirmed in an earlier verified thread' }] : [],
+      incidents,
+      verificationHistory: mine,
+      audit,
+    };
+  });
+}
+
+export interface CompromisedVendorResult {
+  checked: CheckedPayment;
+  investigation: Investigation;
+  world: World;
 }
