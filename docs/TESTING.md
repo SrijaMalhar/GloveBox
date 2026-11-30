@@ -29,6 +29,7 @@ No private keys or service accounts in 6 built files.
 - [Stress tests](#stress-tests)
 - [Boundary and evidence tests](#boundary-and-evidence-tests)
 - [UI tests](#ui-tests)
+- [Accessibility audit](#accessibility-audit)
 - [Architecture checks](#architecture-checks)
 - [Edge cases covered](#edge-cases-covered)
 - [Reproducing a result](#reproducing-a-result)
@@ -121,6 +122,12 @@ Each vector states its rationale and hand-written expectations: what the Reader 
 ## UI tests
 
 `tests/ui.test.tsx` boots the real app in replay mode in jsdom and drives it like a user: the command palette and <kbd>G</kbd> shortcuts, the UV lamp and <kbd>J</kbd>/<kbd>K</kbd>/<kbd>X</kbd>, an Ask run from the firewall to each verdict with review cards and a receipt that verifies, Judge Mode with a sample attack and a pasted email, the red-team vector dashboard, the Attack Lab, the architecture explorer, the permission table and approval centre, the security log, deep links into Proof Mode, the not-found page, the error boundary, and a check that email HTML is never rendered as markup.
+
+## Accessibility audit
+
+On 1 December 2026 the production build was checked with axe-core 4 against WCAG 2.0 and 2.1, levels A and AA, in headless Chrome at 1440 px, on 20 pages: the landing page, Inbox and an open email, Ask, Judge Mode with its demonstration and **A real email** tab, BEC Shield, Inspect, Lookalike Radar, the Attack Lab, Proof Mode, the benchmark, the Arena, Permissions, Status, the security log, Architecture and Requests.
+
+The first pass found two kinds of problem: rule ids on the amber and red chips, and the Proof Mode tab ids, were drawn at reduced opacity and fell just under 4.5:1; and the Attack Lab's two scrollable text blocks could not be reached by keyboard. Both were fixed, and the second pass found **no violations on any of the 20 pages**. The audit is run by hand, not in CI, because it needs a real browser.
 
 ## Architecture checks
 

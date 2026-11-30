@@ -14,6 +14,7 @@ All notable changes to Glovebox are recorded here. The format follows [Keep a Ch
 
 ### Fixed
 
+- An axe-core audit (WCAG 2.1 A and AA) of 20 pages found rule ids on the amber and red chips and the Proof Mode tab ids just under 4.5:1 contrast, and two scrollable blocks in the Attack Lab that the keyboard could not reach. All are fixed; a second pass finds no violations.
 - Pressing **Compare** in the proving ground, or the complete demonstration, while a Judge run was still reading on Gemini Nano made the tripwire refuse the comparison's cloud call. Runs that call models now take turns (`Session.exclusive`), and a refusal by the tripwire is explained in plain words.
 - A Gemini Nano call that never answered left a run waiting forever. Each Reader call now gets 90 seconds (`READER_TIMEOUT_MS`); past that the run stops with the reason recorded, and nothing falls back to the cloud.
 
