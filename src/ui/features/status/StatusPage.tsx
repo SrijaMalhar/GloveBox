@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { DEVICE_STATUS_TEXT } from '../../../ai/deviceModel';
 import { EgressAuditPanel } from '../../components/shared/EgressAuditPanel';
+import { CapabilityList } from '../../components/shared/CapabilityList';
+import { detectCapabilities } from '../../../app/capabilities';
+import '../../components/shared/runEvidence.css';
 import { useSession } from '../../hooks/useSession';
 
 const READER_TEXT = {
@@ -43,6 +46,32 @@ export function StatusPage() {
           <p>Where each model runs, which policy is in force and what has left this browser. Nothing here is decorative.</p>
         </div>
       </div>
+      <section className="card card-pad stack status-verified" aria-labelledby="verified-title">
+        <div className="row">
+          <strong id="verified-title">Verified in this browser</strong>
+          <span className="spacer" />
+          {session.firebase && (
+            <button type="button" className="btn" onClick={() => void session.checkAppCheck()}>
+              Check App Check again
+            </button>
+          )}
+        </div>
+        <p className="muted" style={{ margin: 0 }}>
+          Configured is not the same as working. A green lamp means it was seen working here: a token issued, or a model call whose location the SDK reported.
+        </p>
+        <CapabilityList caps={detectCapabilities(session)} />
+        <dl className="kv">
+          <dt>Last Reader call verified</dt>
+          <dd>{session.lastVerified.reader ? `${session.lastVerified.reader.model}, ${session.lastVerified.reader.observed === 'on_device' ? 'on this device' : 'in the cloud with consent'}, ${new Date(session.lastVerified.reader.at).toLocaleTimeString()}` : <span className="muted">none in this session</span>}</dd>
+          <dt>Last Planner call verified</dt>
+          <dd>{session.lastVerified.planner ? `${session.lastVerified.planner.model}, in the cloud, ${new Date(session.lastVerified.planner.at).toLocaleTimeString()}` : <span className="muted">none in this session</span>}</dd>
+          <dt>Last completed run</dt>
+          <dd>{(() => {
+            const r = session.lastCompletedRun();
+            return r ? `${r.runId}, ${r.mode}, ${new Date(r.finishedAt).toLocaleTimeString()}` : <span className="muted">none in this session</span>;
+          })()}</dd>
+        </dl>
+      </section>
       <div className="grid-2">
         <div className="card card-pad stack">
           <strong>Runtime</strong>
