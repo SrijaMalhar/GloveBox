@@ -144,4 +144,4 @@ npm run build && npx vite preview --port 4173 &
 npm run screenshots
 ```
 
-Shots are defined in `scripts/screenshots.mjs`: a route, an optional button to press, an optional route to move to afterwards, and an optional element to scroll to. Set `CHROME_PATH` if Chrome is not in the usual place.
+Shots are defined in `scripts/screenshots.mjs`: a route, an optional button to press, an optional second button to press once it has finished, an optional route to move to afterwards, and an optional element to scroll to (clear of the pinned header). Pass names to take only some, for example `npm run screenshots -- judge receipt`. Set `CHROME_PATH` if Chrome is not in the usual place.

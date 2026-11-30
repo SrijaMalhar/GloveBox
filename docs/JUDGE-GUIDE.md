@@ -14,6 +14,8 @@ Everything an evaluator needs, in the order you will need it. No account, clone 
 5. Read the wall between the device and the cloud: the number of email bytes that crossed, measured on the request body.
 6. Scroll to **Decision review** and **Execution evidence**. Download the receipt and verify it.
 
+![Judge Mode: the attacks to choose from, and what this browser can run](screenshots/judge.png)
+
 ## What to try
 
 | To see | Do this |

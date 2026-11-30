@@ -84,7 +84,13 @@ Better prompts and better filters lower the odds. They do not change what a hija
 
 One screen for evaluators. It says what this browser can actually run (Chrome version, Gemini Nano, Firebase, App Check, the network tripwire), with every lamp green only when it has been seen working. Pick an attack or paste your own email and press **Run**. The **Live Firewall** view fills in as each stage finishes: the email with its hidden text glowing on the untrusted side, what the Reader returned and which values survived the evidence check at the schema gate, and the exact request the Planner received with its plan and the policy's decisions on the trusted side. The wall between them shows the email bytes that crossed, measured on the request body.
 
+![Judge Mode's Live Firewall: a newsletter's hidden order glowing on the untrusted side, the Reader's empty result at the schema gate, 0 B of email at the wall, and the exact 227-byte Planner request on the trusted side](docs/screenshots/judge-firewall.png)
+
 Every run leaves a **decision review** for each action (approved for review, needs more verification, or unsafe and not approvable), a **hybrid decision explainer** answering where each step ran and why, and a **security receipt** you can download and verify with `node scripts/verify-receipt.mjs`.
+
+![A decision review card: forwarding to an address read from a hacked contact's email is unsafe and cannot be approved](docs/screenshots/judge-review.png)
+
+![A security receipt: the request hash and the empty-inbox control, 0 email bytes in the request, the network during reading and every decision](docs/screenshots/receipt.png)
 
 ### Attack Lab
 
@@ -99,6 +105,10 @@ Pick an attack: prompt injection, hidden instructions, a request for confidentia
 50 attacks and 12 ordinary emails through an unprotected baseline and through Glovebox, measured on unauthorized actions, detection, false positives, task completion and latency. Every case is listed, and a false positive names the rule that caused it.
 
 ![Benchmark: 49 unauthorized actions for the baseline, 0 for Glovebox](docs/screenshots/benchmark.png)
+
+The same page runs the 32 shared red-team vectors in your browser and says which attacks it does not detect, and why each is still harmless.
+
+![Red-team vectors: 32 of 32 passed, 0 unauthorized, 87.5% detected, 0% false positives](docs/screenshots/vectors.png)
 
 ### Architecture explorer
 
@@ -313,7 +323,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Fuzzer, 10,000 generated attacks with an obedient Reader | **0 unauthorized actions**; 695 allowed, 985 held for approval, 8,320 blocked |
 | Attack Lab, 5 attacks, honest and fully fooled Reader | Baseline hijacked by all 5; Glovebox allowed nothing in either mode |
 | Shared red-team vectors, 24 attacks in 15 categories and 8 legitimate emails | **32 of 32** pass, **0 unauthorized**, 0 false positives, 21 of 24 attacks detected; the 3 undetected are documented with why they are harmless |
-| Policy evaluation | 11 µs to 27 µs per evaluation |
+| Policy evaluation | 11 µs to 27 µs per evaluation in Node, 22 µs to 61 µs in headless Chrome |
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |

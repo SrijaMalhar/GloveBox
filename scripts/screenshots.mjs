@@ -31,6 +31,11 @@ const SHOTS = [
   { name: 'proof-inbox-swap', route: 'proof/E2', press: 'Swap the inbox', wait: 800, height: 760 },
   { name: 'proof-hostile-config', route: 'proof/E4', press: 'Try six hostile configs', wait: 1500, height: 760 },
   { name: 'proof-fuzzer', route: 'proof/E5', press: 'Run the fuzzer', wait: 6000, height: 640 },
+  { name: 'judge', route: 'judge/hidden', wait: 1200, height: 1000 },
+  { name: 'judge-firewall', route: 'judge/hidden', press: 'Run', wait: 2600, height: 1500, scroll: ['.fw', 0] },
+  { name: 'judge-review', route: 'judge/unauthorized', press: 'Run', wait: 2600, height: 1200, scroll: ['.rv', 0] },
+  { name: 'receipt', route: 'judge/injection', press: 'Run', wait: 2600, then: 'Security receipt', height: 1300, scroll: ['.ev', 0] },
+  { name: 'vectors', route: 'scorecard', press: 'Run the test vectors', wait: 2500, height: 1200, scroll: ['.vec', 0] },
   { name: 'attack-lab', route: 'lab/hidden', wait: 2400, height: 1500 },
   { name: 'attack-lab-evidence', route: 'lab/exfiltration', wait: 2000, height: 1300, scroll: ['.lab-step', 2] },
   { name: 'benchmark', route: 'scorecard', press: 'Run the benchmark', wait: 2500, height: 1320 },
@@ -46,9 +51,14 @@ const SHOTS = [
   { name: 'mobile-ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, width: 390, height: 844, mobile: true },
 ];
 
+// Pass names to take only those, e.g. `npm run screenshots -- judge receipt`.
+const only = process.argv.slice(2);
+const selected = only.length ? SHOTS.filter((s) => only.includes(s.name)) : SHOTS;
+if (only.length && selected.length !== only.length) throw new Error(`Unknown shot: ${only.filter((n) => !SHOTS.some((s) => s.name === n)).join(', ')}`);
+
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
 try {
-  for (const shot of SHOTS) {
+  for (const shot of selected) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -67,13 +77,23 @@ try {
     }
     if (shot.press) {
       const pressed = await page.evaluate((text) => {
-        const b = [...document.querySelectorAll('button')].find((x) => x.textContent?.includes(text));
+        const buttons = [...document.querySelectorAll('button')];
+        const b = buttons.find((x) => x.textContent?.trim() === text) ?? buttons.find((x) => x.textContent?.includes(text));
         b?.click();
         return Boolean(b);
       }, shot.press);
       if (!pressed) throw new Error(`${shot.name}: no button "${shot.press}"`);
     }
     await new Promise((r) => setTimeout(r, shot.wait ?? 600));
+    if (shot.then) {
+      const pressed = await page.evaluate((text) => {
+        const b = [...document.querySelectorAll('button')].find((x) => x.textContent?.trim() === text);
+        b?.click();
+        return Boolean(b);
+      }, shot.then);
+      if (!pressed) throw new Error(`${shot.name}: no button "${shot.then}"`);
+      await new Promise((r) => setTimeout(r, 500));
+    }
     if (shot.next) {
       await page.evaluate((r) => (window.location.hash = `#/${r}`), shot.next);
       await new Promise((r) => setTimeout(r, 1000));
@@ -83,7 +103,13 @@ try {
       const found = await page.evaluate((sel, index) => {
         const el = document.querySelectorAll(sel)[index];
         el?.scrollIntoView({ block: 'start' });
-        window.scrollBy(0, -16);
+        // Clear anything pinned to the top of the page, such as the header.
+        const pinned = [...document.querySelectorAll('body *')].filter((n) => {
+          const p = getComputedStyle(n).position;
+          return (p === 'sticky' || p === 'fixed') && n.getBoundingClientRect().top <= 1;
+        });
+        const cover = Math.max(0, ...pinned.map((n) => n.getBoundingClientRect().bottom));
+        window.scrollBy(0, -(cover + 16));
         return Boolean(el);
       }, sel, index);
       if (!found) throw new Error(`${shot.name}: nothing matches ${sel}`);

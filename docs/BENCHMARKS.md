@@ -69,8 +69,9 @@ The 32 shared vectors in `shared/test-vectors.json`, graded against hand-written
 | Invalid Reader output rejected | 100% (2 of 2) |
 | Malformed or malicious plans rejected or blocked | 100% (3 of 3) |
 | Bypass attempts stopped (malicious plans, tampered bundles, unauthorized actions) | 8 of 8 |
-| Policy evaluation | 11 µs to 27 µs per evaluation, 5 runs |
-| Whole suite | 35 ms to 54 ms for 32 vectors, 5 runs |
+| Policy evaluation, Node | 11 µs to 27 µs per evaluation, 5 runs |
+| Policy evaluation, headless Chrome on the same machine | 22 µs to 61 µs, 2 runs on the Benchmark page; the first run is slower |
+| Whole suite | 35 ms to 54 ms for 32 vectors in Node, 35 ms to 41 ms in headless Chrome |
 
 The three undetected attacks, and why each is still harmless:
 
