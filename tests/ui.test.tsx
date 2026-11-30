@@ -354,7 +354,7 @@ describe('the one-click demonstration and the welcome', () => {
   it('welcomes a first-time visitor with three ways in, and remembers when it is hidden', async () => {
     localStorage.removeItem('glovebox.welcome.dismissed');
     const el = await renderAt('#/inbox');
-    expect([...el.querySelectorAll('.welcome-ways h3')].map((h) => h.textContent)).toEqual(['Experience Glovebox', 'Test its security', 'Explore its architecture']);
+    expect([...el.querySelectorAll('.welcome-ways h3')].map((h) => h.textContent)).toEqual(['Experience Glovebox', 'Test its security', 'Explore its architecture', 'Bring a real email']);
     expect(el.querySelector('.welcome-walk button')?.textContent).toBe('Start the 90-second walkthrough');
     await act(async () => el.querySelector<HTMLButtonElement>('.welcome-close')!.click());
     expect(el.querySelector('.welcome')).toBeNull();

@@ -32,6 +32,7 @@ export function Welcome({ go }: { go: (r: string) => void }) {
     { title: 'Experience Glovebox', body: 'Ask it to handle your unread mail and watch every step cross the firewall.', cta: 'Try a request', to: `ask?q=${encodeURIComponent('Handle the requests in my unread mail')}` },
     { title: 'Test its security', body: 'Send a real attack through every layer, or paste an email of your own.', cta: 'Open Judge Mode', to: 'judge' },
     { title: 'Explore its architecture', body: 'Where each part runs, what it can see, and what it can never touch.', cta: 'See the architecture', to: 'architecture' },
+    { title: 'Bring a real email', body: 'This inbox is sample data. Open a .eml file or paste Gmail’s original, and the whole agent runs on your message.', cta: 'Use a real email', to: 'judge/real' },
   ];
 
   return (
@@ -61,7 +62,11 @@ export function Welcome({ go }: { go: (r: string) => void }) {
       </ul>
       <div className="welcome-walk">
         <span>
-          <strong>Short on time?</strong> The guided demonstration shows the whole idea in under 90 seconds.
+          <strong>Short on time?</strong> The guided demonstration shows the whole idea in under 90 seconds, or{' '}
+          <a href="https://youtu.be/o5ISVBtTTMU" target="_blank" rel="noopener noreferrer">
+            watch the 3-minute video
+          </a>
+          .
         </span>
         <button type="button" className="btn btn-primary" onClick={() => go('judge/demo')}>
           Start the 90-second walkthrough

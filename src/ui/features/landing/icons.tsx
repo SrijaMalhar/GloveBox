@@ -8,3 +8,4 @@ export function GitHubMark({ size = 16 }: { size?: number }) {
 }
 
 export const REPO_URL = 'https://github.com/SrijaMalhar/GloveBox';
+export const VIDEO_URL = 'https://youtu.be/o5ISVBtTTMU';

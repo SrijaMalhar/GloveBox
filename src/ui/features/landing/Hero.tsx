@@ -1,5 +1,5 @@
 import { KineticHeadline } from './KineticHeadline';
-import { GitHubMark, REPO_URL } from './icons';
+import { GitHubMark, REPO_URL, VIDEO_URL } from './icons';
 
 export function Hero({ go, children }: { go: (r: string) => void; children?: React.ReactNode }) {
   return (
@@ -36,6 +36,9 @@ export function Hero({ go, children }: { go: (r: string) => void; children?: Rea
               <a className="btn btn-lg" href={REPO_URL}>
                 <GitHubMark size={16} />
                 View the source
+              </a>
+              <a className="btn btn-lg" href={VIDEO_URL} target="_blank" rel="noopener noreferrer">
+                Watch the 3-minute demo
               </a>
             </div>
             <dl className="hero-facts">
