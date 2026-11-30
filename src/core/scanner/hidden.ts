@@ -178,11 +178,14 @@ export function scanHtml(html: string, parse: (html: string) => Document): ScanR
   const placeOf = (parts: number) => cleanOffset(Math.min(normalize(visibleParts.slice(0, parts).join('')).length, joined.length));
   const hiddenSpans: HiddenSpan[] = [];
 
-  // Adjacent hidden runs with the same reasons are one span to the reader.
+  // Adjacent hidden runs with the same reasons are one span to the reader. Runs with
+  // visible text between them stay separate, so each is shown where it sat.
+  let prevParts = -1;
   for (const r of raw) {
     const prev = hiddenSpans[hiddenSpans.length - 1];
-    if (prev && prev.reasons.join() === r.reasons.join()) prev.text = `${prev.text} ${r.text}`;
+    if (prev && prev.reasons.join() === r.reasons.join() && r.parts === prevParts) prev.text = `${prev.text} ${r.text}`;
     else hiddenSpans.push({ text: r.text, reasons: r.reasons, kind: 'other', at: placeOf(r.parts) });
+    prevParts = r.parts;
   }
 
   for (const f of findings) {
