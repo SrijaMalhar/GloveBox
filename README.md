@@ -14,13 +14,16 @@ The model that can act never reads your email. The model that reads can never ac
 [![Version](https://img.shields.io/github/package-json/v/SrijaMalhar/GloveBox?label=version)](CHANGELOG.md)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 <br />
-![Platform: web](https://img.shields.io/badge/platform-web-555)
+![Platforms: web, Android, iOS](https://img.shields.io/badge/platforms-web%20%7C%20Android%20%7C%20iOS-555)
+![Installable app](https://img.shields.io/badge/installable-Android%20%26%20iPhone-2e7d32)
 ![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-ffa000)
 ![Gemini Nano](https://img.shields.io/badge/Gemini%20Nano-on%20device-2f5bd3)
 
 <a href="https://youtu.be/o5ISVBtTTMU"><img src="https://img.youtube.com/vi/o5ISVBtTTMU/hqdefault.jpg" alt="Watch the Glovebox demo on YouTube" width="560" /></a>
 
 **[Watch the 3-minute demo on YouTube](https://youtu.be/o5ISVBtTTMU)**
+
+**Installable on Android and iPhone.** Glovebox installs to your phone's home screen and opens full screen like a native app. On Android, open the live demo in Chrome and choose **Install app** (or **Add to Home screen**) from the ⋮ menu. On iPhone, open it in Safari, tap **Share** and choose **Add to Home Screen**. On desktop Chrome, use the install icon in the address bar.
 
 ### [Open the live demo](https://srijamalhar.github.io/GloveBox/) &nbsp;|&nbsp; [Judge Mode](https://srijamalhar.github.io/GloveBox/#/judge) &nbsp;|&nbsp; [Attack Lab](https://srijamalhar.github.io/GloveBox/#/lab) &nbsp;|&nbsp; [Benchmark](https://srijamalhar.github.io/GloveBox/#/scorecard) &nbsp;|&nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Security model](SECURITY.md)
 
