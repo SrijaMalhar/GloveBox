@@ -25,6 +25,7 @@ describe('one execution record for the whole run', () => {
     expect(record.reader.observed).toEqual(['replay']);
     expect(record.planner).toMatchObject({ observed: 'built-in', sent: false, emailFree: true, verified: false });
     expect(record.planner.requestSha256).toBe(record.planner.controlSha256);
+    expect(JSON.parse(record.planner.requestBody)).toMatchObject({ purpose: 'plan', userRequest: "Prepare this week's invoice payments" });
     expect(record.egress).toMatchObject({ rawEmailBytes: 0, htmlBytes: 0, hiddenInstructionBytes: 0, sanitizedStructuredBytes: 0, permittedFieldsOnly: true });
     expect(record.egress.totalRequestBytes).toBe(record.planner.requestBytes);
     expect(record.network.tripwire).toBe('armed');

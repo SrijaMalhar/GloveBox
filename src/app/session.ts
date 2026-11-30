@@ -208,7 +208,7 @@ export class Session {
   async plan(
     userRequest: string,
     opts: { rec?: RunRecorder; world?: World } = {},
-  ): Promise<PlannerResult & { note?: string; rejected?: Pick<PlannerResult, 'issues' | 'responseText'>; crossing?: { sha256: string; controlSha256: string; bytes: number; emailFree: boolean; sent: boolean } }> {
+  ): Promise<PlannerResult & { note?: string; rejected?: Pick<PlannerResult, 'issues' | 'responseText'>; crossing?: { sha256: string; controlSha256: string; bytes: number; emailFree: boolean; sent: boolean; body: string } }> {
     const rec = opts.rec;
     const world = opts.world ?? this.world;
     const snapshot = { userRequest, inbox: world.inbox, approvedHandles: this.handleDescriptors() };
@@ -217,7 +217,7 @@ export class Session {
     // The proof is enforced, not just shown: a request whose hash moves with the inbox is never sent.
     const sending = this.mode === 'live' && this.ai !== null && measured.emailFree;
     this.firewall.record({ bytes: measured.bytes, sha256: measured.sha256, emailFree: measured.emailFree, sent: sending });
-    const crossing = { sha256: measured.sha256, controlSha256: measured.controlSha256, bytes: measured.bytes, emailFree: measured.emailFree, sent: sending };
+    const crossing = { sha256: measured.sha256, controlSha256: measured.controlSha256, bytes: measured.bytes, emailFree: measured.emailFree, sent: sending, body: measured.body };
     if (rec) {
       rec.inspection = inspectPlannerPayload(measured.body, emailSources(world), this.readerOutputs);
       rec.mark('egress', 'Planner request built', 'evaluated', `${measured.bytes} bytes, SHA-256 ${measured.sha256.slice(0, 12)}…`);

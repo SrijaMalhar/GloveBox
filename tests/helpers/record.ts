@@ -10,7 +10,7 @@ export function sampleRecord(overrides: Partial<ExecutionRecord> = {}): Executio
     origin: 'ask',
     request: "Prepare this week's invoice payments",
     reader: { kind: 'fixtures', model: 'recorded outputs', observed: ['replay'], calls: 4, fallbackReason: null },
-    planner: { model: 'built-in plan', observed: 'built-in', verified: false, destination: null, sent: false, requestSha256: 'a'.repeat(64), controlSha256: 'a'.repeat(64), emailFree: true, requestBytes: 226, responseBytes: null, rejected: null, note: null },
+    planner: { model: 'built-in plan', observed: 'built-in', verified: false, destination: null, sent: false, requestBody: '', requestSha256: 'a'.repeat(64), controlSha256: 'a'.repeat(64), emailFree: true, requestBytes: 226, responseBytes: null, rejected: null, note: null },
     egress: { measuredOn: 'the exact Planner request body', totalRequestBytes: 226, rawEmailBytes: 0, htmlBytes: 0, hiddenInstructionBytes: 0, sanitizedStructuredBytes: 0, fields: ['actions', 'grammar', 'handles', 'purpose', 'userRequest'], permittedFieldsOnly: true },
     network: { tripwire: 'not needed', limitation: null, requestsDuringReading: 0, violations: [] },
     validation: { status: 'passed', fieldsAccepted: 6, fieldsRejected: 1, planIssues: [], reasons: [] },

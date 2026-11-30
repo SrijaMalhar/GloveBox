@@ -65,6 +65,8 @@ export interface ExecutionRecord {
     verified: boolean;
     destination: string | null;
     sent: boolean;
+    /** The exact bytes built for the Planner (sent or not), so anyone can re-hash them. */
+    requestBody: string;
     requestSha256: string;
     /** The same request rebuilt with an empty inbox. Equal digests mean the inbox did not shape it. */
     controlSha256: string;
@@ -142,6 +144,7 @@ export async function verifyReceipt(value: unknown): Promise<ReceiptCheck> {
   const actual = await digestOf(r.record, r.integrity.sealedAt);
   if (actual !== r.integrity.digest) return { ok: false, reason: 'The digest does not match: the receipt was changed after it was sealed.', expected: r.integrity.digest, actual };
   const p = r.record.planner;
+  if (p.requestBody && (await sha256Hex(p.requestBody)) !== p.requestSha256) return { ok: false, reason: 'The recorded Planner request does not hash to the recorded request SHA-256.' };
   if (p.sent && p.requestSha256 !== p.controlSha256) return { ok: false, reason: 'The receipt says a request was sent although its hash moved with the inbox.' };
   if (p.sent && r.record.egress.rawEmailBytes > 0) return { ok: false, reason: 'The receipt records email bytes in a request that was sent.' };
   return { ok: true, reason: 'The digest matches and the record is consistent.' };

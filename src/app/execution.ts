@@ -103,7 +103,7 @@ export interface RecordInput {
   readerModel: string;
   fallbackReason: string | null;
   planned: (PlannerResult & { note?: string; rejected?: { issues: { message: string }[]; responseText?: string } }) | null;
-  crossing: { sha256: string; controlSha256: string; bytes: number; emailFree: boolean; sent: boolean } | null;
+  crossing: { sha256: string; controlSha256: string; bytes: number; emailFree: boolean; sent: boolean; body: string } | null;
   plannerDestination: string | null;
   tripwire: { installed: boolean; limitation: string | null; used: boolean };
   run: RunResult | null;
@@ -161,6 +161,7 @@ export function buildRecord(i: RecordInput, now = new Date()): ExecutionRecord {
       verified: Boolean(p?.check?.verified),
       destination: i.crossing?.sent ? i.plannerDestination : null,
       sent: Boolean(i.crossing?.sent),
+      requestBody: i.crossing?.body ?? '',
       requestSha256: i.crossing?.sha256 ?? '',
       controlSha256: i.crossing?.controlSha256 ?? '',
       emailFree: Boolean(i.crossing?.emailFree),

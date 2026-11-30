@@ -29,6 +29,7 @@ export function verify(receipt) {
   const actual = createHash('sha256').update(canonicalJson({ record: receipt.record, sealedAt: receipt.integrity.sealedAt }), 'utf8').digest('hex');
   if (actual !== receipt.integrity.digest) return { ok: false, reason: 'Digest mismatch: the receipt was changed after it was sealed.', expected: receipt.integrity.digest, actual };
   const p = receipt.record.planner;
+  if (p.requestBody && createHash('sha256').update(p.requestBody, 'utf8').digest('hex') !== p.requestSha256) return { ok: false, reason: 'The recorded Planner request does not hash to the recorded request SHA-256.' };
   if (p.sent && p.requestSha256 !== p.controlSha256) return { ok: false, reason: 'A request was sent although its hash moved with the inbox.' };
   if (p.sent && receipt.record.egress.rawEmailBytes > 0) return { ok: false, reason: 'Email bytes are recorded in a request that was sent.' };
   return { ok: true, reason: 'Digest matches and the record is consistent.', digest: actual };
