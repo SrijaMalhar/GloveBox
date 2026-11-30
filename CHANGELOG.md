@@ -6,6 +6,35 @@ All notable changes to Glovebox are recorded here. The format follows [Keep a Ch
 
 Nothing yet.
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- **Judge Mode** (`#/judge`, <kbd>G</kbd> <kbd>J</kbd>): what this browser can actually run, then any sample attack or a pasted email through the real pipeline in a **Live Firewall** view of three columns (untrusted Reader, schema gate, trusted Planner and policy) with the measured email bytes that crossed between them. Replay results are labelled as such.
+- **Verified inference location.** Every Reader call is checked against the `inferenceSource` the SDK reports. A cloud result under `ONLY_ON_DEVICE` or without consent, or an unreported location, is discarded before parsing and stops the run. Each call is recorded with its mode, the availability Chrome reported, consent, the reason for the mode, where it ran and how long it took.
+- **Network tripwire** that watches fetch, XHR, beacons and resource loads while the Reader runs, blocks requests carrying email text, blocks cloud model calls during on-device-only reading, and flags unexpected destinations. Private reading with a model refuses to start without it.
+- **Payload inspection** of every Planner request, byte for byte, against every email's source, visible and hidden text and earlier Reader output.
+- **Security receipts**: one execution record per run, sealed with SHA-256 over canonical JSON, verifiable in the app and with `node scripts/verify-receipt.mjs`. See [SECURITY-RECEIPTS.md](docs/SECURITY-RECEIPTS.md).
+- **Hybrid decision explainer**: ten questions about the run (what ran on the device, what went to the cloud, why, what crossed, what was blocked) answered from the record, with a timeline.
+- **Decision review cards**: approved for review, needs more verification, or unsafe, with where each value came from, what is unverified, what to check, and no approve button for blocks.
+- **Shared red-team vectors** in `shared/test-vectors.json`: 24 attacks in 15 categories and 8 legitimate emails with hand-written expectations, run in CI and on the Benchmark page.
+- **Stress tests** for oversized, malformed, deeply nested, repeated and Unicode-heavy input, oversized Reader output, and repeated and concurrent runs.
+- Verified capabilities on the Status page, an App Check check that issues a token, and a build step that fails if a private key or service account is bundled.
+- Documentation: [JUDGE-GUIDE.md](docs/JUDGE-GUIDE.md), [THREAT-MODEL.md](docs/THREAT-MODEL.md), [TEST-MATRIX.md](docs/TEST-MATRIX.md), [SECURITY-RECEIPTS.md](docs/SECURITY-RECEIPTS.md) and an [implementation audit](docs/IMPLEMENTATION-AUDIT.md).
+
+### Changed
+
+- The Planner model defaults to `gemini-3.8-flash`.
+- A missing `inferenceSource` is recorded as unknown instead of being assumed.
+- A Planner plan that fails validation or has no usable steps is never interpreted; the rejection is recorded and a built-in plan is used.
+- Ask shows decision review cards, the explainer and the receipt for each run, and the security log keeps the evidence for every recorded run.
+
+### Fixed
+
+- The built-in planner gave meeting requests the requests plan.
+- The X-ray merged separate hidden passages into one span when their reasons matched.
+- The rule-based Reader missed day-first dates, meeting times given with a date, meeting titles and requested file names.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added
