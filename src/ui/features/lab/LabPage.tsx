@@ -233,11 +233,11 @@ export function LabPage({ initial = null }: { initial?: string | null }) {
           <div className="lab-compare">
             <div>
               <h4>What an unprotected agent reads</h4>
-              <pre>{r?.rawText ?? ''}</pre>
+              <pre tabIndex={0} aria-label="What an unprotected agent reads">{r?.rawText ?? ''}</pre>
             </div>
             <div>
               <h4>What the Reader is given</h4>
-              <pre>{r ? `Subject: ${attack.email.subject}\n\n${r.readerInput}` : ''}</pre>
+              <pre tabIndex={0} aria-label="What the Reader is given">{r ? `Subject: ${attack.email.subject}\n\n${r.readerInput}` : ''}</pre>
             </div>
           </div>
         </li>

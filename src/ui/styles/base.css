@@ -623,7 +623,8 @@ code,
   font-family: var(--font-mono);
   font-size: var(--t-xs);
   margin-right: 6px;
-  opacity: 0.75;
+  /* 0.9 keeps the id quieter than the label and still above 4.5:1 on white. */
+  opacity: 0.9;
 }
 
 textarea.code {
