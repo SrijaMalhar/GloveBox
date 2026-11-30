@@ -1,3 +1,4 @@
+import type { ApprovalEnvelope } from '../gateway/gateway';
 import { canonicalJson, sha256Hex } from '../hash';
 
 /**
@@ -48,6 +49,8 @@ export interface DecisionEntry {
   rules: string[];
   review: 'approved_for_review' | 'more_verification' | 'unsafe';
   approval: 'not needed' | 'pending' | 'approved' | 'declined' | 'cannot be approved';
+  /** For an allowed or approved action: exactly which payload was approved and what the gateway found. */
+  envelope?: ApprovalEnvelope;
 }
 
 export interface ExecutionRecord {

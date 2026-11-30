@@ -1,3 +1,4 @@
+import type { ApprovalEnvelope } from '../core/gateway/gateway';
 import type { Proposal } from '../core/interpreter/runtime';
 
 /**
@@ -15,7 +16,7 @@ export interface ApprovalItem {
   at: string;
   decidedAt?: string;
   /** What the execution gateway did with it, once allowed or approved. */
-  execution?: { executed: boolean; detail: string; actionSha256?: string };
+  execution?: { executed: boolean; detail: string; actionSha256?: string; envelope?: ApprovalEnvelope };
 }
 
 export class ApprovalQueue {

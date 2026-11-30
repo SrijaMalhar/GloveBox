@@ -13,10 +13,28 @@ import { canonicalJson, sha256Hex, toHex, utf8 } from '../hash';
 export const GRANT_FORMAT = 'glovebox-grant/1';
 export const DEFAULT_GRANT_TTL_MS = 5 * 60_000;
 
-/** The exact action as it would run: an operation and concrete values, no labels. */
+/** Where a value was quoted from: a message and a character range. */
+export interface EvidenceRef {
+  messageId: string;
+  start: number;
+  end: number;
+}
+
+/**
+ * The exact action as it would run: an operation, its concrete values, and
+ * for each value the evidence it was taken from. Changing any of them,
+ * including which quote supports a value, changes the payload hash.
+ */
 export interface BoundAction {
   action: string;
   args: Record<string, unknown>;
+  evidence: Record<string, EvidenceRef[]>;
+}
+
+/** A value as the gateway sees it: the value and, optionally, where it was quoted from. */
+export interface GatewayValue {
+  v: unknown;
+  label?: { evidence?: ReadonlyArray<{ messageId: string; start: number; end: number }> };
 }
 
 export interface ActionGrant {
@@ -57,14 +75,63 @@ export interface GatewayEntry {
 /** Anything shaped like a proposal: an action and labelled values. */
 export interface ProposedAction {
   action: string;
-  args: Record<string, { v: unknown }>;
+  args: Record<string, GatewayValue>;
   decision: 'allow' | 'ask' | 'block';
 }
 
 export class GrantRefused extends Error {}
 
-export function bindAction(p: { action: string; args: Record<string, { v: unknown }> }): BoundAction {
-  return { action: p.action, args: Object.fromEntries(Object.entries(p.args).map(([k, value]) => [k, value.v])) };
+export function bindAction(p: { action: string; args: Record<string, GatewayValue> }): BoundAction {
+  const entries = Object.entries(p.args);
+  return {
+    action: p.action,
+    args: Object.fromEntries(entries.map(([k, value]) => [k, value.v])),
+    evidence: Object.fromEntries(
+      entries
+        .map(([k, value]) => [k, (value.label?.evidence ?? []).map((e) => ({ messageId: e.messageId, start: e.start, end: e.end }))] as const)
+        .filter(([, refs]) => refs.length > 0),
+    ),
+  };
+}
+
+/**
+ * The approval envelope a receipt records: which exact payload was
+ * approved, under which policy, with which one-time nonce and expiry, and
+ * what the gateway found when it was about to run.
+ */
+export interface ApprovalEnvelope {
+  action: string;
+  payloadSha256: string;
+  policyVersion: string;
+  nonce: string;
+  issuedAt: string;
+  expiresAt: string;
+  approvedBy: 'policy' | 'user';
+  recipient: string | null;
+  account: string | null;
+  amount: string | null;
+  evidenceRefs: number;
+  executed: boolean;
+  detail: string;
+}
+
+export function envelopeOf(grant: ActionGrant, verdict: GatewayVerdict): ApprovalEnvelope {
+  const pick = (k: string) => (grant.action.args[k] === undefined || grant.action.args[k] === null ? null : String(grant.action.args[k]));
+  return {
+    action: grant.action.action,
+    payloadSha256: grant.actionSha256,
+    policyVersion: grant.policyVersion,
+    nonce: grant.nonce,
+    issuedAt: grant.issuedAt,
+    expiresAt: grant.expiresAt,
+    approvedBy: grant.approvedBy,
+    recipient: pick('to'),
+    account: pick('account'),
+    amount: pick('amount'),
+    evidenceRefs: Object.values(grant.action.evidence).reduce((n, refs) => n + refs.length, 0),
+    executed: verdict.executed,
+    detail: verdict.executed ? 'Revalidated by the gateway just before it ran' : verdict.detail,
+  };
 }
 
 export async function actionDigest(action: BoundAction): Promise<string> {
@@ -146,7 +213,7 @@ export class ActionGateway {
    * made and reported; the first failure is the reason. A grant is spent
    * only when everything passes.
    */
-  async execute(grant: ActionGrant, submitted: { action: string; args: Record<string, { v: unknown }> }): Promise<GatewayVerdict> {
+  async execute(grant: ActionGrant, submitted: { action: string; args: Record<string, GatewayValue> }): Promise<GatewayVerdict> {
     const checks: GatewayCheck[] = [];
     const sameSession = grant.sessionId === this.sessionId;
     checks.push({ name: 'Issued in this session', passed: sameSession, detail: sameSession ? this.sessionId : `issued in ${grant.sessionId}` });

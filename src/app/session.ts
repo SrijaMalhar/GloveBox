@@ -30,7 +30,7 @@ import { initFirebase, verifyAppCheck, type FirebaseHandles } from '../firebase/
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
 import { ApprovalQueue, type ApprovalItem } from './approvals';
-import { ActionGateway, GrantRefused } from '../core/gateway/gateway';
+import { ActionGateway, envelopeOf, GrantRefused, type ApprovalEnvelope } from '../core/gateway/gateway';
 import { FirewallLog, measureCrossing } from './firewallLog';
 import { buildRecord, emailSources, RunRecorder } from './execution';
 import { NetworkTripwire } from './networkTripwire';
@@ -60,6 +60,7 @@ export class Session {
   readonly approvals = new ApprovalQueue();
   /** The only door from a decision to an effect; set up in create(). */
   gateway: ActionGateway | null = null;
+  private readonly envelopes = new Map<string, Promise<ApprovalEnvelope | null>>();
   readonly canary = createCanary();
   /** Watches what the page sends while the private Reader runs. */
   readonly tripwire = new NetworkTripwire();
@@ -108,7 +109,7 @@ export class Session {
     const session = new Session(config, opts.replay ? 'replay' : runMode(config), firebase, ai, policy);
     session.gateway = await ActionGateway.create({ policyVersion: () => session.policyVersionLabel() });
     session.gateway.subscribe(() => session.notify());
-    session.approvals.onCommit = (item) => void session.executeThroughGateway(item);
+    session.approvals.onCommit = (item) => void session.envelopes.set(`${item.request}\u0000${item.id}`, session.executeThroughGateway(item));
     if (typeof window !== 'undefined' && !opts.replay) session.tripwire.install(window as never);
     session.deviceStatus = await deviceModelStatus();
     if (firebase) await session.connectRemote(firebase);
@@ -229,15 +230,23 @@ export class Session {
    * grant bound to the exact action, then revalidation before it runs. In
    * this demo "runs" means it is recorded; nothing leaves the device.
    */
-  async executeThroughGateway(item: ApprovalItem): Promise<void> {
-    if (!this.gateway) return;
+  async executeThroughGateway(item: ApprovalItem): Promise<ApprovalEnvelope | null> {
+    if (!this.gateway) return null;
     try {
       const grant = await this.gateway.authorize(item.proposal, item.status === 'approved' ? 'user' : 'policy');
       const verdict = await this.gateway.execute(grant, item.proposal);
-      this.approvals.markExecution(item, verdict.executed ? { executed: true, detail: 'Revalidated by the gateway and recorded', actionSha256: grant.actionSha256 } : { executed: false, detail: verdict.detail, actionSha256: grant.actionSha256 });
+      const envelope = envelopeOf(grant, verdict);
+      this.approvals.markExecution(item, { executed: verdict.executed, detail: verdict.executed ? 'Revalidated by the gateway and recorded' : verdict.detail, actionSha256: grant.actionSha256, envelope });
+      return envelope;
     } catch (err) {
       this.approvals.markExecution(item, { executed: false, detail: err instanceof GrantRefused ? err.message : 'The gateway could not check this action.' });
+      return null;
     }
+  }
+
+  /** The approval envelope for an allowed or approved proposal, once the gateway has checked it. */
+  envelopeFor(proposalId: string, request: string): Promise<ApprovalEnvelope | null> {
+    return this.envelopes.get(`${request}\u0000${proposalId}`) ?? Promise.resolve(null);
   }
 
   lastCompletedRun(): ExecutionRecord | null {

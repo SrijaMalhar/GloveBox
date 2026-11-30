@@ -1,3 +1,4 @@
+import type { ApprovalEnvelope } from '../core/gateway/gateway';
 import type { ReaderCall } from '../ai/reader';
 import type { PlannerResult } from '../ai/planner';
 import type { PayloadInspection, EmailSource } from '../core/egress/inspect';
@@ -209,6 +210,21 @@ export function buildRecord(i: RecordInput, now = new Date()): ExecutionRecord {
 }
 
 /** Records an approval or decline on a finished record, so the receipt reflects it when sealed. */
+/** Writes the approval envelope into the record, so the receipt proves exactly which payload was approved. */
+export function attachEnvelope(record: ExecutionRecord, proposalId: string, envelope: ApprovalEnvelope): void {
+  const d = record.policy.decisions.find((x) => x.id === proposalId);
+  if (!d) return;
+  d.envelope = envelope;
+  record.timeline.push({
+    at: new Date().toISOString(),
+    ms: Math.round(Date.now() - new Date(record.startedAt).getTime()),
+    stage: 'approval',
+    event: envelope.executed ? `Gateway revalidated the approved ${envelope.action.replace(/_/g, ' ')}` : `Gateway refused the ${envelope.action.replace(/_/g, ' ')}`,
+    result: envelope.executed ? 'accepted' : 'blocked',
+    detail: `payload SHA-256 ${envelope.payloadSha256.slice(0, 16)}…, policy ${envelope.policyVersion}, nonce ${envelope.nonce.slice(0, 8)}…, expires ${envelope.expiresAt}`,
+  } as ExecutionRecord['timeline'][number]);
+}
+
 export function applyApproval(record: ExecutionRecord, proposalId: string, status: 'approved' | 'declined'): void {
   const d = record.policy.decisions.find((x) => x.id === proposalId);
   if (!d || d.approval === 'cannot be approved') return;
