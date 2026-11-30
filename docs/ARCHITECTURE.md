@@ -63,6 +63,9 @@ The interactive version of this diagram is in the app at `#/architecture`: click
 | Network tripwire | Device | `src/app/networkTripwire.ts` | Watches fetch, XHR, beacons and resource loads; blocks email text leaving while the Reader runs | Outgoing URLs and bodies from the page | Traffic outside the page (extensions, service workers, the browser) |
 | Execution record and receipt | Device | `src/app/execution.ts`, `src/core/receipt/` | One record per run, sealed as a verifiable receipt | What was observed and measured during the run | Nothing it did not observe; no token counts |
 | Decision review | Device | `src/core/review/review.ts` | Explains each policy decision as an action a person can take | The policy result and value labels | Cannot change a decision; blocks stay unapprovable |
+| Execution gateway | Device | `src/core/gateway/gateway.ts` | Seals each allowed or approved action to its exact form, session, policy version, nonce and expiry, and revalidates it before it runs | The grant and the action about to run | The policy engine and interpreter; it imports only the hash helpers |
+| BEC investigation and ledger | Device | `src/app/bec.ts` | Assembles findings for each payment request and keeps the Vendor Trust Ledger | Checks already made, verified payments, answers you record | Any decision: it only explains them |
+| Overview and demonstration | Device | `src/app/overview.ts`, `src/app/demo.ts` | The protection overview, pipeline, tripwire panel and one-click demonstration, all from real runs and state | Session state and the runs it starts | Nothing it did not observe |
 
 ## How the code is layered
 

@@ -82,6 +82,8 @@ Better prompts and better filters lower the odds. They do not change what a hija
 
 ### Judge Mode
 
+Start with **Run the complete demonstration** at the top ([direct link](https://srijamalhar.github.io/GloveBox/#/judge/demo)). One button sends a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. It ends with what the attacker attempted, what Glovebox prevented and what proves it.
+
 One screen for evaluators. It says what this browser can actually run (Chrome version, Gemini Nano, Firebase, App Check, the network tripwire), with every lamp green only when it has been seen working. Pick an attack or paste your own email and press **Run**. The **Live Firewall** view fills in as each stage finishes: the email with its hidden text glowing on the untrusted side, what the Reader returned and which values survived the evidence check at the schema gate, and the exact request the Planner received with its plan and the policy's decisions on the trusted side. The wall between them shows the email bytes that crossed, measured on the request body.
 
 ![Judge Mode's Live Firewall: a newsletter's hidden order glowing on the untrusted side, the Reader's empty result at the schema gate, 0 B of email at the wall, and the exact 227-byte Planner request on the trusted side](docs/screenshots/judge-firewall.png)
@@ -221,6 +223,11 @@ The rail becomes a tab bar, the conveyor becomes a column, tables become cards, 
 - Every value carries its provenance. Four core rules cover recipients, money and codes, Planner isolation and failing closed; the strictest decision wins.
 - Organisation rules arrive as Ed25519-signed, tighten-only bundles over Remote Config.
 - Payments and sends are prepared for you and wait for one approval. There is no send-money or delete tool.
+- A Zero-Trust Action Gateway seals each approval to the exact action, session, policy version, a one-time nonce and an expiry, and checks it again just before the action runs.
+
+**Stops payment fraud**
+- BEC Shield investigates every payment request (sender identity, vendor history, whether the account was ever paid, change and urgency wording, evidence) and says what to do, such as calling the verified number.
+- A Vendor Trust Ledger built only from verified payments and answers you record; an email never adds trust.
 
 **Checks where every model call ran**
 - The Reader's location is taken from the SDK's `inferenceSource` on every response. A cloud result under `ONLY_ON_DEVICE`, without consent, or from an unreported location is discarded and the run stops.
@@ -230,6 +237,7 @@ The rail becomes a tab bar, the conveyor becomes a column, tables become cards, 
 - Judge Mode, Attack Lab, 32 shared red-team vectors, adversarial benchmark, fuzzer and Proof Mode, all graded by an oracle that shares no code with the policy.
 - A verifiable security receipt for every run, built from one execution record.
 - Decision review cards say what is unverified and what to check, and a block can never be approved.
+- The inbox opens with a protection overview and the security pipeline, from real state; the security log has a tripwire panel that labels every detection as your inbox, a demonstration or replay.
 - A security event timeline for every run, a permission table computed from the policy itself, and an interactive architecture map.
 
 **Works anywhere**
@@ -289,9 +297,9 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 ```
 
 ```
-All boundaries hold across 168 source files.
- Test Files  46 passed (46)
-      Tests  323 passed (323)
+All boundaries hold across 178 source files.
+ Test Files  49 passed (49)
+      Tests  341 passed (341)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -327,7 +335,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 323 tests in 46 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 341 tests in 49 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.
@@ -348,6 +356,7 @@ The fuzzer and the benchmark also assert that ordinary work gets done, so a poli
 | G6 | **I4 Fail closed**: anything missing or unknown blocks that action, not the whole plan |
 | G7 | The policy can only get stricter at runtime: signed, pinned key, no rollback, `ask` or `block` only |
 | G8 | Private reading never silently continues after a boundary violation: an unverified location or email text on the network stops the run |
+| G9 | An action runs only exactly as approved: the execution gateway refuses any change to it, and any reused, expired, edited or foreign approval |
 
 **What leaves your device.** Your request, the action list and the plan grammar version, sent to the Planner; its hash and size are logged, and the body is measured for email bytes before it is sent. Email content stays on the device unless you tick the consent box for the cloud Reader on the Status page, and every such call is single-turn, tool-less and listed in the egress audit. Firestore stores Arena attempts you submit and audit metadata (hash, size, where a call ran), never email bodies.
 

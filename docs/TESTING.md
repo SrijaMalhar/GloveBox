@@ -11,9 +11,9 @@ npm run ci                 # typecheck, boundaries, tests, a production build an
 
 ```
 $ npm run ci
-All boundaries hold across 168 source files.
- Test Files  46 passed (46)
-      Tests  323 passed (323)
+All boundaries hold across 178 source files.
+ Test Files  49 passed (49)
+      Tests  341 passed (341)
 ✓ built in 871ms
 No private keys or service accounts in 6 built files.
 ```
@@ -111,6 +111,9 @@ Each vector states its rationale and hand-written expectations: what the Reader 
 | `receipt` | Sealing, key-order independence, tamper detection, consistency checks, and the command-line verifier |
 | `review` | Blocks are never approvable; AI-read values are never shown as verified |
 | `capabilities`, `judge` | Conservative statuses; Judge Mode uses the session pipeline and reports real progress |
+| `gateway` | An approved action executes once and exactly; a changed recipient or account, a reused, expired, edited or foreign grant and a changed policy are refused; blocked actions get no grant; all eight tampering attacks are refused |
+| `bec` | The bank-change attack is investigated from real checks and ends in "call the verified number"; the ledger holds only verified payments; a recorded answer changes no decision |
+| `demo` | The complete demonstration runs every step in order, measures 0 email bytes, holds with the Reader fooled, refuses the changed action and verifies its receipt |
 
 ## UI tests
 

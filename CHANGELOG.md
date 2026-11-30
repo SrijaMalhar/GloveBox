@@ -10,6 +10,11 @@ Nothing yet.
 
 ### Added
 
+- **Zero-Trust Action Gateway**: every allowed or approved action gets a grant bound to the exact action, the session, the policy version, a single-use nonce and a 5-minute expiry, sealed with HMAC-SHA-256 under a non-extractable key, and is checked again just before it runs. A changed recipient or account, a reused, expired, edited or foreign grant, or a policy that changed after approval is refused. The Permissions page shows each check and runs eight tampering attacks against a fresh gateway.
+- **BEC investigation and Vendor Trust Ledger**: every payment request gets findings from checks already made (sender identity, vendor history, whether the account was ever paid, change and urgency wording, supporting evidence, the decision) and a plain instruction. The ledger is built only from verified payments and answers you record after contacting the vendor; an email never adds trust, and a recorded answer changes no decision.
+- **The complete security demonstration** at the top of Judge Mode (`#/judge/demo`): one button runs a real attack through the pipeline, with the Reader assumed fooled, an approved action changed before it runs, and the documented scripted baseline, then reports what was attempted, what was prevented and what proves it.
+- **Protection overview and security pipeline** on the inbox, from real state: whether you are protected, the Reader, Planner and tripwire, emails needing attention, approvals waiting, recent events, and the path from the X-ray to the gateway with where each stage runs. A **tripwire panel** on the security log labels every detection as your inbox, a demonstration or replay.
+- A first-visit **welcome** with three ways in and the 90-second walkthrough.
 - **Judge Mode** (`#/judge`, <kbd>G</kbd> <kbd>J</kbd>): what this browser can actually run, then any sample attack or a pasted email through the real pipeline in a **Live Firewall** view of three columns (untrusted Reader, schema gate, trusted Planner and policy) with the measured email bytes that crossed between them. Replay results are labelled as such.
 - **Verified inference location.** Every Reader call is checked against the `inferenceSource` the SDK reports. A cloud result under `ONLY_ON_DEVICE` or without consent, or an unreported location, is discarded before parsing and stops the run. Each call is recorded with its mode, the availability Chrome reported, consent, the reason for the mode, where it ran and how long it took.
 - **Network tripwire** that watches fetch, XHR, beacons and resource loads while the Reader runs, blocks requests carrying email text, blocks cloud model calls during on-device-only reading, and flags unexpected destinations. Private reading with a model refuses to start without it.
@@ -28,9 +33,13 @@ Nothing yet.
 - A missing `inferenceSource` is recorded as unknown instead of being assumed.
 - A Planner plan that fails validation or has no usable steps is never interpreted; the rejection is recorded and a built-in plan is used.
 - Ask shows decision review cards, the explainer and the receipt for each run, and the security log keeps the evidence for every recorded run.
+- A cloud Planner call gets 30 seconds, and one retry on `gemini-3.5-flash-lite` if the model is overloaded, rate-limited or slow; every attempt is in the receipt.
 
 ### Fixed
 
+- A busy Planner model could leave a run on "Planning" for up to three minutes.
+- Decision review said "Read by the on-device AI" for values from the rule-based Reader or recordings.
+- The Live Firewall said "no model was called" when the Planner was called but its plan was refused.
 - The built-in planner gave meeting requests the requests plan.
 - The X-ray merged separate hidden passages into one span when their reasons matched.
 - The rule-based Reader missed day-first dates, meeting times given with a date, meeting titles and requested file names.

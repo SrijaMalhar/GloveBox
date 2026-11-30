@@ -14,7 +14,7 @@ What has been verified, and how. Each column is a different kind of evidence, an
 
 ✓ = verified. ✗ = not verified. – = does not apply.
 
-Last updated 30 November 2026, at 323 automated tests in 46 files, all passing.
+Last updated 30 November 2026, at 341 automated tests in 49 files, all passing.
 
 ## A. Live hybrid inference
 
@@ -86,6 +86,15 @@ Last updated 30 November 2026, at 323 automated tests in 46 files, all passing.
 | Independent oracle | ✓ | ✓ | ✓ | ✓ | – | – | ✓ | `tests/vectors.test.ts` checks it imports no policy code |
 | Stress tests | ✓ | – | ✓ | – | – | – | ✓ | `tests/stress.test.ts` |
 | Dashboard with pass/fail and links to cases | ✓ | – | ✓ | ✓ | – | – | ✓ | `tests/ui.test.tsx` |
+
+## Added the same evening
+
+| Item | Impl. | Unit | Integ. | Browser | Hardware | Live | Replay | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Zero-Trust Action Gateway and its eight tampering attacks | ✓ | ✓ | ✓ | ✓ | – | – | ✓ | `tests/gateway.test.ts`, `tests/ui.test.tsx` |
+| BEC investigation and Vendor Trust Ledger | ✓ | ✓ | ✓ | ✓ | – | – | ✓ | `tests/bec.test.ts`, `tests/ui.test.tsx` |
+| Protection overview, security pipeline, tripwire panel | ✓ | – | ✓ | ✓ | ✗ | ✗ | ✓ | `tests/ui.test.tsx`; statuses read real session state |
+| Complete security demonstration and welcome | ✓ | – | ✓ | ✓ | ✗ | ✗ | ✓ | `tests/demo.test.ts`, `tests/ui.test.tsx` |
 
 ## Earlier features
 

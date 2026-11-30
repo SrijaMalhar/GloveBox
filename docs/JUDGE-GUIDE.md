@@ -2,7 +2,11 @@
 
 Everything an evaluator needs, in the order you will need it. No account, clone or key is required.
 
-## In one minute
+## In 90 seconds
+
+Open **[the complete demonstration](https://srijamalhar.github.io/GloveBox/#/judge/demo)** and press **Run the complete demonstration**. One click runs a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. The report ends with what the attacker attempted, what Glovebox prevented and what proves it.
+
+## In one minute more
 
 1. Open **[Judge Mode](https://srijamalhar.github.io/GloveBox/#/judge)**.
 2. Read the panel on the right. It says what this browser can actually run, and every status there is conservative: a green lamp means seen working, not configured.
@@ -20,6 +24,8 @@ Everything an evaluator needs, in the order you will need it. No account, clone 
 
 | To see | Do this |
 | --- | --- |
+| An approved action that cannot be changed before it runs | Permissions, **Run the tampering attacks** |
+| A payment fraud investigated end to end | BEC Shield: the findings on each request and the Vendor Trust Ledger |
 | A hidden instruction removed before any model | Judge Mode, **Hidden instructions** |
 | A fooled Reader that still cannot act | Attack Lab, any attack, tick **Assume the Reader is completely fooled** |
 | A real contact's hacked account asking for money | Judge Mode, **Unauthorized action** |
