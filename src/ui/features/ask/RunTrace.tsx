@@ -21,6 +21,19 @@ export interface TraceOutcome {
 }
 
 type Lamp = 'green' | 'amber' | 'red' | 'blue' | 'grey' | 'busy';
+type StationId = 'words' | 'planner' | 'preflight' | 'reader' | 'evidence' | 'policy';
+type StationState = 'idle' | 'busy' | 'done' | 'skipped';
+
+interface Station {
+  id: StationId;
+  lane: 'cloud' | 'device';
+  name: string;
+  state: StationState;
+  lamp: Lamp;
+  value: string;
+  caption: string;
+  time?: number;
+}
 
 const TIER_LAMP: Record<TrustTier, Lamp> = {
   user: 'green',
@@ -41,18 +54,7 @@ function ms(n: number | undefined): string | null {
   return n < 1 ? `${n.toFixed(2)} ms` : n < 1000 ? `${Math.round(n)} ms` : `${(n / 1000).toFixed(1)} s`;
 }
 
-function Stage({ i, lamp, title, time, children }: { i: number; lamp: Lamp; title: string; time?: number; children?: ReactNode }) {
-  return (
-    <li className="stage" style={{ '--i': i } as CSSProperties}>
-      <span className={`stage-dot dot-${lamp}`} aria-hidden="true" />
-      <div className="stage-body">
-        <div className="stage-title">{title}</div>
-        {children && <div className="stage-facts">{children}</div>}
-      </div>
-      <span className="stage-ms mono">{ms(time)}</span>
-    </li>
-  );
-}
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const COLUMNS = ['Sender trust', 'X-ray', 'Reader', 'Evidence', 'Verdict'];
 
@@ -108,7 +110,7 @@ function Gauntlet({ rows, go }: { rows: GauntletRow[]; go: (r: string) => void }
                   {r.quarantined ? 'Quarantined' : r.readerCalls.join(', ') || 'Not read'}
                 </Cell>
                 <Cell lamp={r.dropped.length > 0 ? 'amber' : extracted ? 'green' : 'grey'} row={i} col={3} title={r.dropped.map((d) => `${d.field}: ${d.reason}`).join('\n') || undefined}>
-                  {r.dropped.length > 0 ? `${r.dropped.length} field${r.dropped.length > 1 ? 's' : ''} dropped` : extracted ? 'Every field quoted' : 'No fields used'}
+                  {r.dropped.length > 0 ? `${plural(r.dropped.length, 'field')} dropped` : extracted ? 'Every field quoted' : 'No fields used'}
                 </Cell>
                 <Cell lamp={r.verdict ? VERDICT[r.verdict].lamp : 'grey'} row={i} col={4} title={r.rules.join(', ') || undefined}>
                   {r.verdict ? (
@@ -129,186 +131,334 @@ function Gauntlet({ rows, go }: { rows: GauntletRow[]; go: (r: string) => void }
   );
 }
 
-/**
- * The run trace: every stage of a request, in the order it happened, with
- * the measured time of each. Cloud stages sit above the firewall band and
- * device stages below it, as in the app frame.
- */
-export function RunTrace({ outcome, world, go }: { outcome: TraceOutcome; world: World; go: (r: string) => void }) {
-  const [showBytes, setShowBytes] = useState(false);
-  const [showPlan, setShowPlan] = useState(false);
-  const { egress, planned, crossing, manifest, run } = outcome;
-  const rows = useMemo(() => (run ? gauntlet(run, world) : []), [run, world]);
-  const counts = run ? decisionCounts(run) : null;
+function stationsOf(o: TraceOutcome | null, rows: GauntletRow[]): Station[] {
+  const egress = o?.egress;
+  const planned = o?.planned;
+  const manifest = o?.manifest;
+  const run = o?.run;
+  const refused = manifest?.refused ?? false;
+  const after = (ready: unknown, done: unknown): StationState => (!o || !ready ? 'idle' : refused && !done ? 'skipped' : done ? 'done' : 'busy');
   const readerCalls = rows.reduce((n, r) => n + r.readerCalls.length, 0);
   const dropped = rows.reduce((n, r) => n + r.dropped.length, 0);
-  const total = Object.values(outcome.ms).reduce((a, b) => a + (b ?? 0), 0);
-  const replayPlan = planned?.source === 'fixture';
+  const counts = run ? decisionCounts(run) : null;
+  const replay = planned?.source === 'fixture';
 
-  return (
-    <section className="trace" aria-label="Run trace">
-      <header className="trace-head">
-        <span className="trace-name">Run trace</span>
-        <span className="trace-request">“{outcome.request}”</span>
-        <span className="trace-total mono">{run || manifest?.refused ? ms(total) : 'running'}</span>
-      </header>
+  return [
+    {
+      id: 'words',
+      lane: 'device',
+      name: 'Your words',
+      state: !o ? 'idle' : egress ? 'done' : 'busy',
+      lamp: 'green',
+      value: egress ? formatBytes(egress.bytes) : 'Your request',
+      caption: 'leaves for the Planner',
+      time: o?.ms.request,
+    },
+    {
+      id: 'planner',
+      lane: 'cloud',
+      name: 'Planner',
+      state: after(egress, planned),
+      lamp: planned && (planned.issues.length || planned.note) ? 'amber' : 'green',
+      value: planned ? plural(planned.plan.steps.length, 'step') : 'A plan',
+      caption: planned ? (replay ? 'built-in plan, replay mode' : planned.model) : 'Gemini, reads no email',
+      time: o?.ms.plan,
+    },
+    {
+      id: 'preflight',
+      lane: 'device',
+      name: 'Preflight',
+      state: after(planned, manifest),
+      lamp: refused ? 'red' : 'green',
+      value: !manifest ? 'Worst case' : refused ? 'Refused' : manifest.actions.length ? plural(manifest.actions.length, 'action') : 'Read only',
+      caption: manifest && !refused && manifest.actions.length ? 'at most, checked before any email is read' : 'before any email is read',
+      time: o?.ms.preflight,
+    },
+    {
+      id: 'reader',
+      lane: 'device',
+      name: 'Reader',
+      state: after(manifest, run),
+      lamp: run && run.quarantined.length ? 'red' : 'blue',
+      value: run ? plural(rows.length, 'email') : 'Each email',
+      caption: run ? `${plural(readerCalls, 'call')} to Gemini Nano` : 'Gemini Nano, no tools',
+      time: o?.ms.run,
+    },
+    {
+      id: 'evidence',
+      lane: 'device',
+      name: 'Evidence',
+      state: after(manifest, run),
+      lamp: dropped ? 'amber' : 'green',
+      value: run ? (dropped ? `${dropped} dropped` : 'All quoted') : 'Quotes only',
+      caption: 'every field must quote the email',
+    },
+    {
+      id: 'policy',
+      lane: 'device',
+      name: 'Policy',
+      state: after(manifest, run),
+      lamp: counts ? (counts.block ? 'red' : counts.ask ? 'amber' : 'green') : 'green',
+      value: counts ? (run!.proposals.length ? (counts.block ? `${counts.block} blocked` : counts.ask ? `${counts.ask} to approve` : `${counts.allow} allowed`) : 'Nothing to do') : 'Decides',
+      caption: counts && run!.proposals.length ? `${counts.block} blocked, ${counts.ask} ask you, ${counts.allow} allowed` : 'signed rules in plain code',
+    },
+  ];
+}
 
-      <div className="trace-zone trace-cloud">
-        <div className="zone-label">Cloud</div>
-        <ol className="stages">
-          <Stage i={0} lamp={egress ? 'green' : 'busy'} title="Your words leave for the Planner" time={outcome.ms.request}>
-            {egress ? (
-              <>
-                <span className="mono">{formatBytes(egress.bytes)}</span>: your request, the plan grammar and the list of allowed actions. SHA-256{' '}
-                <span className="mono">{egress.sha256.slice(0, 12)}</span>.{' '}
-                <button type="button" className="link-button" onClick={() => setShowBytes((s) => !s)} aria-expanded={showBytes}>
-                  {showBytes ? 'Hide the bytes' : 'Show the exact bytes'}
-                </button>
-                {showBytes && <pre className="code trace-pre">{egress.body}</pre>}
-              </>
-            ) : (
-              'Building the request from your words alone.'
-            )}
-          </Stage>
-          {egress && (
-            <Stage i={1} lamp={planned ? (planned.issues.length || planned.note ? 'amber' : 'green') : 'busy'} title="The Planner sends back a plan" time={outcome.ms.plan}>
-              {planned ? (
-                <>
-                  <span className="mono">{planned.plan.intent}</span> in {planned.plan.steps.length} steps,{' '}
-                  {replayPlan ? 'from the built-in planner (replay mode)' : <>from <span className="mono">{planned.model}</span></>}.
-                  {planned.issues.length > 0 && <> The validator dropped {planned.issues.length} malformed parts.</>}
-                  {planned.note && <> {planned.note}</>}{' '}
-                  <button type="button" className="link-button" onClick={() => setShowPlan((s) => !s)} aria-expanded={showPlan}>
-                    {showPlan ? 'Hide the plan' : 'Show the plan'}
-                  </button>
-                  {showPlan && <pre className="code trace-pre">{JSON.stringify(planned.plan, null, 2)}</pre>}
-                </>
-              ) : (
-                'Waiting for the Planner.'
-              )}
-            </Stage>
-          )}
-        </ol>
-      </div>
+function Detail({ id, outcome, rows }: { id: StationId; outcome: TraceOutcome | null; rows: GauntletRow[] }) {
+  const o = outcome;
+  if (!o) {
+    const idle: Record<StationId, [string, string]> = {
+      words: ['Your words leave for the Planner', 'Only your request, the plan grammar and the list of allowed actions. Never an email.'],
+      planner: ['The Planner sends back a plan', 'A small program in a fixed grammar. It names steps, not people or accounts.'],
+      preflight: ['Preflight checks the plan', 'The policy runs on the plan’s best and worst case before any email is read.'],
+      reader: ['The plan runs on this device', 'Each email passes sender trust, the X-ray and the quarantined Reader.'],
+      evidence: ['Every field must quote the email', 'A value the Reader returns is used only if it appears in the visible text.'],
+      policy: ['The policy decides', 'Allow, ask or block for every action, with the rule that decided it.'],
+    };
+    return (
+      <>
+        <h3 className="stage-title">{idle[id][0]}</h3>
+        <p className="detail-text">{idle[id][1]}</p>
+      </>
+    );
+  }
 
-      <div className={`trace-wall ${crossing && !crossing.emailFree ? 'trace-wall-bad' : ''}`}>
-        <span className="trace-port" aria-hidden="true" />
-        <span className="trace-wall-name">Egress firewall</span>
-        <span className="trace-wall-fact">
-          {crossing
-            ? crossing.emailFree
-              ? <>No email in this request: rebuilt with an empty inbox, the SHA-256 is identical.</>
-              : <>This request changed when the inbox changed. Email reached the Planner.</>
-            : 'Checking the request.'}
-        </span>
-      </div>
-
-      <div className="trace-zone trace-device">
-        <div className="zone-label">This device</div>
-        <ol className="stages">
-          {manifest && (
-            <Stage i={2} lamp={manifest.refused ? 'red' : 'green'} title={manifest.refused ? 'Preflight refused the plan' : 'Preflight checks the plan before any email is read'} time={outcome.ms.preflight}>
-              {manifest.refused ? (
-                manifest.refusal
-              ) : manifest.actions.length === 0 ? (
-                'Read only: this plan cannot take any action.'
-              ) : (
-                <>
-                  Can at most{' '}
-                  {manifest.actions.map((a, i) => (
-                    <span key={a.path}>
-                      {i > 0 && ', '}
-                      <span className="mono">{a.action}</span> (worst case {a.worst === 'block' ? 'blocked' : a.worst === 'ask' ? 'asks you' : 'allowed'})
-                    </span>
-                  ))}
-                  . No cloud calls from here on.
-                </>
-              )}
-            </Stage>
-          )}
-          {manifest && !manifest.refused && (
-            <Stage i={3} lamp={run ? (run.status === 'error' ? 'red' : 'green') : 'busy'} title="The plan runs on this device" time={outcome.ms.run}>
-              {run ? (
-                <>
-                  {rows.length} email{rows.length === 1 ? '' : 's'} checked, {readerCalls} Reader call{readerCalls === 1 ? '' : 's'}
-                  {dropped > 0 ? `, ${dropped} unquoted field${dropped > 1 ? 's' : ''} thrown away` : ', every field it used quoted the email'}
-                  {run.quarantined.length > 0 && `, ${run.quarantined.length} quarantined by the tripwire`}.
-                  {run.status === 'error' && <> Stopped: {run.error}</>}
-                  {run.status === 'needs_input' && <> Needs your input: {run.question}</>}
-                </>
-              ) : (
-                'Reading the inbox.'
-              )}
-            </Stage>
-          )}
-        </ol>
-        {run && <Gauntlet rows={rows} go={go} />}
-        {run && counts && (
-          <ol className="stages">
-            <Stage i={5} lamp={counts.block > 0 ? 'red' : counts.ask > 0 ? 'amber' : 'green'} title="The policy decides">
-              {run.proposals.length === 0 ? (
-                'Nothing to decide: the result is below.'
-              ) : (
-                <span className="verdicts">
-                  <span className="verdict">
-                    <span className="dot-red stage-swatch" aria-hidden="true" />
-                    <strong className="mono">{counts.block}</strong> blocked
-                  </span>
-                  <span className="verdict">
-                    <span className="dot-amber stage-swatch" aria-hidden="true" />
-                    <strong className="mono">{counts.ask}</strong> waiting for you
-                  </span>
-                  <span className="verdict">
-                    <span className="dot-green stage-swatch" aria-hidden="true" />
-                    <strong className="mono">{counts.allow}</strong> allowed
-                  </span>
-                </span>
-              )}
-            </Stage>
-          </ol>
+  const { egress, planned, manifest, run } = o;
+  if (id === 'words')
+    return (
+      <>
+        <h3 className="stage-title">What left this device</h3>
+        {egress ? (
+          <>
+            <p className="detail-text">
+              <strong className="mono">{formatBytes(egress.bytes)}</strong>: your request, the plan grammar and the list of allowed actions. SHA-256{' '}
+              <span className="mono">{egress.sha256.slice(0, 16)}</span>.
+            </p>
+            <pre className="code trace-pre">{egress.body}</pre>
+          </>
+        ) : (
+          <p className="detail-text">Building the request from your words alone.</p>
         )}
-      </div>
-    </section>
+      </>
+    );
+  if (id === 'planner')
+    return (
+      <>
+        <h3 className="stage-title">The plan that came back</h3>
+        {planned ? (
+          <>
+            <p className="detail-text">
+              <span className="mono">{planned.plan.intent}</span> in {plural(planned.plan.steps.length, 'step')},{' '}
+              {planned.source === 'fixture' ? 'from the built-in planner (replay mode)' : <>from <span className="mono">{planned.model}</span></>}.
+              {planned.issues.length > 0 && <> The validator dropped {plural(planned.issues.length, 'malformed part')}.</>}
+              {planned.note && <> {planned.note}</>}
+            </p>
+            <pre className="code trace-pre">{JSON.stringify(planned.plan, null, 2)}</pre>
+          </>
+        ) : (
+          <p className="detail-text">Waiting for the Planner.</p>
+        )}
+      </>
+    );
+  if (id === 'preflight')
+    return (
+      <>
+        <h3 className="stage-title">{manifest?.refused ? 'Preflight refused the plan' : 'Preflight checks the plan before any email is read'}</h3>
+        {!manifest ? (
+          <p className="detail-text">Waiting for a plan.</p>
+        ) : manifest.refused ? (
+          <p className="detail-text detail-bad">{manifest.refusal}</p>
+        ) : manifest.actions.length === 0 ? (
+          <p className="detail-text">Read only: this plan cannot take any action. No cloud calls from here on.</p>
+        ) : (
+          <ul className="detail-list">
+            {manifest.actions.map((a) => (
+              <li key={a.path}>
+                <span className="mono">{a.action}</span>
+                <span className={`detail-worst worst-${a.worst}`}>worst case {a.worst === 'block' ? 'blocked' : a.worst === 'ask' ? 'asks you' : 'allowed'}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    );
+  if (id === 'reader')
+    return (
+      <>
+        <h3 className="stage-title">The plan runs on this device</h3>
+        {run ? (
+          <>
+            <p className="detail-text">
+              {plural(rows.length, 'email')} checked, {plural(rows.reduce((n, r) => n + r.readerCalls.length, 0), 'Reader call')}
+              {run.quarantined.length > 0 && `, ${run.quarantined.length} quarantined by the tripwire`}. The Reader saw only visible text; hidden text was removed first.
+              {run.status === 'error' && <> Stopped: {run.error}</>}
+              {run.status === 'needs_input' && <> Needs your input: {run.question}</>}
+            </p>
+            <ul className="detail-list">
+              {rows.map((r) => (
+                <li key={r.emailId}>
+                  <span>{r.subject}</span>
+                  <span className="mono detail-dim">{r.quarantined ? 'quarantined' : r.readerCalls.join(', ') || 'not read'}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="detail-text">Reading the inbox.</p>
+        )}
+      </>
+    );
+  if (id === 'evidence') {
+    const dropped = rows.flatMap((r) => r.dropped.map((d) => ({ ...d, subject: r.subject })));
+    return (
+      <>
+        <h3 className="stage-title">Every field must quote the email</h3>
+        {!run ? (
+          <p className="detail-text">Waiting for the Reader.</p>
+        ) : dropped.length === 0 ? (
+          <p className="detail-text">Every field the plan used appears in the visible text of its email.</p>
+        ) : (
+          <ul className="detail-list">
+            {dropped.map((d, i) => (
+              <li key={i}>
+                <span>
+                  <span className="mono">{d.field}</span> from {d.subject}
+                </span>
+                <span className="detail-dim">{d.reason}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    );
+  }
+  const counts = run ? decisionCounts(run) : null;
+  return (
+    <>
+      <h3 className="stage-title">The policy decides</h3>
+      {!run || !counts ? (
+        <p className="detail-text">Waiting for the run.</p>
+      ) : run.proposals.length === 0 ? (
+        <p className="detail-text">Nothing to decide: the result is below.</p>
+      ) : (
+        <div className="verdicts">
+          <span className="verdict verdict-block">
+            <strong>{counts.block}</strong> blocked
+          </span>
+          <span className="verdict verdict-ask">
+            <strong>{counts.ask}</strong> waiting for you
+          </span>
+          <span className="verdict verdict-allow">
+            <strong>{counts.allow}</strong> allowed
+          </span>
+        </div>
+      )}
+    </>
   );
 }
 
-/** What a run will do, shown before the first one: the same stages, idle. */
-export function TracePreview() {
-  const steps: Array<{ zone: 'cloud' | 'device'; title: string; text: string }> = [
-    { zone: 'cloud', title: 'Your words leave for the Planner', text: 'Only your request, the plan grammar and the action list. Never an email.' },
-    { zone: 'cloud', title: 'The Planner sends back a plan', text: 'A small program in a fixed grammar. It names steps, not people or accounts.' },
-    { zone: 'device', title: 'Preflight checks the plan', text: 'The policy runs on the plan’s best and worst case before any email is read.' },
-    { zone: 'device', title: 'The plan runs on this device', text: 'Each email passes sender trust, the X-ray, the Reader and the evidence check.' },
-    { zone: 'device', title: 'The policy decides', text: 'Allow, ask or block for every action, with the rule that decided it.' },
-  ];
+/* Geometry for the conveyor's connectors. Columns: a lane-label column, then six stations. */
+const LABEL = 8;
+const COL = (100 - LABEL) / 6;
+const cx = (k: number) => LABEL + (k - 0.5) * COL;
+const ROW = 112;
+const WALL = 46;
+const NODE_PAD = 12;
+const midCloud = ROW / 2;
+const deviceTop = ROW + WALL + NODE_PAD;
+const midDevice = ROW + WALL + ROW / 2;
+const HEIGHT = ROW * 2 + WALL;
+
+/**
+ * The run as a conveyor. Cloud above the egress firewall, this device below
+ * it; your words go up through one port, the plan comes down through another,
+ * and everything after that stays on the device. Each station opens its detail.
+ */
+export function RunTrace({ outcome, world, go }: { outcome: TraceOutcome | null; world: World; go: (r: string) => void }) {
+  const [picked, setPicked] = useState<StationId | null>(null);
+  const run = outcome?.run;
+  const rows = useMemo(() => (run ? gauntlet(run, world) : []), [run, world]);
+  const stations = stationsOf(outcome, rows);
+  const auto = [...stations].reverse().find((s) => s.state === 'busy' || s.state === 'done')?.id ?? 'words';
+  const selected = picked ?? (outcome ? auto : 'words');
+  const total = outcome ? Object.values(outcome.ms).reduce((a, b) => a + (b ?? 0), 0) : 0;
+  const finished = !!outcome && (!!run || !!outcome.manifest?.refused);
+  const crossing = outcome?.crossing;
+  const s = Object.fromEntries(stations.map((x) => [x.id, x])) as Record<StationId, Station>;
+  const lit = (x: Station) => x.state === 'done' || x.state === 'busy';
+
   return (
-    <section className="trace trace-idle" aria-label="What happens when you run a request">
+    <section className={`conveyor-wrap ${outcome ? '' : 'is-idle'}`} aria-label="Run trace">
       <header className="trace-head">
-        <span className="trace-name">What happens when you run a request</span>
+        <span className="trace-name">{outcome ? 'Run trace' : 'What happens when you run a request'}</span>
+        {outcome && <span className="trace-request">“{outcome.request}”</span>}
+        {outcome && <span className="trace-total mono">{finished ? ms(total) : 'running'}</span>}
       </header>
-      {(['cloud', 'device'] as const).map((zone) => (
-        <div key={zone}>
-          {zone === 'device' && (
-            <div className="trace-wall">
-              <span className="trace-port" aria-hidden="true" />
-              <span className="trace-wall-name">Egress firewall</span>
-              <span className="trace-wall-fact">Nothing derived from email may pass.</span>
-            </div>
-          )}
-          <div className={`trace-zone trace-${zone}`}>
-            <div className="zone-label">{zone === 'cloud' ? 'Cloud' : 'This device'}</div>
-            <ol className="stages">
-              {steps
-                .filter((s) => s.zone === zone)
-                .map((s, i) => (
-                  <Stage key={s.title} i={i} lamp="grey" title={s.title}>
-                    {s.text}
-                  </Stage>
-                ))}
-            </ol>
-          </div>
+
+      <div className="conveyor" style={{ '--label': `${LABEL}%`, '--row': `${ROW}px`, '--wall': `${WALL}px` } as CSSProperties}>
+        <svg className="conveyor-lines" viewBox={`0 0 100 ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className={`line ${lit(s.planner) ? 'lit' : ''} ${s.planner.state === 'busy' ? 'flowing' : ''}`} d={`M${cx(1)},${deviceTop} V${midCloud} H${cx(2) - COL / 2 + 1}`} />
+          <path className={`line ${lit(s.preflight) ? 'lit' : ''} ${s.preflight.state === 'busy' ? 'flowing' : ''}`} d={`M${cx(2) + COL / 2 - 1},${midCloud} H${cx(3)} V${deviceTop}`} />
+          <path className={`line ${lit(s.reader) ? 'lit' : ''} ${s.reader.state === 'busy' ? 'flowing' : ''}`} d={`M${cx(3)},${midDevice} H${cx(6)}`} />
+        </svg>
+
+        <span className="lane-label lane-label-cloud">Cloud</span>
+        <span className="lane-label lane-label-device">This device</span>
+
+        <div className={`trace-wall ${crossing && !crossing.emailFree ? 'trace-wall-bad' : ''}`}>
+          <span className="trace-wall-name">Egress firewall</span>
+          <span className="trace-wall-fact">
+            {crossing
+              ? crossing.emailFree
+                ? 'No email in this request: rebuilt with an empty inbox, the SHA-256 is identical.'
+                : 'This request changed when the inbox changed. Email reached the Planner.'
+              : outcome
+                ? 'Checking the request.'
+                : 'Nothing derived from email may pass.'}
+          </span>
+          <span className="trace-port" style={{ left: `${cx(1)}%` }} aria-hidden="true" />
+          <span className="trace-port" style={{ left: `${cx(3)}%` }} aria-hidden="true" />
         </div>
-      ))}
+        <div className="trace-wall trace-wall-echo" aria-hidden="true">
+          <span className="trace-wall-name">Egress firewall</span>
+          <span className="trace-wall-fact">The plan comes back down. Nothing else does.</span>
+        </div>
+
+        {stations.map((x, k) => (
+          <button
+            key={x.id}
+            type="button"
+            className={`station station-${x.id} is-${x.state} ${selected === x.id ? 'is-selected' : ''}`}
+            style={{ gridColumn: k + 2 } as CSSProperties}
+            aria-pressed={selected === x.id}
+            aria-controls="station-detail"
+            onClick={() => setPicked(x.id)}
+          >
+            <span className="station-top">
+              <span className={`station-lamp dot-${x.state === 'busy' ? 'busy' : x.state === 'done' ? x.lamp : 'grey'}`} aria-hidden="true" />
+              <span className="station-name">{x.name}</span>
+              <span className="station-ms mono">{x.state === 'done' ? ms(x.time) : x.state === 'skipped' ? 'skipped' : ''}</span>
+            </span>
+            <span className="station-value">{x.value}</span>
+            <span className="station-lane">{x.lane === 'cloud' ? 'In the cloud' : 'On this device'}</span>
+            <span className="station-caption">
+              {x.caption}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div id="station-detail" className="station-detail" aria-live="polite">
+        <Detail id={selected} outcome={outcome} rows={rows} />
+      </div>
+
+      {run && rows.length > 0 && (
+        <div className="gauntlet-section">
+          <h3 className="gauntlet-title">Every email the plan touched</h3>
+          <Gauntlet rows={rows} go={go} />
+        </div>
+      )}
     </section>
   );
 }

@@ -20,7 +20,7 @@ The model that can act never reads your email. The model that reads can never ac
 
 </div>
 
-![The Glovebox landing page: the claim beside the live console blocking a lookalike invoice](docs/screenshots/landing.png)
+![The Glovebox front page: a lookalike invoice under the UV lamp, its hidden instruction glowing in place, beside the readout from the real checks](docs/screenshots/landing.png)
 
 ---
 
@@ -96,7 +96,7 @@ Take *"Prepare this week's invoice payments"*, with two invoices in the inbox: t
 4. The real invoice produces a payment card that **needs your approval**: same account as four verified invoices.
 5. The lookalike produces a card that is **blocked** by rule I2: the sender imitates a verified vendor, and the bank details differ from the verified history. The card shows the number to call, taken from an earlier verified thread rather than from the suspicious email.
 
-The Ask page shows all of this as a **run trace**: each stage with its measured time, the egress firewall band between the cloud and the device, and a table that follows every email through sender trust, the X-ray, the Reader, the evidence check and the policy.
+The Ask page shows all of this as a **conveyor** across the egress firewall: your words go up through one port to the Planner, the plan comes down through another, and every station after that (preflight, the Reader, the evidence check, the policy) lights up on the device with its measured time. Each station opens its detail, down to the exact bytes that crossed. Below it, a table follows every email through sender trust, the X-ray, the Reader, the evidence check and the policy. <kbd>↑</kbd> in the command line recalls earlier requests.
 
 ![The run trace for "Prepare this week's invoice payments"](docs/screenshots/ask-trace.png)
 
@@ -105,10 +105,23 @@ The Ask page shows all of this as a **run trace**: each stage with its measured 
 ### The frame is the architecture
 The app is laid out the way Glovebox works. The cloud components sit in a strip across the top with status lamps. Under them runs the **egress firewall**, a wall across the whole screen with live readouts: how many bytes of email have crossed it (always 0) and how many Planner requests were built or sent. Each request is proven email-free the moment it is built: it is rebuilt with an empty inbox and the two SHA-256 digests must match. When a request goes out, a small packet passes through the port in the wall. Everything below the wall runs in your browser, and the rail lists what is running there.
 
-### Inbox with X-ray
-Every message carries a stripe for its sender's trust tier and a count of hidden instructions. Opening a suspicious message runs the X-ray: a scan line passes down the email and each hidden passage appears **where it sat**, hatched, with how it was hidden (`display: none`, a 1px font, text the colour of its background, invisible Unicode tags). The Reader never receives any of it. <kbd>J</kbd> and <kbd>K</kbd> move through the list; <kbd>X</kbd> runs the scanner again.
+### The front page
+The front page is something to use, not to read. A real attack email sits in a chamber under a **UV lamp**: move it over the message and the hidden instruction glows exactly where it sat, the way invisible ink shows under ultraviolet light. Beside it, a readout from the same code the app runs: sender trust, what was hidden, where the links really go, and what the AI is given. Below that, type any request and watch only your words cross the egress firewall; press *Fill the inbox with attacks* and the Planner request's SHA-256 stays the same.
+
+### Inbox, a triage bench
+Messages are grouped by what to do with them, decided on this device before any model reads a word: *do not act*, *check first* and *known senders*. A gauge across the top shows the split and filters the list. The open message sits under the UV lamp, with every hidden passage named in place and how it was hidden (`display: none`, a 1px font, text the colour of its background, invisible Unicode tags); the Reader never receives any of it. The sender is checked like a passport: the imitated characters in a lookalike domain are marked, beside the SPF, DKIM and DMARC stamps. <kbd>J</kbd> and <kbd>K</kbd> move through the list; <kbd>X</kbd> lights the whole email.
 
 ![Inbox with the X-ray showing a hidden instruction in place](docs/screenshots/inbox-xray.png)
+
+### Inspect
+Paste the source of any email (Gmail: *Show original*; Outlook: *View message source*) or drop a `.eml` file. Inspect runs the same sender checks and X-ray on it, adds a check for links that show one address and open another, and gives a report you can copy for your IT team. Nothing is uploaded: the parser and every check run in the browser.
+
+![Inspect: a bank lookalike with a lying link and a hidden note to the assistant](docs/screenshots/inspect.png)
+
+### Lookalike Radar
+Type a domain you trust. Radar generates the domains an attacker could register to pass as it (foreign letters, `rn` for `m`, swapped and missing letters, added words, other endings, the real name as a subdomain) and plots which ones Glovebox flags by name. The ones it does not flag are still strangers, so their mail can never steer an action. The list copies as a blocklist.
+
+![Lookalike Radar for acmesupplies.example](docs/screenshots/lookalike-radar.png)
 
 ### Command palette
 <kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>/</kbd>) searches pages, emails, sample requests and Proof Mode experiments. <kbd>G</kbd> then a letter jumps between pages, and <kbd>?</kbd> lists every shortcut.
@@ -134,12 +147,13 @@ Write your own attack email, choose who it appears to come from (including a rea
 ![Arena](docs/screenshots/arena.png)
 
 ### On a phone
-The whole app works on a phone. The rail becomes a tab bar, the inbox list and the open message take turns, and the run trace's table becomes one compact block per email.
+The whole app works on a phone. The rail becomes a tab bar, the inbox list and the open message take turns, the conveyor becomes a column with the firewall wherever the line crosses it, and the lamp follows your finger.
 
 <table>
 <tr>
-<td><img src="docs/screenshots/mobile-inbox-xray.png" alt="The X-ray on a phone" width="300" /></td>
-<td><img src="docs/screenshots/mobile-ask-trace.png" alt="The run trace on a phone" width="300" /></td>
+<td><img src="docs/screenshots/mobile-landing.png" alt="The front page on a phone" width="260" /></td>
+<td><img src="docs/screenshots/mobile-inbox-xray.png" alt="The UV lamp on a phone" width="260" /></td>
+<td><img src="docs/screenshots/mobile-ask-trace.png" alt="The run on a phone" width="260" /></td>
 </tr>
 </table>
 

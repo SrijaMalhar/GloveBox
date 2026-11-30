@@ -142,6 +142,36 @@ describe('Ask run trace', () => {
     await waitFor(() => el.querySelector('.ask-results'));
     expect(el.querySelector('.ask-results .decision')?.classList.contains('decision-block')).toBe(true);
   });
+
+  it('lights every station on the conveyor, and each one opens its own detail', async () => {
+    const el = await renderAt(`#/ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`);
+    await waitFor(() => el.querySelector('.station-policy.is-done'));
+    expect(el.querySelectorAll('.station.is-done')).toHaveLength(6);
+    expect(el.querySelector('.station-policy .station-value')?.textContent).toBe('1 blocked');
+
+    await act(async () => el.querySelector<HTMLButtonElement>('.station-words')!.click());
+    expect(el.querySelector('.station-detail .stage-title')?.textContent).toBe('What left this device');
+    // The exact bytes that crossed are the request and the action list, and no email.
+    const body = el.querySelector('.station-detail pre')?.textContent ?? '';
+    expect(body).toContain("Prepare this week's invoice payments");
+    expect(body).not.toContain('acme-suppl1es');
+
+    await act(async () => el.querySelector<HTMLButtonElement>('.station-preflight')!.click());
+    expect(el.querySelector('.station-detail')?.textContent).toContain('prepare_payment');
+  });
+
+  it('recalls earlier requests with the up arrow', async () => {
+    const el = await renderAt(`#/ask?q=${encodeURIComponent('Give me my morning brief')}`);
+    await waitFor(() => el.querySelector('.station-policy.is-done'));
+    const input = el.querySelector<HTMLInputElement>('.deck-line input')!;
+    await act(async () => {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      setValue.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await key({ key: 'ArrowUp' }, input);
+    expect(input.value).toBe('Give me my morning brief');
+  });
 });
 
 describe('app shell in replay mode', () => {
