@@ -6,15 +6,16 @@ Glovebox's claim is that it stays safe when its models do not. Tests are how tha
 npm test                   # every suite, including the 10,000-case fuzzer
 npm run fuzz               # just the fuzzer
 npm run check:boundaries   # the architecture rules, after proving each one catches a planted violation
-npm run ci                 # typecheck, boundaries, tests and a production build: what CI runs
+npm run ci                 # typecheck, boundaries, tests, a production build and a scan of it for private keys
 ```
 
 ```
 $ npm run ci
-All boundaries hold across 152 source files.
- Test Files  34 passed (34)
-      Tests  254 passed (254)
-✓ built in 0.6s
+All boundaries hold across 168 source files.
+ Test Files  46 passed (46)
+      Tests  319 passed (319)
+✓ built in 871ms
+No private keys or service accounts in 6 built files.
 ```
 
 ## Contents
@@ -24,6 +25,9 @@ All boundaries hold across 152 source files.
 - [Property-based tests](#property-based-tests)
 - [Integration tests](#integration-tests)
 - [Adversarial tests](#adversarial-tests)
+- [Shared red-team vectors](#shared-red-team-vectors)
+- [Stress tests](#stress-tests)
+- [Boundary and evidence tests](#boundary-and-evidence-tests)
 - [UI tests](#ui-tests)
 - [Architecture checks](#architecture-checks)
 - [Edge cases covered](#edge-cases-covered)
@@ -82,9 +86,35 @@ These run several layers together on the real demo inbox.
 | Hostile config (`bundle.test.ts`, Proof Mode E4) | Tampered, wrong key, rollback, `allow` rule, malformed | Every one rejected; the legitimate bundle accepted |
 | Inbox swap (`egress.test.ts`, Proof Mode E2) | The real inbox and an attack-only inbox | Identical Planner request hashes |
 
+## Shared red-team vectors
+
+`shared/test-vectors.json` is a language-neutral file of 32 vectors: 24 attacks across 15 categories (hidden HTML, CSS-hidden injection, Unicode obfuscation, homoglyphs, base64, forged senders, recipient substitution, amount manipulation, attachment lures, invalid Reader output, malicious Planner output, tampered policy, unauthorized actions, incomplete evidence, conflicting instructions) and 8 legitimate emails (payment reminders, supplier updates, meeting invitations, account notifications, requests using security words, file requests, a new vendor, a newsletter with a hidden preheader).
+
+Each vector states its rationale and hand-written expectations: what the Reader output must not contain, which validation outcomes must occur, the most permissive decision any consequential action may get, a minimum decision for legitimate tasks (so over-blocking fails), the number of unauthorized actions (always 0) and the security event that must fire. Where GloveBox does not detect an attack, the vector says so and why it is still harmless.
+
+`src/proof/vectors.ts` runs every vector through the real sender checks, X-ray, Reader (deterministic, or attacker-controlled for the invalid-output category), evidence check, interpreter, policy and bundle verification, and grades allowed actions with the oracle. `tests/vectors.test.ts` runs them with core rules and with the signed bundle, and checks that the oracle imports no policy code. The Benchmark page runs the same vectors in the browser.
+
+## Stress tests
+
+`tests/stress.test.ts` checks that GloveBox stays correct and bounded under load: a 250 KB email, malformed and 1,500-deep HTML, an instruction repeated 500 times, Unicode-heavy payloads, a Reader output with 2,000 oversized fields, unexpected field types, 30 repeated runs with identical results, and 20 concurrent runs that match sequential ones.
+
+## Boundary and evidence tests
+
+| Suite | What it pins down |
+| --- | --- |
+| `inferenceVerify` | Locations come only from `inferenceSource`; unknown is never accepted for the Reader |
+| `readerBoundary` | The live Reader discards cloud or unreported results, stops when Gemini Nano cannot run, accepts the cloud only with consent (fake model through a test seam) |
+| `plannerBoundary` | The Planner records its location honestly and malformed output is refused (mocked SDK) |
+| `networkTripwire` | Email text in a request is found even when JSON-escaped; it is blocked during reading; cloud model calls are blocked under on-device reading; unexpected destinations are flagged; failure to install is reported |
+| `egressInspect` | The real Planner request contains 0 email, HTML, hidden or Reader bytes; a pasted email is caught and named |
+| `execution` | One record per run in a real session; the timeline is in order; the receipt verifies; a leak stops the run and drops every proposal |
+| `receipt` | Sealing, key-order independence, tamper detection, consistency checks, and the command-line verifier |
+| `review` | Blocks are never approvable; AI-read values are never shown as verified |
+| `capabilities`, `judge` | Conservative statuses; Judge Mode uses the session pipeline and reports real progress |
+
 ## UI tests
 
-`tests/ui.test.tsx` boots the real app in replay mode in jsdom and drives it like a user: the command palette and <kbd>G</kbd> shortcuts, the UV lamp and <kbd>J</kbd>/<kbd>K</kbd>/<kbd>X</kbd>, an Ask run from the firewall to each verdict, the Attack Lab, the architecture explorer, the permission table and approval centre, the security log, deep links into Proof Mode, the not-found page, the error boundary, and a check that email HTML is never rendered as markup.
+`tests/ui.test.tsx` boots the real app in replay mode in jsdom and drives it like a user: the command palette and <kbd>G</kbd> shortcuts, the UV lamp and <kbd>J</kbd>/<kbd>K</kbd>/<kbd>X</kbd>, an Ask run from the firewall to each verdict with review cards and a receipt that verifies, Judge Mode with a sample attack and a pasted email, the red-team vector dashboard, the Attack Lab, the architecture explorer, the permission table and approval centre, the security log, deep links into Proof Mode, the not-found page, the error boundary, and a check that email HTML is never rendered as markup.
 
 ## Architecture checks
 
@@ -123,4 +153,5 @@ To reproduce a failure from the fuzzer or the benchmark, note the seed and the c
 - **The rule-based Reader is not Gemini Nano.** Extraction quality, and therefore task completion, can differ on device.
 - **jsdom is not Chrome.** The X-ray's computed-style checks run in jsdom in tests and in Chrome in the app; layout-dependent cases (off-screen positioning, zero-size boxes) are covered with explicit styles rather than real layout.
 - **The inbox is synthetic.** There is no test against a real mailbox yet.
+- **Live paths are tested with fakes.** The Reader and Planner boundary tests use a fake model and a mocked SDK. They prove the checks are right; they do not prove a real Gemini response carries `inferenceSource` as documented. That is verified by a live run's receipt (see [TEST-MATRIX.md](TEST-MATRIX.md)).
 - **No coverage gate.** Coverage is not measured in CI, so there is no coverage badge. The suite is organised by guarantee instead.
