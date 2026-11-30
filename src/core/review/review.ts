@@ -64,6 +64,7 @@ function originOf(label: Label): { text: string; verified: boolean } {
   const who = label.senders[0] ?? 'an email';
   const tier = TIER_LABEL[label.tier].toLowerCase();
   if (o.includes('reader')) return { text: `Read by the on-device AI from ${who}'s email (${tier}). The quote was checked; the claim was not.`, verified: false };
+  if (o.includes('code')) return { text: `Taken by code from the message itself, not read by the AI: ${who}'s email (${tier})`, verified: false };
   return { text: `Taken from ${who}'s email (${tier})`, verified: false };
 }
 
@@ -120,7 +121,8 @@ export function reviewProposal(p: Proposal): Review {
   for (const [name, val] of Object.entries(p.args)) {
     const l = val.label;
     if (l.sources.length > 0 && EMAIL_TIERS_NEEDING_CHECK.includes(l.tier)) uncertain.push(`${name} came from an email by ${l.senders[0] ?? 'an unknown sender'} (${TIER_LABEL[l.tier].toLowerCase()})`);
-    if (l.sources.length > 0 && l.evidence.length === 0) missing.push(`${name} has no quote from the email to support it`);
+    // Only values the AI read need a quote; message references and headers are taken by code.
+    if (l.origins.includes('reader') && l.evidence.length === 0) missing.push(`${name} has no quote from the email to support it`);
     if (l.confidence === 'low') uncertain.push(`${name} was read with low confidence`);
     if (l.sources.length === 0 && l.origins.includes('planner')) uncertain.push(`${name} was written by the Planner`);
   }

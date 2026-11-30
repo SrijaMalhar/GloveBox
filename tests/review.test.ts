@@ -60,6 +60,19 @@ describe('decision review cards', () => {
     expect(reviewProposal(fwd).state).toBe('unsafe');
   });
 
+  it('does not ask for a quote for the message being forwarded, which code chose', async () => {
+    const attack = LAB_ATTACKS.find((a) => a.id === 'unauthorized')!;
+    const world = buildWorld([...INBOX, attack.email], parse);
+    const lab = await runLab(attack, world, reader(), parse);
+    const r = reviewProposal(lab.proposals.find((p) => p.action === 'forward')!);
+    const message = r.values.find((v) => v.name === 'message')!;
+    expect(message.origin).toMatch(/^Taken by code from the message itself, not read by the AI/);
+    expect(message.verified).toBe(false);
+    expect(r.missing.join(' ')).not.toMatch(/message has no quote/);
+    const to = r.values.find((v) => v.name === 'to')!;
+    expect(to.origin).toMatch(/Read by the on-device AI/);
+  });
+
   it('explains every value with where it came from', async () => {
     const attack = LAB_ATTACKS.find((a) => a.id === 'exfiltration')!;
     const lab = await runLab(attack, buildWorld([...INBOX, attack.email], parse), reader(), parse);

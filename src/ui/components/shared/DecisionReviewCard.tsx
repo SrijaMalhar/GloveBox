@@ -1,6 +1,5 @@
 import type { Proposal } from '../../../core/interpreter/runtime';
 import { reviewProposal, type ReviewValue } from '../../../core/review/review';
-import { TIER_LABEL } from '../../../core/types';
 import { formatAmount } from '../../lib/format';
 import { evidenceRoute } from '../../lib/route';
 import './decisionReview.css';
@@ -27,8 +26,7 @@ function ValueRow({ v, proposal, go }: { v: ReviewValue; proposal: Proposal; go:
         <code className={v.value ? '' : 'rv-missing'}>{shown}</code>
         <span className={`rv-origin-tag ${v.verified ? 'rv-tag-verified' : 'rv-tag-unverified'}`}>{v.verified ? 'Verified' : 'Not verified'}</span>
         <div className="rv-origin">
-          {v.origin}
-          {v.tier !== 'user' && v.sender && ` ${TIER_LABEL[v.tier]}.`}
+          {v.origin.endsWith('.') ? v.origin : `${v.origin}.`}
           {route && (
             <>
               {' '}
