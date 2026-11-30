@@ -40,9 +40,10 @@
     "policy:keygen": "node scripts/policy-keys.mjs keygen",
     "policy:sign": "node scripts/policy-keys.mjs sign",
     "screenshots": "node scripts/screenshots.mjs",
-    "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build",
+    "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build && npm run check:bundle",
     "art": "node scripts/build-art.mjs",
-    "shots:landing": "node scripts/landing-shots.mjs"
+    "shots:landing": "node scripts/landing-shots.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs dist"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.0",

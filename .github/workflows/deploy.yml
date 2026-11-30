@@ -48,6 +48,12 @@ jobs:
           VITE_PLANNER_MODEL: ${{ vars.VITE_PLANNER_MODEL }}
           VITE_READER_CLOUD_MODEL: ${{ vars.VITE_READER_CLOUD_MODEL }}
 
+      # The Firebase web config above is public by design. This fails the
+      # deploy if anything private, such as a service account or a signing
+      # key, ever reaches the built site.
+      - name: No private keys in the site
+        run: npm run check:bundle
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
