@@ -26,7 +26,7 @@ export interface AppConfig {
   readerCloudModel: string;
 }
 
-export const DEFAULT_PLANNER_MODEL = 'gemini-3.7-flash';
+export const DEFAULT_PLANNER_MODEL = 'gemini-3.8-flash';
 export const DEFAULT_READER_CLOUD_MODEL = 'gemini-3.5-flash-lite';
 
 function clean(value: string | undefined): string | null {

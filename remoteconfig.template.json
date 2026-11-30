@@ -6,7 +6,7 @@
       "valueType": "JSON"
     },
     "planner_model": {
-      "defaultValue": { "value": "gemini-3.7-flash" },
+      "defaultValue": { "value": "gemini-3.8-flash" },
       "description": "Cloud model for the Planner (ONLY_IN_CLOUD).",
       "valueType": "STRING"
     },

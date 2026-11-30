@@ -8,7 +8,7 @@ This is a map of every model call in the codebase: where it is created, which in
 | --- | --- | --- | --- |
 | File | `src/ai/planner.ts` | `src/ai/reader.ts` | `src/ai/naiveTwin.ts` |
 | Inference mode | `ONLY_IN_CLOUD` | `ONLY_ON_DEVICE`, or `PREFER_ON_DEVICE` only after explicit user consent | `ONLY_IN_CLOUD` |
-| Model | `gemini-3.7-flash` (Remote Config `planner_model`) | Gemini Nano through Chrome's Prompt API; cloud fallback `gemini-3.5-flash-lite` (Remote Config `reader_cloud_model`) | same as the Planner |
+| Model | `gemini-3.8-flash` (Remote Config `planner_model`) | Gemini Nano through Chrome's Prompt API; cloud fallback `gemini-3.5-flash-lite` (Remote Config `reader_cloud_model`) | same as the Planner |
 | Sees | The user's request, the action grammar, and the names and field names of approved handles | The visible text of one email at a time, after the X-ray scanner | Raw email HTML, hidden text included |
 | Never sees | Any email content (enforced by the egress firewall) | Other emails, the user's request, any tool | n/a: it is the unsafe design, shown for comparison |
 | Tools | None | None (boundary rule B4) | `forward`, `send_email`, `prepare_payment` into a sandboxed outbox |

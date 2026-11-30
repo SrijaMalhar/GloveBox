@@ -237,7 +237,7 @@ The rail becomes a tab bar, the conveyor becomes a column, tables become cards, 
 
 | Layer | Used |
 | --- | --- |
-| Models | Gemini (`gemini-3.7-flash`) for the Planner, Gemini Nano for the Reader, through **Firebase AI Logic** hybrid inference |
+| Models | Gemini (`gemini-3.8-flash`) for the Planner, Gemini Nano for the Reader, through **Firebase AI Logic** hybrid inference |
 | Firebase | AI Logic (`ONLY_IN_CLOUD`, `ONLY_ON_DEVICE`, consented `PREFER_ON_DEVICE`, `inferenceSource`, `initializeDeviceModel`), App Check with reCAPTCHA Enterprise, Remote Config with `onConfigUpdate`, Firestore with anonymous Auth |
 | App | TypeScript 6 (strict, `noUncheckedIndexedAccess`), React 19, Vite 8, hash routing |
 | Security | `@noble/ed25519` for policy signatures, `unicode-confusables` for UTS #39 data, Web Crypto SHA-256 |
