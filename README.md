@@ -19,9 +19,7 @@ The model that can act never reads your email. The model that reads can never ac
 ![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-ffa000)
 ![Gemini Nano](https://img.shields.io/badge/Gemini%20Nano-on%20device-2f5bd3)
 
-<a href="https://youtu.be/o5ISVBtTTMU"><img src="https://img.youtube.com/vi/o5ISVBtTTMU/hqdefault.jpg" alt="Watch the Glovebox demo on YouTube" width="560" /></a>
-
-**[Watch the 3-minute demo on YouTube](https://youtu.be/o5ISVBtTTMU)**
+**Demo video: [https://youtu.be/o5ISVBtTTMU](https://youtu.be/o5ISVBtTTMU)**
 
 **Installable on Android and iPhone.** Glovebox installs to your phone's home screen and opens full screen like a native app. On Android, open the live demo in Chrome and choose **Install app** (or **Add to Home screen**) from the ⋮ menu. On iPhone, open it in Safari, tap **Share** and choose **Add to Home Screen**. On desktop Chrome, use the install icon in the address bar.
 
