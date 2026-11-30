@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest something Glovebox should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today? Describe the situation, not the solution.
+      placeholder: When a vendor sends an invoice from a new address, I cannot tell whether...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like to happen
+      description: How it could work from your side. Sketches and examples are welcome.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Inbox, Ask or another page
+        - Attack Lab, benchmark or Proof Mode
+        - Policy rules
+        - Sender trust or the X-ray
+        - Firebase or live mode
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Security boundaries
+      description: Glovebox's guarantees depend on these staying true. Tick the ones your idea keeps.
+      options:
+        - label: The Planner still never sees anything derived from email
+        - label: The Reader still has no tools and cannot choose an action or a recipient
+        - label: The policy still only gets stricter at runtime
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

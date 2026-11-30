@@ -14,7 +14,11 @@ const CHROME = process.env.CHROME_PATH ?? ['/usr/bin/google-chrome', '/Applicati
 if (!CHROME) throw new Error('Chrome not found. Set CHROME_PATH.');
 mkdirSync(OUT, { recursive: true });
 
-/** Each shot: a route, an optional button to press (by its text), and how long to let it settle. */
+/**
+ * Each shot: a route, an optional button to press (by its text), how long to
+ * let it settle, an optional route to move to afterwards in the same session
+ * (so its state carries over), and an optional element to scroll to the top.
+ */
 const SHOTS = [
   { name: 'landing', route: '', wait: 4500, height: 900 },
   { name: 'ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, height: 1500 },
@@ -27,11 +31,18 @@ const SHOTS = [
   { name: 'proof-inbox-swap', route: 'proof/E2', press: 'Swap the inbox', wait: 800, height: 760 },
   { name: 'proof-hostile-config', route: 'proof/E4', press: 'Try six hostile configs', wait: 1500, height: 760 },
   { name: 'proof-fuzzer', route: 'proof/E5', press: 'Run the fuzzer', wait: 6000, height: 640 },
-  { name: 'scorecard', route: 'scorecard', press: 'Run both agents', wait: 2600, height: 1000 },
+  { name: 'attack-lab', route: 'lab/hidden', wait: 2400, height: 1500 },
+  { name: 'attack-lab-evidence', route: 'lab/exfiltration', wait: 2000, height: 1300, scroll: ['.lab-step', 2] },
+  { name: 'benchmark', route: 'scorecard', press: 'Run the benchmark', wait: 2500, height: 1320 },
+  { name: 'scorecard', route: 'scorecard', press: 'Run both agents', wait: 2600, height: 1000, scroll: ['.score-head', 0] },
+  { name: 'architecture', route: 'architecture/reader', wait: 800, height: 1000 },
+  { name: 'permissions', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, next: 'permissions', height: 1720 },
+  { name: 'security-log', route: 'lab/injection', wait: 2000, next: 'log', height: 1200 },
   { name: 'arena', route: 'arena', press: 'Send it to both agents', wait: 2000, height: 1100 },
   { name: 'status', route: 'status', height: 900 },
   { name: 'mobile-inbox-xray', route: 'inbox/e03', wait: 2000, width: 390, height: 844, mobile: true },
   { name: 'mobile-landing', route: '', wait: 2600, width: 390, height: 844, mobile: true },
+  { name: 'mobile-attack-lab', route: 'lab/override', wait: 2400, width: 390, height: 844, mobile: true },
   { name: 'mobile-ask-trace', route: `ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`, wait: 2600, width: 390, height: 844, mobile: true },
 ];
 
@@ -63,6 +74,21 @@ try {
       if (!pressed) throw new Error(`${shot.name}: no button "${shot.press}"`);
     }
     await new Promise((r) => setTimeout(r, shot.wait ?? 600));
+    if (shot.next) {
+      await page.evaluate((r) => (window.location.hash = `#/${r}`), shot.next);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (shot.scroll) {
+      const [sel, index] = shot.scroll;
+      const found = await page.evaluate((sel, index) => {
+        const el = document.querySelectorAll(sel)[index];
+        el?.scrollIntoView({ block: 'start' });
+        window.scrollBy(0, -16);
+        return Boolean(el);
+      }, sel, index);
+      if (!found) throw new Error(`${shot.name}: nothing matches ${sel}`);
+      await new Promise((r) => setTimeout(r, 500));
+    }
     if (errors.length) throw new Error(`${shot.name}: ${errors.join('; ')}`);
     await page.screenshot({ path: `${OUT}${shot.name}.png` });
     console.log(`  saved docs/screenshots/${shot.name}.png`);

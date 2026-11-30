@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Glovebox, its adversarial benchmark or its attack catalogue in your work, please cite it as below."
+title: "Glovebox: an email agent built on hybrid AI that stays safe when its models do not"
+type: software
+authors:
+  - family-names: Malhar
+    given-names: Srija
+repository-code: "https://github.com/SrijaMalhar/GloveBox"
+url: "https://srijamalhar.github.io/GloveBox/"
+license: Apache-2.0
+version: 0.2.0
+date-released: 2026-11-30
+keywords:
+  - prompt injection
+  - email security
+  - LLM security
+  - hybrid AI
+  - Gemini Nano
+  - business email compromise
+abstract: >-
+  Glovebox splits an email agent into a cloud Planner that never reads email and an on-device
+  Reader that can never act, connected by a deterministic interpreter and a signed, tighten-only
+  policy. It includes an adversarial benchmark, a fuzzer graded by an independent oracle, and an
+  attack lab that shows evidence at every stage of the pipeline.
