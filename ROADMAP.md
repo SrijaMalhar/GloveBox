@@ -15,7 +15,7 @@ What is done, what is next, and what is known not to work yet. Dates are intenti
 
 ## Next
 
-- [ ] **Gmail connector.** Read a real mailbox with incremental sync into the existing provider-neutral `Email` type. The security core does not change.
+- [ ] **Gmail connector.** Read chosen messages with `gmail.readonly` into the existing provider-neutral `Email` type. The security core does not change. Designed in [docs/GMAIL-INTEGRATION.md](docs/GMAIL-INTEGRATION.md); not shipped until it can be tested end to end.
 - [ ] **Live-model benchmark.** Run the adversarial benchmark against Gemini Nano and the cloud Planner, not just deterministic stand-ins, and publish the results with model versions.
 - [ ] **Per-organisation signed policies.** More than one pinned key, with a rule set per organisation.
 - [ ] **Richer Plan IR.** Conditionals over verified fields ("if the amount is over 5,000, ask the finance contact").

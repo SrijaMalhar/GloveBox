@@ -380,7 +380,7 @@ The fuzzer and the benchmark also assert that ordinary work gets done, so a poli
 
 ## 11. Limitations and roadmap
 
-- **The inbox is synthetic.** A Gmail connector is next; the core already works on a provider-neutral `Email` type.
+- **The inbox is synthetic.** A read-only Gmail connector is designed in [docs/GMAIL-INTEGRATION.md](docs/GMAIL-INTEGRATION.md) but not shipped until it can be tested end to end; the core already works on a provider-neutral `Email` type.
 - **"Ask" is a real decision.** A user who approves a bad action can still cause harm. Decision cards show the source of every argument to make that choice informed.
 - **A manipulated Reader can still write a misleading summary.** It cannot act, and the X-ray, consensus and tripwire make manipulation visible, but text can still mislead a person.
 - **Lookalike detection is heuristic.** The recipient and payment guarantees do not depend on it; they depend on provenance.
