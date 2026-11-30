@@ -333,6 +333,24 @@ describe('security lab, log, architecture and permissions', () => {
   });
 });
 
+describe('BEC investigation and the Vendor Trust Ledger', () => {
+  it('investigates each payment request and records an answer without trusting the email', async () => {
+    const el = await renderAt('#/invoices');
+    await waitFor(() => el.querySelector('.inv-table'));
+    const blocked = el.querySelector('.decision-block .inv')!;
+    expect(blocked.hasAttribute('open')).toBe(true);
+    expect(blocked.textContent).toContain('Domain mismatch');
+    expect(blocked.textContent).toContain('Previously unseen');
+    expect(blocked.querySelector('.inv-advice')?.textContent).toMatch(/^Do not process this payment/);
+    expect(el.querySelector('.ledger')?.textContent).toContain('•••• 1187');
+    const deny = [...el.querySelectorAll<HTMLButtonElement>('.ledger button')].find((b) => b.textContent === 'They did not ask for this')!;
+    await act(async () => deny.click());
+    await waitFor(() => el.querySelector('.ledger-answer.is-denied'));
+    // Recording an answer changes no decision.
+    expect(el.querySelector('.decision-block')).not.toBeNull();
+  });
+});
+
 describe('red-team vectors on the Benchmark page', () => {
   it('runs every shared vector in the page and reports measured results', async () => {
     const el = await renderAt('#/scorecard');

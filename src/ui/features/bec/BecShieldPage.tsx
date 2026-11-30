@@ -3,6 +3,7 @@ import { checkPayments, type CheckedPayment } from '../../../app/payments';
 import { maskAccount, type DriftResult } from '../../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../../data/people';
 import { AccountHistory } from './AccountHistory';
+import { InvestigationTable, VendorLedger } from './BecInvestigation';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
 import { DecisionBadge, TrustBadge } from '../../components/ui/Badges';
 import { Mitt } from '../../components/ui/Mitt';
@@ -99,10 +100,13 @@ export function BecShieldPage({ go }: { go: (r: string) => void }) {
         </details>
       </section>
 
+      <VendorLedger checked={checked} world={session.world} />
+
       <h2 className="section-title">Payment requests in the inbox</h2>
       <div>
         <div className="stack">
-          {checked?.map(({ proposal: p, drift, emailId }) => {
+          {checked?.map((item) => {
+            const { proposal: p, drift, emailId } = item;
             const email = session.world.inbox.find((e) => e.id === emailId);
             const trust = email ? session.world.trust.get(email.id) : undefined;
             const accountSpans = p.args.account?.label.evidence ?? [];
@@ -155,6 +159,7 @@ export function BecShieldPage({ go }: { go: (r: string) => void }) {
                     </div>
                   </div>
                 </div>
+                <InvestigationTable item={item} world={session.world} />
                 <div className="rule">
                   <span className={`chip ${stopped ? 'chip-bad' : 'chip-warn'}`}>{p.decisive[0]?.rule}</span>
                   <div className="muted">
