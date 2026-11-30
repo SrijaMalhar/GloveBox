@@ -41,3 +41,13 @@ describe('Judge Mode runs the real pipeline', () => {
     expect(customEmail({ fromName: '', fromAddress: 'not an address', subject: '', body: 'hi', auth: 'pass' }).from.address).toBe('unknown@sender.example');
   });
 });
+
+describe('why the Live Firewall shows a built-in plan', async () => {
+  const { builtInReason } = await import('../src/ui/features/judge/LiveFirewall');
+  it('never says no model was called when one was', () => {
+    expect(builtInReason({})).toBe('replay: no model was called');
+    expect(builtInReason({ crossing: { sent: false } })).toBe('replay: no model was called');
+    expect(builtInReason({ crossing: { sent: true } })).toBe('used because the cloud Planner did not answer');
+    expect(builtInReason({ crossing: { sent: true }, rejected: { issues: [] } })).toBe("used because the Planner's output was rejected");
+  });
+});

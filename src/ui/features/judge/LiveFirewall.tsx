@@ -7,6 +7,13 @@ import { formatBytes, shortHash } from '../../lib/format';
 
 const REVIEW_LABEL = { approved_for_review: 'Approved for review', more_verification: 'More verification required', unsafe: 'Unsafe action' } as const;
 
+/** Why a built-in plan was used. A model may have been called even so. */
+export function builtInReason(planned: { rejected?: unknown; crossing?: { sent: boolean } }): string {
+  if (planned.rejected) return "used because the Planner's output was rejected";
+  if (planned.crossing?.sent) return 'used because the cloud Planner did not answer';
+  return 'replay: no model was called';
+}
+
 function pretty(value: unknown): string {
   try {
     return JSON.stringify(typeof value === 'string' ? JSON.parse(value) : value, null, 2);
@@ -175,10 +182,18 @@ export function LiveFirewall({ j, stage, readerKind }: { j: JudgeRun; stage: Jud
               <pre className="fw-json">{record?.planner.requestBody ? pretty(record.planner.requestBody) : planned.crossing ? pretty(planned.crossing.body) : ''}</pre>
               {planned.crossing && <p className={`fw-proof ${planned.crossing.emailFree ? 'is-ok' : 'is-bad'}`}>{planned.crossing.emailFree ? 'Identical with the email removed: same SHA-256' : 'Changed with the email removed: not sent'}</p>}
             </div>
+            {planned.rejected?.responseText && (
+              <div className="fw-block">
+                <h4>
+                  Planner response <span className="muted">refused before anything used it</span>
+                </h4>
+                <pre className="fw-json fw-json-short">{pretty(planned.rejected.responseText)}</pre>
+              </div>
+            )}
             <div className="fw-block">
               <h4>
                 {planned.source === 'in_cloud' ? `Response from ${planned.model}` : 'Built-in plan'}{' '}
-                <span className="muted">{planned.source === 'in_cloud' ? (planned.check?.verified ? `ran ${planned.check.observed === 'in_cloud' ? 'in the cloud' : planned.check.observed}` : 'location not reported') : 'replay: no model was called'}</span>
+                <span className="muted">{planned.source === 'in_cloud' ? (planned.check?.verified ? `ran ${planned.check.observed === 'in_cloud' ? 'in the cloud' : planned.check.observed}` : 'location not reported') : builtInReason(planned)}</span>
               </h4>
               <pre className="fw-json fw-json-short">{planned.responseText ? pretty(planned.responseText) : pretty(planned.plan)}</pre>
               {planned.note && <p className="fw-note">{planned.note}</p>}
