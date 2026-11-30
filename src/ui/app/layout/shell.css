@@ -82,6 +82,7 @@
 }
 
 .mode-pill {
+  white-space: nowrap;
   height: 30px;
   padding: 0 10px;
   border: 1px solid;

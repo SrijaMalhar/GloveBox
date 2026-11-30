@@ -1,29 +1,40 @@
 /*
  * Glovebox design tokens: colours, type, space and shape, defined once.
  *
- * The visual language comes from the thing the product is named after: a
- * sealed laboratory enclosure. Cool steel surfaces, a navy enclosure, Mitt's
- * blue for actions and its amber for caution. Green, amber and red appear
- * only where they mean allow, ask and block.
+ * The visual language comes from two places. The thing the product is named
+ * after: a sealed laboratory enclosure you work in through gloves. And the
+ * forensic bench where documents are examined under ultraviolet light, which
+ * is exactly what the X-ray does to an email. Bench neutrals, a deep
+ * enclosure, Mitt's cobalt for actions and its amber for caution. Green, amber
+ * and red appear only where they mean allow, ask and block. UV violet and
+ * its fluorescent glow appear only where hidden text is being revealed.
  *
- * Panels have square corners; controls get a 2px machined edge.
+ * Shape encodes meaning: a window into the chamber is rounded like a glovebox
+ * viewport; panels and controls keep small machined corners.
  */
 :root {
   /* Palette */
-  --steel: #edf0f3;
-  --steel-2: #e2e7ed;
+  --steel: #eceeea;
+  --steel-2: #e1e5e0;
   --panel: #ffffff;
-  --ink: #18202e;
-  --ink-2: #485266;
-  --ink-3: #5e6779;
-  --line: #d3d9e1;
-  --line-strong: #b8c1cd;
-  --enclosure: #14213d;
-  --enclosure-2: #1d2c4f;
-  --enclosure-line: #2c3d63;
-  --blue: #2f5bd3;
-  --blue-ink: #2448a6;
-  --blue-wash: #e3eafa;
+  --ink: #161d2b;
+  --ink-2: #444d5e;
+  --ink-3: #5b6474;
+  --line: #d4d9d4;
+  --line-strong: #b4bcb8;
+  --enclosure: #111a2e;
+  --enclosure-2: #1a2540;
+  --enclosure-line: #2a3756;
+  --blue: #2b52d6;
+  --blue-ink: #1f3fa8;
+  --blue-wash: #e2e8fb;
+  /* Ultraviolet: only for revealing hidden text */
+  --uv: #1d1240;
+  --uv-2: #2c1d5e;
+  --glow: #ffe25c;
+  --glow-soft: rgba(255, 226, 92, 0.16);
+  /* Security-envelope tint: marks what is sealed on this device */
+  --tint: repeating-linear-gradient(135deg, transparent 0 5px, rgba(43, 82, 214, 0.06) 5px 6px), repeating-linear-gradient(45deg, transparent 0 5px, rgba(43, 82, 214, 0.045) 5px 6px);
   --amber: #f5b841;
   --amber-ink: #7a4b00;
   --amber-wash: #fdf1d6;
@@ -48,11 +59,15 @@
   --bad-soft: var(--red-wash);
   --mitt: var(--amber);
 
-  /* Type. One family in three cuts: Condensed for display, Sans for reading,
-     Mono only for real data (hashes, rule ids, account numbers, bytes).
-     The scale steps by about 1.25; display sizes are fluid between a phone and a wide desktop. */
-  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Type. One family, Archivo, used across its width axis: expanded and heavy
+     for display, like the engraved nameplate on lab equipment; normal width
+     for reading. Mono only for real data (hashes, rule ids, accounts, bytes).
+     The scale follows the classic 12, 14, 16, 18, 24, 36, 48, 72 steps;
+     display sizes are fluid between a phone and a wide desktop. */
+  --font-display: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --stretch-display: 118%;
+  --stretch-wide: 108%;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font: var(--font-sans);
   --mono: var(--font-mono);
@@ -70,7 +85,8 @@
 
   /* Shape and space */
   --radius: 0;
-  --radius-sm: 2px;
+  --radius-sm: 3px;
+  --radius-window: 14px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

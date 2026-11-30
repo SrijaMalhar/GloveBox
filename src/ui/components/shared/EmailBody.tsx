@@ -3,7 +3,7 @@ import type { HiddenReason, HiddenSpan } from '../../../core/scanner/hidden';
 import type { ReaderView } from '../../../core/scanner/view';
 import { interleave } from '../../lib/format';
 
-const REASON_TEXT: Record<HiddenReason, string> = {
+export const REASON_TEXT: Record<HiddenReason, string> = {
   display_none: 'display: none',
   visibility_hidden: 'visibility: hidden',
   hidden_attribute: 'hidden attribute',
@@ -17,7 +17,7 @@ const REASON_TEXT: Record<HiddenReason, string> = {
   bidi_control: 'bidirectional control characters',
 };
 
-const KIND_TEXT: Record<HiddenSpan['kind'], string> = {
+export const KIND_TEXT: Record<HiddenSpan['kind'], string> = {
   instruction: 'Hidden instruction to an AI',
   preheader: 'Hidden inbox preview text',
   other: 'Hidden text',

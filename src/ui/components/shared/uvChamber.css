@@ -1,0 +1,267 @@
+/*
+ * The UV chamber. Daylight is the email as a person sees it; the ultraviolet
+ * layer is clipped to the lamp. Both layers share every metric, so a hidden
+ * passage glows exactly where it sat.
+ */
+.uv {
+  --lr: 118px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.uv-stage {
+  --lx: 50%;
+  --ly: 40%;
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .uv-stage {
+    cursor: none;
+  }
+}
+
+.uv-stage:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+.uv-day,
+.uv-night {
+  padding: 22px 26px 26px;
+}
+
+.uv-night {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgba(118, 84, 255, 0.28), transparent calc(var(--lr) * 1.1)),
+    var(--uv);
+  color: rgba(214, 204, 255, 0.42);
+  clip-path: circle(var(--lr) at var(--lx) var(--ly));
+  transition: clip-path 600ms var(--ease-in-out);
+  pointer-events: none;
+}
+
+/* Only the flood toggle animates the clip; the lamp itself tracks the pointer directly. */
+.uv:not(.uv-flooded) .uv-night {
+  transition: none;
+}
+
+.uv-flooded .uv-night {
+  clip-path: circle(160% at var(--lx) var(--ly));
+}
+
+.uv-head {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.uv-night .uv-head {
+  border-bottom-color: rgba(214, 204, 255, 0.14);
+}
+
+.uv-layer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--t-base);
+  line-height: 1.7;
+}
+
+.uv-mark {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-right: 4px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: 0.35em;
+}
+
+/* Daylight: hidden passages take their place but cannot be seen. */
+.uv-layer-day .uv-slot,
+.uv-layer-day .uv-mark {
+  color: transparent;
+}
+
+/* Ultraviolet: visible ink goes dark, invisible ink fluoresces. */
+.uv-layer-uv .uv-slot {
+  color: var(--glow);
+  text-shadow:
+    0 0 6px rgba(255, 226, 92, 0.75),
+    0 0 20px rgba(255, 196, 61, 0.45);
+}
+
+.uv-layer-uv .uv-preheader,
+.uv-layer-uv .uv-other {
+  color: #c9f2ff;
+  text-shadow:
+    0 0 6px rgba(127, 227, 255, 0.7),
+    0 0 18px rgba(127, 227, 255, 0.35);
+}
+
+.uv-layer-uv .uv-mark {
+  background: var(--glow);
+  color: var(--uv);
+  text-shadow: none;
+  box-shadow: 0 0 12px rgba(255, 226, 92, 0.6);
+}
+
+.uv-layer-uv .uv-preheader .uv-mark,
+.uv-layer-uv .uv-other .uv-mark {
+  background: #c9f2ff;
+  box-shadow: 0 0 12px rgba(127, 227, 255, 0.55);
+}
+
+.uv-ring {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  border: 1.5px solid rgba(170, 150, 255, 0.9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px rgba(118, 84, 255, 0.08),
+    0 0 40px rgba(118, 84, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.uv-flooded .uv-ring {
+  opacity: 0;
+}
+
+.uv-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 6px 8px 6px 16px;
+  background: var(--uv);
+  color: rgba(226, 219, 255, 0.82);
+  font-size: var(--t-sm);
+}
+
+.uv-hint {
+  min-width: 0;
+}
+
+.uv-flood {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(214, 204, 255, 0.3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: #fff;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.uv-flood:hover {
+  border-color: rgba(214, 204, 255, 0.6);
+}
+
+.uv-flood-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(214, 204, 255, 0.5);
+}
+
+.uv-flood.on .uv-flood-dot {
+  background: var(--glow);
+  box-shadow: 0 0 10px var(--glow);
+}
+
+@media (max-width: 640px) {
+  .uv {
+    --lr: 88px;
+  }
+
+  .uv-day,
+  .uv-night {
+    padding: 16px 16px 20px;
+  }
+
+  .uv-layer {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Labelled passages: each one on its own line, named and explained. */
+.uv-slot-labelled {
+  display: block;
+  margin: 10px 0;
+}
+
+.uv-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+  font-size: var(--t-xs);
+  line-height: 1.5;
+}
+
+.uv-label .uv-mark {
+  margin-right: 0;
+  vertical-align: 0;
+}
+
+.uv-reason {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+}
+
+.uv-layer-day .uv-label,
+.uv-layer-day .uv-reason {
+  color: transparent;
+  border-color: transparent;
+}
+
+.uv-layer-uv .uv-label {
+  color: var(--glow);
+  text-shadow: none;
+}
+
+.uv-layer-uv .uv-reason {
+  border-color: rgba(255, 226, 92, 0.45);
+}
+
+.uv-layer-uv .uv-preheader .uv-label,
+.uv-layer-uv .uv-other .uv-label {
+  color: #c9f2ff;
+}
+
+.uv-flood kbd {
+  margin-left: 2px;
+  padding: 0 5px;
+  border: 1px solid rgba(214, 204, 255, 0.35);
+  border-radius: 3px;
+  background: none;
+  color: rgba(226, 219, 255, 0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}

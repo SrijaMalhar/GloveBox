@@ -8,6 +8,8 @@ export const SHORTCUTS: Array<{ keys: string; page: string; label: string }> = [
   { keys: 'G A', page: 'ask', label: 'Ask' },
   { keys: 'G B', page: 'invoices', label: 'BEC Shield' },
   { keys: 'G R', page: 'requests', label: 'Requests' },
+  { keys: 'G N', page: 'inspect', label: 'Inspect' },
+  { keys: 'G L', page: 'radar', label: 'Lookalike Radar' },
   { keys: 'G P', page: 'proof', label: 'Proof Mode' },
   { keys: 'G S', page: 'scorecard', label: 'Scorecard' },
   { keys: 'G E', page: 'arena', label: 'Arena' },
@@ -19,6 +21,7 @@ const OTHER_KEYS: Array<{ keys: string; label: string }> = [
   { keys: 'Ctrl K', label: 'Search or jump to (also / and Cmd K)' },
   { keys: 'J K', label: 'Next and previous email in the inbox' },
   { keys: 'X', label: 'Run the X-ray scanner on the open email' },
+  { keys: 'U', label: 'Light the whole email with the UV lamp (when the lamp has focus)' },
   { keys: '?', label: 'Show this list' },
 ];
 

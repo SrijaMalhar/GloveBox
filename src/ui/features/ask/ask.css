@@ -1,98 +1,260 @@
-/* Ask: a prompt line, then the run trace, then what needs deciding. */
+/* Ask: a command deck, the run as a conveyor, then decisions as tickets. */
 .ask {
-  max-width: 1180px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1240px;
 }
 
-.prompt {
+/* The command deck: the one dark, loud surface on this page. */
+.deck {
+  border-radius: calc(var(--radius-window) + 4px);
+  background: var(--enclosure);
+  color: #e6ebf5;
+  box-shadow: 0 24px 48px -32px rgba(17, 26, 46, 0.6);
+}
+
+.deck-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px var(--space-5);
+  padding: 22px 24px 14px;
+}
+
+.deck-head h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 760;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.deck-head p {
+  margin: 0;
+  color: rgba(230, 235, 245, 0.7);
+  font-size: var(--t-sm);
+}
+
+.deck-line {
   display: flex;
   align-items: stretch;
-  border: 1px solid var(--line-strong);
-  background: var(--panel);
+  margin: 0 16px;
+  border: 1px solid var(--enclosure-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  transition:
+    border-color var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease);
 }
 
-.prompt:focus-within {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 1px var(--blue);
+.deck-line:focus-within {
+  border-color: #6f95ff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.prompt-sigil {
+.deck-sigil {
   display: grid;
   place-items: center;
-  width: 46px;
   flex: none;
-  background: var(--enclosure);
-  color: #8fb0ff;
-  font-size: var(--t-md);
+  width: 48px;
+  color: var(--amber);
+  font-size: var(--t-lg);
 }
 
-.prompt input {
+.deck-line input {
   flex: 1;
   min-width: 0;
-  min-height: 54px;
-  padding: 0 16px;
+  min-height: 62px;
+  padding: 0 8px 0 0;
   border: 0;
   outline: none;
   background: transparent;
-  color: var(--ink);
+  color: #fff;
   font: inherit;
-  font-size: var(--t-md);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  caret-color: var(--amber);
 }
 
-.prompt input::placeholder {
-  color: var(--ink-3);
+.deck-line input::placeholder {
+  color: rgba(230, 235, 245, 0.38);
 }
 
-.prompt .btn {
+.deck-run {
   min-height: auto;
-  margin: 7px;
-  padding: 0 18px;
+  margin: 9px;
+  padding: 0 20px;
+  font-size: var(--t-base);
 }
 
-.prompt-suggestions {
+.deck-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 24px 20px;
+}
+
+.deck-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 12px 0 var(--space-5);
+  gap: 6px;
 }
 
-.prompt-try {
-  margin-right: 4px;
+.deck-label {
+  width: 52px;
+  flex: none;
+  color: rgba(230, 235, 245, 0.55);
+  font-size: var(--t-xs);
+}
+
+.deck-chip {
+  min-height: 30px;
+  padding: 3px 11px;
+  border: 1px solid var(--enclosure-line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: rgba(230, 235, 245, 0.88);
   font-size: var(--t-sm);
-  color: var(--ink-3);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
 }
 
-.section-title {
-  margin: var(--space-6) 0 var(--space-3);
-  font-size: var(--t-md);
+.deck-chip:hover:not(:disabled) {
+  border-color: rgba(230, 235, 245, 0.55);
+  color: #fff;
+}
+
+.deck-chip.is-on {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
-  .prompt {
+.deck-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.deck-chip-recent {
+  border-style: dashed;
+}
+
+.deck-hint {
+  margin-left: 6px;
+  color: rgba(230, 235, 245, 0.5);
+  font-size: var(--t-xs);
+}
+
+.deck-hint kbd {
+  border-color: var(--enclosure-line);
+  background: transparent;
+  color: rgba(230, 235, 245, 0.8);
+}
+
+/* Results and decisions */
+.ask-results-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.ask-results-head .section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 720;
+  font-stretch: var(--stretch-wide);
+}
+
+.ask-results-head .muted {
+  font-size: var(--t-sm);
+}
+
+/* A decision reads like a ticket: verdict across the top, then where every argument came from. */
+.tickets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ask .decision {
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--line-strong);
+}
+
+.ask .decision-block {
+  border-top-color: #e5483b;
+}
+
+.ask .decision-ask {
+  border-top-color: var(--amber);
+}
+
+.ask .decision-allow {
+  border-top-color: #2fb36f;
+}
+
+@media (max-width: 760px) {
+  .deck {
+    margin: 0 calc(-1 * var(--space-2));
+  }
+
+  .deck-head {
+    padding: 18px 16px 12px;
+  }
+
+  .deck-line {
     flex-wrap: wrap;
+    margin: 0 10px;
   }
-  .prompt-sigil {
-    width: 40px;
+
+  .deck-sigil {
+    width: 36px;
   }
-  .prompt input {
-    min-height: 50px;
-    padding: 0 12px;
+
+  .deck-line input {
+    min-height: 54px;
+    font-size: var(--t-md);
   }
-  .prompt .btn {
+
+  .deck-run {
     flex-basis: 100%;
-    margin: 0;
     min-height: 46px;
+    margin: 0 8px 8px;
   }
-  /* Suggestions scroll sideways instead of stacking five rows deep. */
-  .prompt-suggestions {
+
+  .deck-shelf {
+    padding: 12px 16px 16px;
+  }
+
+  /* Examples scroll sideways instead of stacking five rows deep. */
+  .deck-row {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin-right: calc(-1 * var(--space-4));
-    padding-right: var(--space-4);
     scrollbar-width: none;
   }
-  .prompt-suggestions .suggestion {
+
+  .deck-chip {
     flex: none;
+  }
+
+  .deck-label {
+    width: auto;
+    margin-right: 4px;
+  }
+
+  .deck-hint {
+    display: none;
   }
 }

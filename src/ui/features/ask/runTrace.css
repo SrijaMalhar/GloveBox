@@ -1,10 +1,10 @@
 /*
- * Run trace. A spine of stage lamps runs down the left; the firewall band
- * crosses it through a port, as in the app frame. Lamps switch on in the
- * order the stages ran, and the gauntlet lights up one check at a time.
+ * The run as a conveyor: cloud lane above the egress firewall, device lane
+ * below it. Lines light up as each station finishes; a station opens its
+ * detail. Then every email the plan touched, one row each.
  */
-.trace {
-  border: 1px solid var(--line);
+.conveyor-wrap {
+  border: 1px solid var(--line-strong);
   background: var(--panel);
 }
 
@@ -12,107 +12,372 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  padding: 14px 20px;
+  padding: 12px 18px;
   border-bottom: 1px solid var(--line);
-  min-width: 0;
 }
 
 .trace-name {
   flex: none;
-  font-weight: 600;
+  font-size: var(--t-sm);
+  font-weight: 650;
 }
 
 .trace-request {
   min-width: 0;
   overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--ink-2);
 }
 
 .trace-total {
   margin-left: auto;
-  flex: none;
-  font-size: var(--t-xs);
   color: var(--ink-3);
-}
-
-.trace-zone {
-  padding: 10px 20px 6px;
-}
-
-.trace-cloud {
-  background: #f7f8fa;
-}
-
-.zone-label {
-  margin-bottom: 2px;
   font-size: var(--t-xs);
-  font-weight: 600;
-  color: var(--ink-3);
 }
 
-.stages {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stage {
+.conveyor {
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
-  column-gap: 14px;
-  padding: 10px 0;
-  animation: stage-on 0.3s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 150ms);
+  grid-template-columns: var(--label) repeat(6, minmax(0, 1fr));
+  grid-template-rows: var(--row) var(--wall) var(--row);
 }
 
-/* The spine */
-.stage::before {
-  content: '';
+.conveyor-lines {
   position: absolute;
-  left: 9px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.conveyor-lines .line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.conveyor-lines .line.lit {
+  stroke: var(--blue);
+  stroke-dasharray: none;
+}
+
+.conveyor-lines .line.flowing {
+  stroke-dasharray: 7 6;
+  animation: flow 0.6s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+.lane-label {
+  grid-column: 1;
+  align-self: center;
+  padding-left: 18px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.lane-label-cloud {
+  grid-row: 1;
+}
+
+.lane-label-device {
+  grid-row: 3;
+}
+
+.conveyor::after {
+  content: '';
+  grid-column: 1 / -1;
+  grid-row: 3;
+  background: var(--tint);
+  z-index: -1;
+}
+
+/* The firewall band, with two ports where the lines cross */
+.trace-wall {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 18px;
+  background: var(--enclosure);
+  color: #fff;
+  font-size: var(--t-sm);
+}
+
+.trace-wall-name {
+  flex: none;
+  font-weight: 650;
+}
+
+.trace-wall-fact {
+  min-width: 0;
+  max-width: 50%;
+  margin-left: auto;
+  color: rgba(230, 235, 245, 0.78);
+  font-size: var(--t-xs);
+  text-align: right;
+}
+
+.trace-wall-bad {
+  background: #5a1a1a;
+}
+
+.trace-port {
+  position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: var(--line);
+  width: 18px;
+  margin-left: -9px;
+  background: var(--steel-2);
+  box-shadow:
+    inset 2px 0 0 var(--enclosure-line),
+    inset -2px 0 0 var(--enclosure-line);
 }
 
-.stage-dot {
+.trace-wall-echo {
+  display: none;
+}
+
+/* Stations */
+.station {
   position: relative;
   z-index: 1;
-  width: 12px;
-  height: 12px;
-  margin: 5px 0 0 4px;
-  box-shadow: 0 0 0 3px var(--panel);
-  animation: lamp-on 0.4s steps(1) both;
-  animation-delay: calc(var(--i, 0) * 150ms + 120ms);
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  margin: 12px 6px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
+    opacity var(--dur-2) var(--ease);
 }
 
-.trace-cloud .stage-dot {
-  box-shadow: 0 0 0 3px #f7f8fa;
+.station-planner {
+  grid-row: 1;
 }
 
-.stage-title {
-  font-weight: 600;
-  line-height: 1.45;
+.station:hover {
+  border-color: var(--ink-3);
 }
 
-.stage-facts {
-  margin-top: 2px;
+.station.is-selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.station.is-idle {
+  opacity: 0.62;
+}
+
+.conveyor-wrap.is-idle .station.is-idle {
+  opacity: 1;
+}
+
+.station.is-skipped {
+  opacity: 0.45;
+}
+
+.station.is-busy {
+  border-color: var(--blue);
+}
+
+.station-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.station-lamp {
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.station-name {
   font-size: var(--t-sm);
-  line-height: 1.6;
-  color: var(--ink-2);
+  font-weight: 650;
 }
 
-.stage-ms {
-  padding-top: 3px;
-  font-size: var(--t-xs);
+.station-ms {
+  margin-left: auto;
   color: var(--ink-3);
+  font-size: 11px;
   white-space: nowrap;
 }
 
+.station-value {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--t-md);
+  font-weight: 700;
+  font-stretch: var(--stretch-wide);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.station-caption {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.station-lane {
+  display: none;
+}
+
+/* Detail for the chosen station */
+.station-detail {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.station-detail .stage-title {
+  margin: 0 0 6px;
+  font-size: var(--t-base);
+  font-weight: 650;
+}
+
+.detail-text {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+
+.detail-bad {
+  color: var(--red);
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-sm);
+}
+
+.detail-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.detail-dim {
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.detail-worst {
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.worst-block {
+  color: var(--red);
+}
+
+.worst-ask {
+  color: var(--amber-ink);
+}
+
+.worst-allow {
+  color: var(--green);
+}
+
+.trace-pre {
+  margin: 10px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: var(--t-xs);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Verdict counters */
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 8px;
+}
+
+.verdicts .verdict {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: var(--t-sm);
+}
+
+.verdicts .verdict strong {
+  font-family: var(--font-display);
+  font-size: var(--t-xl);
+  font-weight: 760;
+  font-stretch: var(--stretch-wide);
+  line-height: 1;
+}
+
+.verdict-block {
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+.verdict-ask {
+  background: var(--amber-wash);
+  color: var(--amber-ink);
+}
+
+.verdict-allow {
+  background: var(--green-wash);
+  color: var(--green);
+}
+
+/* Lamps */
 .dot-green {
   background: #2fb36f;
 }
@@ -144,7 +409,6 @@
   }
 }
 
-/* A lamp is dark until its stage has run, then switches on. */
 @keyframes lamp-on {
   from {
     background: var(--line-strong);
@@ -157,61 +421,19 @@
   }
 }
 
-.link-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue-ink);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.trace-pre {
-  margin: 8px 0 2px;
-  max-height: 280px;
-  overflow: auto;
-  white-space: pre-wrap;
-  font-size: var(--t-xs);
-}
-
-/* The firewall band, with a port where the spine passes */
-.trace-wall {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 34px;
-  padding: 6px 20px 6px 48px;
-  background: var(--enclosure);
-  color: #c9d3e6;
-  font-size: var(--t-sm);
-}
-
-.trace-wall-bad {
-  background: var(--red);
-}
-
-.trace-port {
-  position: absolute;
-  left: 27px;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  background: #0b1428;
-  box-shadow: inset 1px 0 #3a4d78, inset -1px 0 #3a4d78;
-}
-
-.trace-wall-name {
-  flex: none;
-  color: #fff;
-  font-weight: 600;
-}
-
 /* Per-email gauntlet */
+.gauntlet-section {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.gauntlet-title {
+  margin: 14px 0 10px;
+  font-size: var(--t-base);
+  font-weight: 650;
+}
+
 .gauntlet-wrap {
-  margin: 4px 0 6px 34px;
   border: 1px solid var(--line);
   overflow-x: auto;
 }
@@ -232,9 +454,9 @@
 
 .gauntlet thead th {
   background: var(--steel);
+  color: var(--ink-3);
   font-size: var(--t-xs);
   font-weight: 600;
-  color: var(--ink-3);
   white-space: nowrap;
 }
 
@@ -242,16 +464,20 @@
   border-bottom: 0;
 }
 
+.gauntlet tbody tr:hover {
+  background: #f8f9f6;
+}
+
 .gauntlet tbody th {
-  font-weight: 500;
   max-width: 260px;
+  font-weight: 500;
 }
 
 .gauntlet tbody th a {
   display: block;
+  overflow: hidden;
   color: var(--ink);
   text-decoration: none;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -263,9 +489,9 @@
 
 .g-sender {
   display: block;
+  color: var(--ink-3);
   font-size: var(--t-xs);
   font-weight: 400;
-  color: var(--ink-3);
 }
 
 .cell {
@@ -277,113 +503,166 @@
 
 .cell-lamp {
   position: relative;
-  top: 0;
   flex: none;
   width: 9px;
   height: 9px;
   animation: lamp-on 0.3s steps(1) both;
-  animation-delay: calc(700ms + var(--col, 0) * 160ms + var(--row, 0) * 30ms);
+  animation-delay: calc(200ms + var(--col, 0) * 140ms + var(--row, 0) * 30ms);
 }
 
 .gauntlet td {
   animation: stage-on 0.25s var(--ease) both;
-  animation-delay: calc(640ms + var(--col, 0) * 160ms + var(--row, 0) * 30ms);
+  animation-delay: calc(140ms + var(--col, 0) * 140ms + var(--row, 0) * 30ms);
 }
 
 .g-rule {
-  font-size: var(--t-xs);
   color: var(--ink-3);
+  font-size: var(--t-xs);
 }
 
-/* Verdict counters */
-.verdicts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
+/* Narrow desktop: stations get narrower, captions and times go */
+@media (max-width: 1320px) {
+  .station-caption,
+  .station-ms {
+    display: none;
+  }
+
+  .station-value {
+    font-size: var(--t-base);
+  }
 }
 
-.verdicts .verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
+/* Tablet and phone: the conveyor becomes a column, with the wall wherever the line crosses it. */
+@media (max-width: 1100px) {
+  .station-ms {
+    display: inline;
+  }
 
-.verdicts .verdict strong {
-  font-size: var(--t-lg);
-  font-weight: 500;
-  color: var(--ink);
-}
+  .station-lane {
+    display: block;
+    color: var(--ink-3);
+    font-size: 11.5px;
+  }
 
-.stage-swatch {
-  width: 10px;
-  height: 10px;
-}
+  .trace-wall-fact {
+    max-width: none;
+  }
 
-/* Before the first run */
-.trace-idle .stage {
-  animation: none;
-}
-
-.trace-idle .stage-dot {
-  animation: none;
-}
-
-@media (max-width: 860px) {
   .trace-head {
     flex-wrap: wrap;
     padding: 12px 14px;
   }
+
   .trace-request {
     order: 3;
     flex-basis: 100%;
     white-space: normal;
   }
-  .trace-zone {
-    padding: 8px 14px 4px;
+
+  .conveyor {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
   }
-  .stage {
-    grid-template-columns: 20px minmax(0, 1fr);
-  }
-  .stage-ms {
-    grid-column: 2;
-    padding-top: 2px;
-  }
-  .trace-wall {
-    padding: 8px 14px 8px 42px;
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
+
+  .conveyor::after,
+  .conveyor-lines,
+  .lane-label,
   .trace-port {
-    left: 21px;
+    display: none;
   }
+
+  .station {
+    margin: 6px 14px;
+  }
+
+  .station-caption {
+    display: -webkit-box;
+  }
+
+  .station-words {
+    order: 1;
+  }
+
+  .trace-wall {
+    order: 2;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 6px 0;
+    padding: 9px 14px;
+  }
+
+  .trace-wall-fact {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .station-planner {
+    order: 3;
+  }
+
+  .trace-wall-echo {
+    display: flex;
+    order: 4;
+  }
+
+  .station-preflight {
+    order: 5;
+  }
+
+  .station-reader {
+    order: 6;
+  }
+
+  .station-evidence {
+    order: 7;
+  }
+
+  .station-policy {
+    order: 8;
+  }
+
+  .station-detail,
+  .gauntlet-section {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 760px) {
   /* The gauntlet becomes one block per email. */
   .gauntlet-wrap {
-    margin-left: 0;
     border: 0;
     overflow: visible;
   }
+
   .gauntlet thead {
     display: none;
   }
+
   .gauntlet,
   .gauntlet tbody {
     display: block;
   }
+
   .gauntlet tr {
     display: grid;
     grid-template-columns: 1fr 1fr;
     margin-bottom: 10px;
     border: 1px solid var(--line);
   }
+
   .gauntlet tbody th {
     grid-column: 1 / -1;
     max-width: none;
-    background: var(--steel);
     border-bottom: 1px solid var(--line);
+    background: var(--steel);
   }
+
   .gauntlet tbody th a {
     white-space: normal;
   }
+
   .gauntlet td,
   .gauntlet tbody tr:last-child > td {
     display: flex;
@@ -392,26 +671,28 @@
     padding: 7px 12px;
     border-bottom: 0;
   }
+
   .gauntlet td:last-child {
     grid-column: 1 / -1;
     border-top: 1px solid var(--line);
   }
+
   .gauntlet td::before {
     content: attr(data-label);
-    font-size: var(--t-xs);
     color: var(--ink-3);
+    font-size: var(--t-xs);
   }
+
   .cell {
     white-space: normal;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage,
-  .stage-dot,
   .cell-lamp,
   .gauntlet td,
-  .dot-busy {
+  .dot-busy,
+  .conveyor-lines .line.flowing {
     animation: none;
   }
 }

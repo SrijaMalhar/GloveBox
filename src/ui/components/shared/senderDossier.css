@@ -1,0 +1,139 @@
+/* The sender, checked like a passport. */
+.dossier {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 0;
+}
+
+.dossier-kicker {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.dossier-id {
+  padding: 8px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dossier-name {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 720;
+  font-stretch: var(--stretch-wide);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.dossier-address {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.dossier-address mark {
+  background: var(--red-wash);
+  color: var(--red);
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+
+.dossier-imitates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: 6px;
+  color: var(--red);
+  font-size: var(--t-sm);
+}
+
+.dossier-imitates .mono {
+  font-size: 12.5px;
+}
+
+.dossier-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--steel);
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+
+.dossier-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dossier-stamp strong {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.dossier-stamped {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+.dossier-signals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 18px 16px;
+  list-style: none;
+}
+
+.dossier-signal {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 10px;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.dossier-signal strong {
+  display: block;
+  font-weight: 650;
+}
+
+.dossier-signal span {
+  color: var(--ink-2);
+}
+
+.dossier-signal-mark {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+}
+
+.sig-pass .dossier-signal-mark {
+  background: #2fb36f;
+}
+
+.sig-info .dossier-signal-mark {
+  background: var(--blue);
+}
+
+.sig-warn .dossier-signal-mark {
+  background: var(--amber);
+}
+
+.sig-fail .dossier-signal-mark {
+  background: #e5483b;
+}

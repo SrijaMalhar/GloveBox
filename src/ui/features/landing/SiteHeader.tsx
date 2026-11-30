@@ -4,10 +4,9 @@ import { GitHubMark, REPO_URL } from './icons';
 import { scrollToSection } from './scroll';
 
 const SECTIONS = [
-  { id: 'product', label: 'Product' },
   { id: 'how', label: 'How it works' },
   { id: 'proof', label: 'Proof' },
-  { id: 'security', label: 'Security' },
+  { id: 'tools', label: 'Tools' },
   { id: 'faq', label: 'FAQ' },
 ];
 
@@ -63,7 +62,7 @@ export function SiteHeader({ go }: { go: (r: string) => void }) {
 
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-      <div className="site-container site-header-inner">
+      <div className="wrap site-header-inner">
         <a href="#/" className="site-brand" aria-label="Glovebox home">
           <Mitt size={26} title="Mitt" />
           <span>Glovebox</span>

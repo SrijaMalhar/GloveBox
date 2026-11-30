@@ -41,10 +41,10 @@
     "policy:sign": "node scripts/policy-keys.mjs sign",
     "screenshots": "node scripts/screenshots.mjs",
     "ci": "npm run typecheck && npm run check:boundaries && npm test && npm run build",
-    "art": "node scripts/build-art.mjs",
-    "shots:landing": "node scripts/landing-shots.mjs"
+    "art": "node scripts/build-art.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/ibm-plex-sans-condensed": "^5.3.0",
