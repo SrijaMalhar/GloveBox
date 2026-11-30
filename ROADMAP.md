@@ -23,6 +23,14 @@ What is done, what is next, and what is known not to work yet. Dates are intenti
 - [ ] **Coverage in CI.** Measure coverage and publish a real badge.
 - [ ] **Lint in CI.** Add a linter and a formatting check alongside the type and boundary checks.
 
+## What's next
+
+- **Gemini Nano and the action gateway inside Glovebox Shield.** Move the extension from checks that need no model to the on-device Reader and the Zero-Trust Action Gateway, with a "Safe to reply" or "Blocked by policy" gate beside Gmail's Reply and Send, and still no email egress.
+- **Real sender proof from Gmail.** Gmail's page does not show raw headers. A read-only Gmail connection would fetch them so SPF, DKIM and DMARC results feed the Vendor Trust Record and Lookalike Radar ([design](docs/GMAIL-INTEGRATION.md)).
+- **Passkey-signed approvals.** Require a WebAuthn passkey for high-risk actions (bank-detail changes, invoice payments, external forwards), with the signature bound to the SHA-256 of the exact approved payload.
+- **Native mobile companions.** Android with Gemini Nano and iOS with Apple Foundation Models, both through Firebase AI Logic, sharing `shared/test-vectors.json` and syncing only sanitized intents and receipts.
+- **An open prompt-injection benchmark.** Grow the Attack Lab and Arena into a public, reproducible comparison of on-device and cloud models against the shared vectors.
+
 ## Later
 
 - [ ] Other providers' `Authentication-Results` (Outlook, Fastmail) configured out of the box
