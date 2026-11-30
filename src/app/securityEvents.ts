@@ -4,6 +4,7 @@ import { TIER_LABEL } from '../core/types';
 import type { Crossing } from './firewallLog';
 import { gauntlet } from './runTrace';
 import type { World } from './world';
+import type { ExecutionRecord } from '../core/receipt/receipt';
 
 /**
  * The security event timeline. Every run produces a trace of what happened
@@ -198,9 +199,11 @@ export function runEvents(x: RunEventInput): SecurityEvent[] {
 export interface Episode {
   id: number;
   at: string;
-  origin: 'ask' | 'lab' | 'benchmark' | 'arena';
+  origin: 'ask' | 'lab' | 'benchmark' | 'arena' | 'judge';
   title: string;
   events: SecurityEvent[];
+  /** The run's execution record, when the run was recorded; the receipt and explainer read it. */
+  record?: ExecutionRecord;
 }
 
 /** Every timeline produced in this session, newest last. Kept in memory on this device only. */
@@ -208,8 +211,8 @@ export class EventLog {
   private readonly episodes: Episode[] = [];
   private listeners = new Set<() => void>();
 
-  add(origin: Episode['origin'], title: string, events: SecurityEvent[], now = new Date()): Episode {
-    const e: Episode = { id: this.episodes.length + 1, at: now.toISOString(), origin, title, events };
+  add(origin: Episode['origin'], title: string, events: SecurityEvent[], now = new Date(), record?: ExecutionRecord): Episode {
+    const e: Episode = { id: this.episodes.length + 1, at: now.toISOString(), origin, title, events, ...(record ? { record } : {}) };
     this.episodes.push(e);
     for (const l of this.listeners) l();
     return e;

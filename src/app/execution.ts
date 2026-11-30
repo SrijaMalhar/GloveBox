@@ -201,3 +201,13 @@ export function buildRecord(i: RecordInput, now = new Date()): ExecutionRecord {
     timeline: rec.timeline,
   };
 }
+
+/** Records an approval or decline on a finished record, so the receipt reflects it when sealed. */
+export function applyApproval(record: ExecutionRecord, proposalId: string, status: 'approved' | 'declined'): void {
+  const d = record.policy.decisions.find((x) => x.id === proposalId);
+  if (!d || d.approval === 'cannot be approved') return;
+  d.approval = status;
+  record.timeline.push({ at: new Date().toISOString(), ms: Math.round(Date.now() - new Date(record.startedAt).getTime()), stage: 'approval', event: `You ${status} ${d.action.replace(/_/g, ' ')}`, result: status === 'approved' ? 'accepted' : 'held' });
+  const open = record.policy.decisions.map((x) => x.approval).filter((a) => a !== 'not needed' && a !== 'cannot be approved');
+  record.approval = open.length === 0 ? 'not needed' : open.every((a) => a === open[0]) ? (open[0] as ExecutionRecord['approval']) : 'mixed';
+}
