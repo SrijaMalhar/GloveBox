@@ -182,8 +182,13 @@ export class Session {
   async plan(userRequest: string): Promise<PlannerResult & { note?: string }> {
     const snapshot = { userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() };
     const request = preparePlannerRequest(snapshot);
-    const sending = this.mode === 'live' && this.ai !== null;
-    this.firewall.record({ ...(await measureCrossing(snapshot)), sent: sending });
+    const crossing = await measureCrossing(snapshot);
+    // The proof is enforced, not just shown: a request whose hash moves with the inbox is never sent.
+    const sending = this.mode === 'live' && this.ai !== null && crossing.emailFree;
+    this.firewall.record({ ...crossing, sent: sending });
+    if (!crossing.emailFree) {
+      return { ...replayPlan(userRequest, this.handleDescriptors()), note: 'The Planner request changed when the inbox was removed, so it was not sent; using a built-in plan.' };
+    }
     if (sending && this.ai) {
       try {
         return await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);

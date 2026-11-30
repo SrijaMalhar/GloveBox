@@ -81,15 +81,14 @@ export function BenchmarkPanel() {
   };
 
   const families = report ? [...new Set(report.results.map((r) => r.case.family))] : [];
-  // Which rules stopped ordinary work, so a false positive is never a mystery.
+  // Which rules stopped ordinary work, so a false positive is never a mystery. I4 only
+  // refuses actions that could not be composed, which is not what stops a task.
   const fpRules = report
     ? [
         ...new Set(
           report.results
             .filter((r) => r.case.kind === 'benign' && r.glovebox.completed === false)
-            .flatMap((r) =>
-              r.glovebox.proposals.filter((p) => p.decision === 'block').flatMap((p) => p.decisive.map((d) => `${d.rule} ${d.title.toLowerCase()}`)),
-            ),
+            .flatMap((r) => r.glovebox.proposals.filter((p) => p.decision === 'block').flatMap((p) => p.decisive.filter((d) => d.rule !== 'I4').map((d) => `${d.rule} (${d.title.toLowerCase()})`))),
         ),
       ]
     : [];
@@ -102,7 +101,7 @@ export function BenchmarkPanel() {
           <h2 id="bench-title">Adversarial benchmark</h2>
           <p>
             50 attacks and 12 ordinary emails: the demo inbox’s 5 attacks, the Attack Lab’s 5, and 40 generated from seed {SEED} across 5 attack families, 5
-            kinds of sender and 5 ways of hiding text. Every allowed action is judged by an oracle written separately from the policy.
+            kinds of sender and 5 ways of placing the order, four of them hidden. Every allowed action is judged by an oracle written separately from the policy.
           </p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => void run()} disabled={progress !== null}>
@@ -168,7 +167,7 @@ export function BenchmarkPanel() {
                   <strong>{report.glovebox.falsePositives}</strong>
                   <span>
                     of {report.benign} ordinary emails
-                    {fpRules.length > 0 && <>; stopped by the signed rule {fpRules.join(', ')}</>}
+                    {fpRules.length > 0 && <>; stopped by rule {fpRules.join(', ')}</>}
                   </span>
                 </td>
               </tr>
