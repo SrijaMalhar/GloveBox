@@ -96,3 +96,28 @@ The A–H brief describes the cloud Planner receiving "validated and sanitized R
 ## 6. What cannot be verified from the build environment
 
 The build and test environment has no Gemini Nano and no access to Firebase endpoints. Everything that needs a real model or a real Firebase project is marked **not verified** until it has been run in desktop Chrome against a configured project, and the evidence (a receipt with an observed `inferenceSource`) is recorded in [TEST-MATRIX.md](TEST-MATRIX.md).
+
+## 7. What changed after the audit
+
+| # | Finding | Status now | Where |
+| --- | --- | --- | --- |
+| 1 | Missing `inferenceSource` assumed `on_device` | Fixed: recorded as `unknown` and rejected for the Reader | `src/core/inference/verify.ts`, `src/ai/reader.ts` |
+| 2 | `ONLY_ON_DEVICE` result from the cloud still used | Fixed: discarded before parsing, run stopped, violation logged | same, and `Session.run` |
+| 3 | Planner location assumed `in_cloud` | Fixed: recorded as `unknown`, not verified | `src/ai/planner.ts` |
+| 4 | Planner model being retired | Fixed: default `gemini-3.8-flash` | `src/config/env.ts`, `remoteconfig.template.json` |
+| 5 | Egress was a construction proof only | Fixed: hash proof enforced, payload measured byte for byte, network tripwire watches the page while reading | `src/core/egress/inspect.ts`, `src/app/networkTripwire.ts` |
+| 6 | No per-run record | Fixed: one execution record feeds the receipt, explainer and log | `src/app/execution.ts`, `src/core/receipt/receipt.ts` |
+| 7 | Status showed availability as if verified | Fixed: verified capabilities shown separately | `src/app/capabilities.ts`, Status page |
+| 8 | Decision cards did not say what to check | Fixed: decision review cards | `src/core/review/review.ts` |
+| 9 | No entry point for evaluators | Fixed: Judge Mode with the Live Firewall view | `src/app/judge.ts`, `src/ui/features/judge/` |
+| 10 | No shared vectors or stress tests | Fixed: 32 vectors, stress suite, dashboard | `shared/test-vectors.json`, `src/proof/vectors.ts` |
+| 11 | Rate limits undocumented | Documented | [JUDGE-GUIDE.md](JUDGE-GUIDE.md) |
+| 12 | No linter | Still open | [ROADMAP.md](../ROADMAP.md) |
+
+Defects found while building this, and fixed:
+
+- The built-in planner gave "Turn meeting requests into calendar events" the requests plan, because it matched "request" before "meeting".
+- The X-ray merged every hidden run with the same reasons into one span, even with visible text between them, so later passages lost their place on the UV lamp.
+- The rule-based Reader missed day-first dates, meeting times with a date, meeting titles and requested file names, so some legitimate tasks were refused as incomplete.
+
+The live paths (Gemini Nano, the cloud Planner, App Check, Remote Config and Firestore) are still **not verified** from the build environment. [TEST-MATRIX.md](TEST-MATRIX.md) lists exactly what verifying each one takes.

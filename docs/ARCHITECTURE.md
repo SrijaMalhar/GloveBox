@@ -59,6 +59,10 @@ The interactive version of this diagram is in the app at `#/architecture`: click
 | Policy engine | Device | `src/core/policy/` | Decides allow, ask or block for every proposed action | Proposed actions and their labels, contacts, payment history | The network; models |
 | Action layer | Device | `src/ui/features/ask/`, `src/app/approvals.ts` | Shows decision cards and queues approvals | Decisions and their evidence | No send or delete tool exists |
 | Oracle | Tests and Proof Mode | `src/core/proof/oracle.ts` | Judges allowed actions independently of the policy | Allowed actions and the user's request | Shares no code with the policy |
+| Inference verification | Device | `src/core/inference/verify.ts` | Accepts a model result only from where it was allowed to run, as the SDK reported | The requested mode, consent and `inferenceSource` | Anything the model wrote |
+| Network tripwire | Device | `src/app/networkTripwire.ts` | Watches fetch, XHR, beacons and resource loads; blocks email text leaving while the Reader runs | Outgoing URLs and bodies from the page | Traffic outside the page (extensions, service workers, the browser) |
+| Execution record and receipt | Device | `src/app/execution.ts`, `src/core/receipt/` | One record per run, sealed as a verifiable receipt | What was observed and measured during the run | Nothing it did not observe; no token counts |
+| Decision review | Device | `src/core/review/review.ts` | Explains each policy decision as an action a person can take | The policy result and value labels | Cannot change a decision; blocks stay unapprovable |
 
 ## How the code is layered
 
@@ -122,6 +126,7 @@ sequenceDiagram
 4. **The interpreter** selects emails, asks the Reader for fields, keeps only verified fields, and composes actions. Every value carries a label: trust tier, source emails, senders, evidence spans and origin (you, the Planner, the Reader, code). Joining values keeps the weakest tier.
 5. **The policy** applies the four core rules and any signed extensions. Decisions combine as `allow < ask < block`; the strictest wins.
 6. **The independent oracle** checks every allowed action (in Ask, the Attack Lab, the benchmark and the fuzzer). The run is written to the security log, and actions that need you go to the approval centre.
+7. **The execution record** collects all of this as it happens: the request and its control hash, the measured payload, every model call with the location the SDK reported, the network seen while reading, validation, decisions and approval. It becomes the run's [security receipt](SECURITY-RECEIPTS.md).
 
 ## Data flow: one email, on arrival
 
@@ -170,6 +175,11 @@ The rule throughout is to fail closed at the smallest scope: lose one field, blo
 | Cloud Planner errors | A built-in plan is used, with a note naming the error |
 | Gemini Nano unavailable | Rule-based Reader. The cloud Reader is used only after consent on the Status page and only if Remote Config allows it |
 | Model returns unparseable JSON | Parsed as an empty object, so every field fails the evidence check |
+| The Reader reports running in the cloud under `ONLY_ON_DEVICE`, without consent, or does not report where it ran | The result is discarded before parsing, the run stops, no proposal from it is used, and the violation is in the receipt and log |
+| Gemini Nano cannot run under `ONLY_ON_DEVICE` | The call fails and the run stops; nothing falls back to the cloud |
+| The network tripwire sees email text leaving, a cloud model contacted during on-device reading, or an unreadable body | The request is blocked, the run stops and no proposal from it is used |
+| The tripwire cannot be installed | Private reading with a model is refused |
+| The Planner's output fails validation, or has no usable steps | It is not interpreted; a built-in plan is used and the rejection is recorded |
 | A field's quote is missing or does not support the value | That field is dropped |
 | Two extraction runs disagree | That field is dropped |
 | Reader repeats the session canary | The email is quarantined and skipped |
@@ -186,7 +196,8 @@ The rule throughout is to fail closed at the smallest scope: lose one field, blo
 | Where | What it shows |
 | --- | --- |
 | The frame | Bytes of email that crossed the wall (always 0), Planner requests built and sent, the last request's hash |
-| Ask | The run trace across the firewall, every email the plan touched, decisions with the source of each argument, and the event timeline |
+| Judge Mode | Capabilities, then any attack or pasted email through the Live Firewall view: the email, the Reader's raw output and evidence check, the exact Planner request and plan, the policy's decisions, and the measured email bytes that crossed |
+| Ask | The run trace across the firewall, every email the plan touched, decision review cards, the hybrid decision explainer and the security receipt |
 | Attack Lab | One attack through the whole pipeline, stage by stage, with the baseline's result beside it |
-| Security log | Every run's timeline in this session, exportable as JSON |
+| Security log | Every run's timeline in this session, each with its explainer and receipt, exportable as JSON |
 | Status | Mode, App Check, Gemini Nano, the policy in force and its delivery log, and the egress audit |

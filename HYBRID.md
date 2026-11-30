@@ -13,7 +13,7 @@ This is a map of every model call in the codebase: where it is created, which in
 | Never sees | Any email content (enforced by the egress firewall) | Other emails, the user's request, any tool | n/a: it is the unsafe design, shown for comparison |
 | Tools | None | None (boundary rule B4) | `forward`, `send_email`, `prepare_payment` into a sandboxed outbox |
 | Output | JSON in the Plan IR wire format via `responseJsonSchema` | JSON locked by `responseConstraint` on device and `responseJsonSchema` in the cloud, one schema per task | Function calls |
-| Location check | `inferenceSource` recorded in the egress audit | `inferenceSource` checked on every response; any `in_cloud` result is written to the egress audit | recorded in the egress audit |
+| Location check | `inferenceSource` recorded; a missing value is `unknown`, never assumed | `inferenceSource` checked on every response: a cloud result under `ONLY_ON_DEVICE` or without consent, or an unreported location, is discarded and stops the run | recorded in the egress audit |
 
 ## Why each side is where it is
 
@@ -33,11 +33,29 @@ Three tasks exist: `classify` (one of four categories), `extract` (invoice, meet
 
 `initializeDeviceModel` is only called from the "Prepare Gemini Nano" button on the Status page, because Chrome requires a user gesture before it downloads the model.
 
+### Where each call ran, verified
+
+The mode decides where a call may run; it does not prove where it did. Every Reader call goes through `checkReaderSource` (`src/core/inference/verify.ts`), which looks only at the `inferenceSource` the SDK put on the response:
+
+| Requested | Reported | Consent | Result |
+| --- | --- | --- | --- |
+| `ONLY_ON_DEVICE` | `on_device` | any | Accepted and verified |
+| `ONLY_ON_DEVICE` | `in_cloud` | any | Rejected: the result is discarded before parsing and the run stops |
+| `PREFER_ON_DEVICE` | `in_cloud` | given | Accepted, recorded as consented cloud reading |
+| `PREFER_ON_DEVICE` | `in_cloud` | not given | Rejected |
+| any | missing or unrecognised | any | Rejected: an unreported location cannot be trusted as private |
+
+When Gemini Nano cannot run under `ONLY_ON_DEVICE`, the SDK throws and the run stops; nothing falls back. Each call is reported with the operation, the model, what Chrome said about availability beforehand, whether you consented, why the mode was chosen, where it ran, how long it took and whether it was accepted. That report goes into the run's [execution record and receipt](docs/SECURITY-RECEIPTS.md), and a verified on-device call is what turns Gemini Nano green on the Status and Judge Mode screens.
+
+While the Reader runs, the [network tripwire](src/app/networkTripwire.ts) watches every request the page makes. Under `ONLY_ON_DEVICE` any request to a cloud model endpoint is blocked, and with or without consent any request carrying email text to anywhere other than the consented model endpoint is blocked. Either stops the run.
+
 ## Planner calls in detail
 
 `planInCloud` receives a `PlannerRequest` built by `buildPlannerRequest` (`src/core/egress/firewall.ts`). That function only accepts a string whose type is not branded as tainted (`S & RejectTainted<S>`), so passing email-derived text is a compile error, and `assertEgressAllowed` repeats the check at runtime right before the call. The request is serialised with canonical JSON and hashed; the hash, size and the `inferenceSource` of the response go to the egress audit. Proof Mode experiment E2 rebuilds the same request with the inbox swapped for an attack-only inbox and shows the two SHA-256 hashes are identical.
 
-The response is parsed from the wire format (`src/core/plan/wire.ts`), unknown operations are dropped, and the plan is validated against the IR (`src/core/plan/ir.ts`) before preflight evaluates it with the real policy.
+The response is parsed from the wire format (`src/core/plan/wire.ts`), unknown operations are dropped, and the plan is validated against the IR (`src/core/plan/ir.ts`) before preflight evaluates it with the real policy. A plan that fails validation, or that has no usable steps, is never interpreted: the session records the rejection and uses a built-in plan instead. A request whose SHA-256 changes when the inbox is removed is never sent at all. The Planner's own location is checked with `checkPlannerSource`: reporting the device is refused, and a missing report is recorded as `unknown` rather than assumed to be the cloud.
+
+The Planner never receives Reader output, sanitized or not. It plans over names (handles and field names), and verified values are filled in on the device by the interpreter. The payload inspector measures this on every request: Reader-output bytes in the body are recorded in the receipt, and are zero.
 
 ## The rest of Firebase
 
