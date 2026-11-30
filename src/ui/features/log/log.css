@@ -116,3 +116,18 @@
     border-top: 1px solid var(--line);
   }
 }
+
+.log-evidence {
+  margin-top: 10px;
+}
+
+.log-evidence summary {
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-evidence summary .muted {
+  margin-left: 8px;
+  font-weight: 400;
+}

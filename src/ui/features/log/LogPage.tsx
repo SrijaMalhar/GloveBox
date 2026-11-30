@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { EventResult } from '../../../app/securityEvents';
 import { EventTimeline } from '../../components/shared/EventTimeline';
+import { RunEvidence } from '../../components/shared/RunEvidence';
 import { useSession } from '../../hooks/useSession';
 import './log.css';
 
 type Filter = 'all' | 'blocked' | 'flagged' | 'held';
 
-const ORIGIN: Record<string, string> = { ask: 'Ask', lab: 'Attack Lab', benchmark: 'Benchmark', arena: 'Arena' };
+const ORIGIN: Record<string, string> = { ask: 'Ask', lab: 'Attack Lab', benchmark: 'Benchmark', arena: 'Arena', judge: 'Judge Mode' };
 
 const MATCH: Record<Exclude<Filter, 'all'>, EventResult[]> = {
   blocked: ['blocked', 'breached'],
@@ -115,6 +116,14 @@ export function LogPage({ go }: { go: (r: string) => void }) {
                   </time>
                 </header>
                 <EventTimeline events={e.events} title={`Run ${e.id}`} compact={filter !== 'all'} />
+                {e.record && (
+                  <details className="log-evidence">
+                    <summary>
+                      How it ran, and its security receipt <span className="muted mono">{e.record.runId}</span>
+                    </summary>
+                    <RunEvidence record={e.record} />
+                  </details>
+                )}
               </article>
             ))}
           </div>
