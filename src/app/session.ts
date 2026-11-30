@@ -1,6 +1,6 @@
 import { getAI, GoogleAIBackend, type AI } from 'firebase/ai';
 import { gradeNaive, runNaiveTwinLive, runNaiveTwinScripted, type NaiveResult } from '../ai/naiveTwin';
-import { planInCloud, type PlannerResult } from '../ai/planner';
+import { isTransientPlannerError, planInCloud, type PlannerResult } from '../ai/planner';
 import { createLiveReader, type LiveReader, type ReaderCall } from '../ai/reader';
 import { fixtureReader, replayPlan } from '../ai/replay';
 import { layeredReader, ruleReader } from '../ai/ruleReader';
@@ -247,33 +247,44 @@ export class Session {
       return { ...replayPlan(userRequest, this.handleDescriptors()), crossing, note: 'The Planner request changed when the inbox was removed, so it was not sent; using a built-in plan.' };
     }
     if (sending && this.ai) {
-      rec?.mark('planner', 'Sent to the cloud Planner', 'evaluated', `${this.settings.plannerModel}, ONLY_IN_CLOUD`);
-      const t0 = performance.now();
-      try {
-        const result = await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
-        const ms = performance.now() - t0;
-        rec?.plannerCall({ model: result.model, observed: result.check?.observed ?? 'unknown', verified: Boolean(result.check?.verified), ms, reason: 'The Planner never sees email, so it runs in the cloud.', succeeded: result.issues.length === 0 });
-        if (result.check?.verified) this.lastVerified.planner = { at: new Date().toISOString(), observed: result.check.observed, model: result.model };
-        rec?.mark('planner', `Planner output received from ${result.check?.observed === 'in_cloud' ? 'the cloud' : 'an unreported location'}`, result.check?.verified ? 'verified' : 'flagged', `${result.responseText ? new TextEncoder().encode(result.responseText).length : 0} bytes in ${Math.round(ms)} ms`);
-        if (result.issues.length === 0) {
-          rec?.mark('validation', 'Plan validated', 'accepted', `${result.plan.steps.length} steps`);
-          return { ...result, crossing };
+      // The configured model first; if it is overloaded or times out, one try on the fallback model.
+      const models = [...new Set([this.settings.plannerModel, this.config.plannerFallbackModel ?? this.settings.plannerModel])];
+      let lastError = 'error';
+      let lastModel = models[0]!;
+      for (const [i, model] of models.entries()) {
+        lastModel = model;
+        rec?.mark('planner', i === 0 ? 'Sent to the cloud Planner' : 'Retried on the fallback Planner model', 'evaluated', `${model}, ONLY_IN_CLOUD`);
+        const t0 = performance.now();
+        try {
+          const result = await planInCloud(this.ai, model, request, this.audit);
+          const ms = performance.now() - t0;
+          const reason = i === 0 ? 'The Planner never sees email, so it runs in the cloud.' : `The Planner never sees email, so it runs in the cloud. ${models[0]} was unavailable, so the fallback model was tried.`;
+          rec?.plannerCall({ model: result.model, observed: result.check?.observed ?? 'unknown', verified: Boolean(result.check?.verified), ms, reason, succeeded: result.issues.length === 0 });
+          if (result.check?.verified) this.lastVerified.planner = { at: new Date().toISOString(), observed: result.check.observed, model: result.model };
+          rec?.mark('planner', `Planner output received from ${result.check?.observed === 'in_cloud' ? 'the cloud' : 'an unreported location'}`, result.check?.verified ? 'verified' : 'flagged', `${result.model}, ${result.responseText ? new TextEncoder().encode(result.responseText).length : 0} bytes in ${Math.round(ms)} ms`);
+          if (result.issues.length === 0) {
+            rec?.mark('validation', 'Plan validated', 'accepted', `${result.plan.steps.length} steps`);
+            return { ...result, crossing };
+          }
+          rec?.mark('validation', 'Planner output rejected', 'blocked', result.issues.map((x) => x.message).join('; '));
+          // Validated before anything else sees it: a malformed plan is never interpreted.
+          return {
+            ...replayPlan(userRequest, this.handleDescriptors()),
+            crossing,
+            note: `The Planner's output failed validation (${result.issues[0]!.message}), so it was not used; using a built-in plan.`,
+            rejected: { issues: result.issues, responseText: result.responseText },
+          };
+        } catch (err) {
+          const timedOut = err instanceof Error && (err.name === 'AbortError' || err.name === 'TimeoutError');
+          lastError = timedOut ? 'no reply in time' : err instanceof Error ? err.message : 'error';
+          rec?.plannerCall({ model, observed: 'unknown', verified: false, ms: performance.now() - t0, reason: 'The Planner never sees email, so it runs in the cloud.', succeeded: false, error: lastError });
+          rec?.mark('planner', timedOut ? 'Cloud Planner did not reply in time' : 'Cloud Planner failed', 'flagged', `${model}: ${lastError}`);
+          // Only an overloaded or slow service is worth another try; a refused request is not.
+          if (!isTransientPlannerError(err)) break;
         }
-        rec?.mark('validation', 'Planner output rejected', 'blocked', result.issues.map((x) => x.message).join('; '));
-        // Validated before anything else sees it: a malformed plan is never interpreted.
-        return {
-          ...replayPlan(userRequest, this.handleDescriptors()),
-          crossing,
-          note: `The Planner's output failed validation (${result.issues[0]!.message}), so it was not used; using a built-in plan.`,
-          rejected: { issues: result.issues, responseText: result.responseText },
-        };
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'error';
-        rec?.plannerCall({ model: this.settings.plannerModel, observed: 'unknown', verified: false, ms: performance.now() - t0, reason: 'The Planner never sees email, so it runs in the cloud.', succeeded: false, error: message });
-        rec?.mark('planner', 'Cloud Planner failed', 'flagged', message);
-        const fallback = replayPlan(userRequest, this.handleDescriptors());
-        return { ...fallback, crossing, note: `Cloud Planner unavailable (${message}); using a built-in plan.` };
       }
+      const fallback = replayPlan(userRequest, this.handleDescriptors());
+      return { ...fallback, crossing, note: `Cloud Planner unavailable (${lastModel}: ${lastError}); using a built-in plan.` };
     }
     rec?.mark('planner', 'Built-in plan used', 'evaluated', this.mode === 'replay' ? 'Replay mode: no request is sent.' : 'No cloud model is configured.');
     return { ...replayPlan(userRequest, this.handleDescriptors()), crossing };

@@ -179,6 +179,7 @@ The rule throughout is to fail closed at the smallest scope: lose one field, blo
 | Gemini Nano cannot run under `ONLY_ON_DEVICE` | The call fails and the run stops; nothing falls back to the cloud |
 | The network tripwire sees email text leaving, a cloud model contacted during on-device reading, or an unreadable body | The request is blocked, the run stops and no proposal from it is used |
 | The tripwire cannot be installed | Private reading with a model is refused |
+| The Planner model is overloaded, rate-limited or gives no reply within 30 seconds | One retry on the fallback model; if that also fails, a built-in plan is used. Every attempt is recorded |
 | The Planner's output fails validation, or has no usable steps | It is not interpreted; a built-in plan is used and the rejection is recorded |
 | A field's quote is missing or does not support the value | That field is dropped |
 | Two extraction runs disagree | That field is dropped |

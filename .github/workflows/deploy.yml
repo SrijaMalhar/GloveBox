@@ -46,6 +46,7 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
           VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
           VITE_PLANNER_MODEL: ${{ vars.VITE_PLANNER_MODEL }}
+          VITE_PLANNER_FALLBACK_MODEL: ${{ vars.VITE_PLANNER_FALLBACK_MODEL }}
           VITE_READER_CLOUD_MODEL: ${{ vars.VITE_READER_CLOUD_MODEL }}
 
       # The Firebase web config above is public by design. This fails the

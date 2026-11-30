@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_RECAPTCHA_ENTERPRISE_SITE_KEY?: string;
   readonly VITE_APPCHECK_DEBUG?: string;
   readonly VITE_PLANNER_MODEL?: string;
+  readonly VITE_PLANNER_FALLBACK_MODEL?: string;
   readonly VITE_READER_CLOUD_MODEL?: string;
 }
 

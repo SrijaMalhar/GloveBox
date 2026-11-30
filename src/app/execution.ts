@@ -83,7 +83,8 @@ export class RunRecorder {
   }
 
   plannerCall(p: { model: string; observed: Observed; verified: boolean; ms: number; reason: string; succeeded: boolean; error?: string }): void {
-    this.plannerMs = p.ms;
+    // Every attempt counts, so a retry shows up in the latency.
+    this.plannerMs = (this.plannerMs ?? 0) + p.ms;
     this.inference.push({
       role: 'planner',
       operation: 'plan',

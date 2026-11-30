@@ -23,10 +23,13 @@ export interface AppConfig {
   recaptchaSiteKey: string | null;
   appCheckDebug: boolean;
   plannerModel: string;
+  /** Tried once when the Planner model is overloaded or times out. */
+  plannerFallbackModel: string;
   readerCloudModel: string;
 }
 
 export const DEFAULT_PLANNER_MODEL = 'gemini-3.8-flash';
+export const DEFAULT_PLANNER_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 export const DEFAULT_READER_CLOUD_MODEL = 'gemini-3.5-flash-lite';
 
 function clean(value: string | undefined): string | null {
@@ -55,6 +58,7 @@ export function readConfig(env: ImportMetaEnv = import.meta.env): AppConfig {
     recaptchaSiteKey: clean(env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY),
     appCheckDebug: env.VITE_APPCHECK_DEBUG === 'true',
     plannerModel: clean(env.VITE_PLANNER_MODEL) ?? DEFAULT_PLANNER_MODEL,
+    plannerFallbackModel: clean(env.VITE_PLANNER_FALLBACK_MODEL) ?? DEFAULT_PLANNER_FALLBACK_MODEL,
     readerCloudModel: clean(env.VITE_READER_CLOUD_MODEL) ?? DEFAULT_READER_CLOUD_MODEL,
   };
 }
