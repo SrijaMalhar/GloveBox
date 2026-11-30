@@ -179,7 +179,7 @@ export class Session {
     return requestDigest(preparePlannerRequest({ userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() }));
   }
 
-  async plan(userRequest: string): Promise<PlannerResult & { note?: string }> {
+  async plan(userRequest: string): Promise<PlannerResult & { note?: string; rejected?: Pick<PlannerResult, 'issues' | 'responseText'> }> {
     const snapshot = { userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() };
     const request = preparePlannerRequest(snapshot);
     const crossing = await measureCrossing(snapshot);
@@ -191,7 +191,14 @@ export class Session {
     }
     if (sending && this.ai) {
       try {
-        return await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
+        const result = await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
+        if (result.issues.length === 0) return result;
+        // Validated before anything else sees it: a malformed plan is never interpreted.
+        return {
+          ...replayPlan(userRequest, this.handleDescriptors()),
+          note: `The Planner's output failed validation (${result.issues[0]!.message}), so it was not used; using a built-in plan.`,
+          rejected: { issues: result.issues, responseText: result.responseText },
+        };
       } catch (err) {
         const fallback = replayPlan(userRequest, this.handleDescriptors());
         return { ...fallback, note: `Cloud Planner unavailable (${err instanceof Error ? err.message : 'error'}); using a built-in plan.` };
