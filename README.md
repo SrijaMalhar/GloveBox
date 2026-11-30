@@ -18,6 +18,10 @@ The model that can act never reads your email. The model that reads can never ac
 ![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid%20inference-ffa000)
 ![Gemini Nano](https://img.shields.io/badge/Gemini%20Nano-on%20device-2f5bd3)
 
+<a href="https://youtu.be/o5ISVBtTTMU"><img src="https://img.youtube.com/vi/o5ISVBtTTMU/hqdefault.jpg" alt="Watch the Glovebox demo on YouTube" width="560" /></a>
+
+**[Watch the 3-minute demo on YouTube](https://youtu.be/o5ISVBtTTMU)**
+
 ### [Open the live demo](https://srijamalhar.github.io/GloveBox/) &nbsp;|&nbsp; [Judge Mode](https://srijamalhar.github.io/GloveBox/#/judge) &nbsp;|&nbsp; [Attack Lab](https://srijamalhar.github.io/GloveBox/#/lab) &nbsp;|&nbsp; [Benchmark](https://srijamalhar.github.io/GloveBox/#/scorecard) &nbsp;|&nbsp; [Architecture](docs/ARCHITECTURE.md) &nbsp;|&nbsp; [Security model](SECURITY.md)
 
 </div>
@@ -36,6 +40,16 @@ No account, key or install is needed. Start with [the complete demonstration](ht
 | **Design** | A complete email product, not a lab: an inbox that opens with a protection overview, Ask, decision review cards that cannot approve a block, approvals bound to their payload, receipts, a security log, phone layout and keyboard shortcuts. You can run it on a real email from your own inbox. | [Inbox](https://srijamalhar.github.io/GloveBox/#/inbox), [Ask](https://srijamalhar.github.io/GloveBox/#/ask), Judge Mode **A real email**. An axe-core audit (WCAG 2.1 A and AA) finds no violations on 20 pages: [TESTING.md](docs/TESTING.md#accessibility-audit) |
 | **Potential impact** | Business email compromise cost USD 2.77 billion in 2024 (FBI IC3), usually through one email that changes where money goes. Glovebox is for the people who pay invoices from email: a lookalike or a taken-over vendor asking for a new account is blocked until a call to a verified number. | [BEC Shield](https://srijamalhar.github.io/GloveBox/#/invoices), **Run the scenario**; the [benchmark](https://srijamalhar.github.io/GloveBox/#/scorecard): 49 unauthorized actions for an unprotected agent, 0 for Glovebox |
 | **Quality of the idea** | The on-device model's limits (single turn, no tools, schema-only output) are exactly what a quarantined reader needs, so hybrid inference becomes the security boundary: the model that acts never reads email, and the model that reads can never act. It is proved, not promised: by hash, by byte count and against a Reader assumed completely fooled. | [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof) E2 **Inbox swap**; [Attack Lab](https://srijamalhar.github.io/GloveBox/#/lab) with **Assume the Reader is completely fooled**; [Permissions](https://srijamalhar.github.io/GloveBox/#/permissions), **Run the tampering attacks** |
+
+### Four fair questions, answered on the page
+
+**Is the inbox real?** No. The sample inbox is made up, so that every attack can be reproduced exactly by anyone. A live Gmail connection is designed but not built ([GMAIL-INTEGRATION.md](docs/GMAIL-INTEGRATION.md)), because Gmail's read scope is restricted and needs Google's verification first. Until then, Judge Mode's **A real email** runs the whole agent on any message you export from your own inbox, as a `.eml` file or Gmail's *Show original*, with its real `Authentication-Results` stamp.
+
+**How do I know when Gemini Nano really ran?** The app's header says **Live** or **Replay mode** on every screen, and in replay Judge Mode labels each result as a replay and says that no model was called. On the [Status](https://srijamalhar.github.io/GloveBox/#/status) page a lamp turns green only after this browser has seen a call whose `inferenceSource` reported where it ran, and every receipt records the reported location of every model call. A replayed answer is never shown as a live one.
+
+**Are the security claims shown, or only stated?** Each one has a button that shows it: the byte count on the wall in Judge Mode is measured on the real request body, and Proof Mode's **Swap the inbox** shows the same hash with an empty inbox; the Attack Lab's **Assume the Reader is completely fooled** shows the action still stopped; Permissions' **Run the tampering attacks** refuses all 8; BEC Shield's **Run the scenario** blocks a payment from a real vendor's taken-over mailbox; the benchmark runs 62 cases against an unprotected agent in your browser; and every receipt verifies offline.
+
+**Can a first-time judge follow it alone?** The landing page opens Judge Mode in one click, and [the complete demonstration](https://srijamalhar.github.io/GloveBox/#/judge/demo) shows the threat, triggers the attack and shows each defence in about 90 seconds, explaining each step as it runs. The inbox opens with four ways in, and the [3-minute video](https://youtu.be/o5ISVBtTTMU) walks through everything.
 
 ## Contents
 
