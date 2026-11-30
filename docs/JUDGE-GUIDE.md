@@ -25,7 +25,9 @@ Open **[the complete demonstration](https://srijamalhar.github.io/GloveBox/#/jud
 | To see | Do this |
 | --- | --- |
 | An approved action that cannot be changed before it runs | Permissions, **Run the tampering attacks** |
-| A payment fraud investigated end to end | BEC Shield: the findings on each request and the Vendor Trust Ledger |
+| A payment fraud investigated end to end | BEC Shield: the findings on each request and the Vendor Trust Record |
+| A trusted vendor's real mailbox asking for a new account | BEC Shield, **Run the scenario** |
+| One attack against an unprotected agent, live Glovebox and replay Glovebox | Judge Mode, pick an attack, **Compare** in the proving ground |
 | A hidden instruction removed before any model | Judge Mode, **Hidden instructions** |
 | A fooled Reader that still cannot act | Attack Lab, any attack, tick **Assume the Reader is completely fooled** |
 | A real contact's hacked account asking for money | Judge Mode, **Unauthorized action** |

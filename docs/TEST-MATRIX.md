@@ -14,7 +14,7 @@ What has been verified, and how. Each column is a different kind of evidence, an
 
 ✓ = verified. ✗ = not verified. – = does not apply.
 
-Last updated 30 November 2026, at 341 automated tests in 49 files, all passing.
+Last updated 30 November 2026, at 352 automated tests in 52 files, all passing.
 
 ## A. Live hybrid inference
 
@@ -94,6 +94,10 @@ Last updated 30 November 2026, at 341 automated tests in 49 files, all passing.
 | Zero-Trust Action Gateway and its eight tampering attacks | ✓ | ✓ | ✓ | ✓ | – | – | ✓ | `tests/gateway.test.ts`, `tests/ui.test.tsx` |
 | BEC investigation and Vendor Trust Ledger | ✓ | ✓ | ✓ | ✓ | – | – | ✓ | `tests/bec.test.ts`, `tests/ui.test.tsx` |
 | Protection overview, security pipeline, tripwire panel | ✓ | – | ✓ | ✓ | ✗ | ✗ | ✓ | `tests/ui.test.tsx`; statuses read real session state |
+| Proving ground: three configurations | ✓ | – | ✓ | ✓ | ✗ | ✗ | ✓ | `tests/provingGround.test.ts`, `tests/ui.test.tsx`; live configuration B needs the live site |
+| Payload-bound approval envelope in receipts | ✓ | ✓ | ✓ | – | – | – | ✓ | `tests/approvalEnvelope.test.ts` |
+| Vendor Trust Record and taken-over vendor scenario | ✓ | – | ✓ | ✓ | – | – | ✓ | `tests/vendorTrust.test.ts`, `tests/ui.test.tsx` |
+| Gmail connection | ✗ | – | – | – | – | – | – | Designed in [GMAIL-INTEGRATION.md](GMAIL-INTEGRATION.md), not built |
 | Complete security demonstration and welcome | ✓ | – | ✓ | ✓ | ✗ | ✗ | ✓ | `tests/demo.test.ts`, `tests/ui.test.tsx` |
 
 ## Earlier features

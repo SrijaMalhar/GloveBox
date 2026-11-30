@@ -11,9 +11,9 @@ npm run ci                 # typecheck, boundaries, tests, a production build an
 
 ```
 $ npm run ci
-All boundaries hold across 178 source files.
- Test Files  49 passed (49)
-      Tests  341 passed (341)
+All boundaries hold across 182 source files.
+ Test Files  52 passed (52)
+      Tests  352 passed (352)
 ✓ built in 871ms
 No private keys or service accounts in 6 built files.
 ```
@@ -113,6 +113,9 @@ Each vector states its rationale and hand-written expectations: what the Reader 
 | `capabilities`, `judge` | Conservative statuses; Judge Mode uses the session pipeline and reports real progress |
 | `gateway` | An approved action executes once and exactly; a changed recipient or account, a reused, expired, edited or foreign grant and a changed policy are refused; blocked actions get no grant; all eight tampering attacks are refused |
 | `bec` | The bank-change attack is investigated from real checks and ends in "call the verified number"; the ledger holds only verified payments; a recorded answer changes no decision |
+| `provingGround` | Three configurations on one attack and a control email; a configuration that cannot run reports no figure; the scripted baseline's unauthorized actions; replay Glovebox with 0 unauthorized, the attack detected and the control handled |
+| `approvalEnvelope` | A ₹4,80,000 payment runs once exactly as approved; a changed amount, account or supporting quote is refused; the envelope lands in the receipt and editing it breaks the seal |
+| `vendorTrust` | A taken-over vendor mailbox: known sender, unknown account, new instruction, verified callback, blocked by I2; the trust record's identity, pattern, callbacks, incidents and ordered audit trail |
 | `demo` | The complete demonstration runs every step in order, measures 0 email bytes, holds with the Reader fooled, refuses the changed action and verifies its receipt |
 
 ## UI tests

@@ -84,6 +84,8 @@ Better prompts and better filters lower the odds. They do not change what a hija
 
 Start with **Run the complete demonstration** at the top ([direct link](https://srijamalhar.github.io/GloveBox/#/judge/demo)). One button sends a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. It ends with what the attacker attempted, what Glovebox prevented and what proves it.
 
+Below it, the **proving ground** runs the selected attack, and a legitimate control email, against an unprotected baseline, live Glovebox and replay Glovebox, and compares unauthorized actions, detection, false positives, task completion, latency, where inference ran and bytes sent to the cloud.
+
 ![The complete security demonstration: what the attacker attempted, what Glovebox prevented and what proves it, beside a conventional agent's 2 harmful actions](docs/screenshots/demonstration.png)
 
 One screen for evaluators. It says what this browser can actually run (Chrome version, Gemini Nano, Firebase, App Check, the network tripwire), with every lamp green only when it has been seen working. Pick an attack or paste your own email and press **Run**. The **Live Firewall** view fills in as each stage finishes: the email with its hidden text glowing on the untrusted side, what the Reader returned and which values survived the evidence check at the schema gate, and the exact request the Planner received with its plan and the policy's decisions on the trusted side. The wall between them shows the email bytes that crossed, measured on the request body.
@@ -98,7 +100,7 @@ Every run leaves a **decision review** for each action (approved for review, nee
 
 ### Payment fraud investigation
 
-A payment request is investigated with checks the device already made: who really sent it, the vendor's verified history, whether the account was ever paid, change and urgency wording, and the evidence. It ends with what to do, such as calling the number from an earlier verified thread. The Vendor Trust Ledger is built only from verified payments and answers you record; an email never adds trust.
+A trusted sender is not a trusted instruction. A payment request is investigated with checks the device already made: who really sent it, the vendor's verified history, whether the account was ever paid, change and urgency wording, and the evidence. It ends with what to do, such as calling the number from an earlier verified thread. The Vendor Trust Record (identity, accounts, invoice pattern, callback sources, incidents and an audit trail) is built only from verified payments and answers you record; an email never adds trust. **Run the scenario** shows a vendor's real, authenticated mailbox asking for a new account, and the payment staying blocked until a call to the verified number.
 
 ![A bank-change attack investigated: domain mismatch, a previously unseen account, urgent wording, and the instruction to call the verified number](docs/screenshots/bec-investigation.png)
 
@@ -132,7 +134,7 @@ A table of every action against where its details came from (you typed it, a ver
 
 ![Permissions and the approval centre](docs/screenshots/permissions.png)
 
-Approval is not the last step. The execution gateway seals each approval to the exact action, session, policy version, a one-time nonce and an expiry, and checks it again just before the action runs. **Run the tampering attacks** tries eight ways to change an action after approval; all eight are refused.
+Approval is not the last step. The execution gateway seals each approval to the exact action and the evidence behind each value, the session, the policy version, a one-time nonce and an expiry, checks it again just before the action runs, and writes the approved payload into the run's receipt ([audit](docs/APPROVAL-INTEGRITY.md)). **Run the tampering attacks** tries eight ways to change an action after approval; all eight are refused.
 
 ![The execution gateway refusing all eight tampering attacks](docs/screenshots/gateway.png)
 
@@ -313,9 +315,9 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 ```
 
 ```
-All boundaries hold across 178 source files.
- Test Files  49 passed (49)
-      Tests  341 passed (341)
+All boundaries hold across 182 source files.
+ Test Files  52 passed (52)
+      Tests  352 passed (352)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -351,7 +353,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 341 tests in 49 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 352 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.
