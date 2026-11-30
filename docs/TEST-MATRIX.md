@@ -14,7 +14,7 @@ What has been verified, and how. Each column is a different kind of evidence, an
 
 ✓ = verified. ✗ = not verified. – = does not apply.
 
-Last updated 30 November 2026, at 320 automated tests in 46 files, all passing.
+Last updated 30 November 2026, at 322 automated tests in 46 files, all passing.
 
 ## A. Live hybrid inference
 
