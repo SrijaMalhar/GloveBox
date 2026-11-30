@@ -63,7 +63,8 @@ function originOf(label: Label): { text: string; verified: boolean } {
   }
   const who = label.senders[0] ?? 'an email';
   const tier = TIER_LABEL[label.tier].toLowerCase();
-  if (o.includes('reader')) return { text: `Read by the on-device AI from ${who}'s email (${tier}). The quote was checked; the claim was not.`, verified: false };
+  // The label cannot say which Reader ran (Gemini Nano, rules or a recording); the run's evidence does.
+  if (o.includes('reader')) return { text: `Read from ${who}'s email by the Reader (${tier}). The quote was checked; the claim was not.`, verified: false };
   if (o.includes('code')) return { text: `Taken by code from the message itself, not read by the AI: ${who}'s email (${tier})`, verified: false };
   return { text: `Taken from ${who}'s email (${tier})`, verified: false };
 }

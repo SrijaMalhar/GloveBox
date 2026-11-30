@@ -42,7 +42,7 @@ describe('decision review cards', () => {
   it('never presents a value the AI read as verified evidence', async () => {
     for (const p of await invoiceRun()) {
       for (const v of reviewProposal(p).values) {
-        if (/Read by the on-device AI/.test(v.origin)) expect(v.verified).toBe(false);
+        if (/by the Reader/.test(v.origin)) expect(v.verified).toBe(false);
       }
     }
   });
@@ -70,7 +70,8 @@ describe('decision review cards', () => {
     expect(message.verified).toBe(false);
     expect(r.missing.join(' ')).not.toMatch(/message has no quote/);
     const to = r.values.find((v) => v.name === 'to')!;
-    expect(to.origin).toMatch(/Read by the on-device AI/);
+    expect(to.origin).toMatch(/by the Reader/);
+    expect(to.origin).not.toMatch(/AI/);
   });
 
   it('explains every value with where it came from', async () => {
