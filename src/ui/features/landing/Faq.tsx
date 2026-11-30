@@ -70,9 +70,11 @@ const QUESTIONS: Array<{ q: string; a: ReactNode }> = [
 
 export function Faq() {
   return (
-    <section id="faq" tabIndex={-1} className="section faq" aria-labelledby="faq-title">
-      <div className="wrap faq-grid">
-        <h2 id="faq-title">Questions people ask.</h2>
+    <section id="faq" tabIndex={-1} className="site-section" aria-labelledby="faq-title">
+      <div className="site-container faq-grid">
+        <div className="section-head">
+          <h2 id="faq-title">Questions people ask.</h2>
+        </div>
         <div className="faq-list">
           {QUESTIONS.map((item) => (
             <details key={item.q} className="faq-item">

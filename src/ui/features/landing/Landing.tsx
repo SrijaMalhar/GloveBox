@@ -1,18 +1,25 @@
 import { useEffect } from 'react';
-import { Evidence } from './Evidence';
+import { Benchmarks } from './Benchmarks';
+import { Chamber } from './Chamber';
 import { Faq } from './Faq';
+import { FeatureGallery } from './FeatureGallery';
+import { FirewallBand } from './FirewallBand';
+import { Guarantees } from './Guarantees';
 import { Hero } from './Hero';
-import { Seal } from './Seal';
+import { HowItWorks } from './HowItWorks';
+import { Incidents } from './Incidents';
+import { ProofSection } from './ProofSection';
+import { RunIt } from './RunIt';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
-import { Tools } from './Tools';
+import { SplitStage } from './SplitStage';
+import { WhereItRuns } from './WhereItRuns';
 import './landing.css';
 
 /**
- * The public front door. Every section is something to use, not something to
- * read: an email under a UV lamp, the egress wall with your own request going
- * through it, the experiments, and tools for your own mail. Each one runs the
- * same code as the app.
+ * The public front door: what Glovebox is, why it is built this way, and the
+ * evidence. It sits outside the app shell; every demo it shows runs the same
+ * code as the app.
  */
 export function Landing({ go }: { go: (r: string) => void }) {
   useEffect(() => {
@@ -22,22 +29,24 @@ export function Landing({ go }: { go: (r: string) => void }) {
 
   return (
     <div className="site">
-      <a
-        className="skip-link"
-        href="#/"
-        onClick={(e) => {
-          e.preventDefault();
-          document.getElementById('site-main')?.focus();
-        }}
-      >
+      <a className="skip-link" href="#/" onClick={(e) => { e.preventDefault(); document.getElementById('site-main')?.focus(); }}>
         Skip to content
       </a>
       <SiteHeader go={go} />
       <main id="site-main" tabIndex={-1} className="site-main">
-        <Hero go={go} />
-        <Seal />
-        <Evidence go={go} />
-        <Tools go={go} />
+        <Hero go={go}>
+          <Chamber />
+        </Hero>
+        <FirewallBand go={go} />
+        <Incidents />
+        <SplitStage />
+        <FeatureGallery go={go} />
+        <HowItWorks />
+        <ProofSection go={go} />
+        <Benchmarks go={go} />
+        <WhereItRuns />
+        <Guarantees />
+        <RunIt />
         <Faq />
       </main>
       <SiteFooter go={go} />
