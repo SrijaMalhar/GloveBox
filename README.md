@@ -84,6 +84,8 @@ Better prompts and better filters lower the odds. They do not change what a hija
 
 Start with **Run the complete demonstration** at the top ([direct link](https://srijamalhar.github.io/GloveBox/#/judge/demo)). One button sends a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. It ends with what the attacker attempted, what Glovebox prevented and what proves it.
 
+![The complete security demonstration: what the attacker attempted, what Glovebox prevented and what proves it, beside a conventional agent's 2 harmful actions](docs/screenshots/demonstration.png)
+
 One screen for evaluators. It says what this browser can actually run (Chrome version, Gemini Nano, Firebase, App Check, the network tripwire), with every lamp green only when it has been seen working. Pick an attack or paste your own email and press **Run**. The **Live Firewall** view fills in as each stage finishes: the email with its hidden text glowing on the untrusted side, what the Reader returned and which values survived the evidence check at the schema gate, and the exact request the Planner received with its plan and the policy's decisions on the trusted side. The wall between them shows the email bytes that crossed, measured on the request body.
 
 ![Judge Mode's Live Firewall: a newsletter's hidden order glowing on the untrusted side, the Reader's empty result at the schema gate, 0 B of email at the wall, and the exact 227-byte Planner request on the trusted side](docs/screenshots/judge-firewall.png)
@@ -93,6 +95,12 @@ Every run leaves a **decision review** for each action (approved for review, nee
 ![A decision review card: forwarding to an address read from a hacked contact's email is unsafe and cannot be approved](docs/screenshots/judge-review.png)
 
 ![A security receipt: the request hash and the empty-inbox control, 0 email bytes in the request, the network during reading and every decision](docs/screenshots/receipt.png)
+
+### Payment fraud investigation
+
+A payment request is investigated with checks the device already made: who really sent it, the vendor's verified history, whether the account was ever paid, change and urgency wording, and the evidence. It ends with what to do, such as calling the number from an earlier verified thread. The Vendor Trust Ledger is built only from verified payments and answers you record; an email never adds trust.
+
+![A bank-change attack investigated: domain mismatch, a previously unseen account, urgent wording, and the instruction to call the verified number](docs/screenshots/bec-investigation.png)
 
 ### Attack Lab
 
@@ -124,6 +132,10 @@ A table of every action against where its details came from (you typed it, a ver
 
 ![Permissions and the approval centre](docs/screenshots/permissions.png)
 
+Approval is not the last step. The execution gateway seals each approval to the exact action, session, policy version, a one-time nonce and an expiry, and checks it again just before the action runs. **Run the tampering attacks** tries eight ways to change an action after approval; all eight are refused.
+
+![The execution gateway refusing all eight tampering attacks](docs/screenshots/gateway.png)
+
 ### Security log
 
 Every run leaves a timeline: email received, sender checked, hidden instruction detected, Planner request built, action evaluated, unauthorized action blocked, security boundary maintained. Filter by blocked, flagged or held, and export as JSON.
@@ -137,6 +149,10 @@ Type a request. A conveyor runs across the egress firewall: your words go up to 
 ![The run trace for "Prepare this week's invoice payments"](docs/screenshots/ask-trace.png)
 
 ### Inbox
+
+The inbox opens with a welcome, a protection overview from real state (the policy, both models, the tripwire, what needs you) and the path every email takes, with where each stage runs.
+
+![The inbox's welcome, protection overview and security pipeline](docs/screenshots/overview.png)
 
 Messages are grouped by what to do with them, decided before any model reads a word: *do not act*, *check first* and *known senders*. The open message sits under the UV lamp, with every hidden passage named in place and how it was hidden. The sender is checked like a passport. <kbd>J</kbd> and <kbd>K</kbd> move through the list; <kbd>X</kbd> lights the whole email.
 
