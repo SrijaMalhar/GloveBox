@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { ReaderSource } from '../../../core/reader/port';
 import type { ScanResult } from '../../../core/scanner/hidden';
 import type { TrustTier } from '../../../core/types';
@@ -11,6 +11,7 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDate } from '../../lib/format';
 import type { Route } from '../../lib/route';
 import { ProtectionOverview, SecurityPipeline } from '../../components/shared/ProtectionOverview';
+import { Welcome } from '../../components/shared/Welcome';
 import { useSession } from '../../hooks/useSession';
 import './inbox.css';
 
@@ -105,9 +106,16 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
     return () => window.removeEventListener('keydown', onKey);
   }, [selected.id, visible, go]);
 
+  // Follow the selection as you move with J/K or change the filter, but not on arrival,
+  // so the overview above the list stays in view.
+  const arrived = useRef(false);
   useEffect(() => {
+    if (!arrived.current) {
+      arrived.current = true;
+      if (!route.id) return;
+    }
     document.querySelector('.mail-item.selected')?.scrollIntoView?.({ block: 'nearest' });
-  }, [selected.id, filter]);
+  }, [selected.id, filter, route.id]);
 
   const spans = view.scan.hiddenSpans;
 
@@ -115,6 +123,7 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
     <div className="inbox-page">
       {!route.id && (
         <div className="inbox-overview">
+          <Welcome go={go} />
           <ProtectionOverview go={go} attention={counts.danger + counts.caution} />
           <SecurityPipeline go={go} attention={counts.danger + counts.caution} />
         </div>

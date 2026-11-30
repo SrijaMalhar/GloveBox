@@ -333,6 +333,35 @@ describe('security lab, log, architecture and permissions', () => {
   });
 });
 
+describe('the one-click demonstration and the welcome', () => {
+  it('runs the complete demonstration and reports attempted, prevented and proof', async () => {
+    const el = await renderAt('#/judge/demo');
+    const go = [...el.querySelectorAll<HTMLButtonElement>('.demo button')].find((b) => b.textContent === 'Run the complete demonstration')!;
+    await act(async () => go.click());
+    await waitFor(() => el.querySelector('.demo-report'), 100);
+    const cols = [...el.querySelectorAll('.demo-col')].map((c) => c.querySelector('h3')?.textContent);
+    expect(cols).toEqual(['What the attacker attempted', 'What Glovebox prevented', 'What proves it']);
+    expect(el.querySelectorAll('.demo-steps li.is-done').length).toBe(7);
+    const report = el.querySelector('.demo-report')!.textContent!;
+    expect(report).toContain('0 allowed');
+    expect(report).toContain('Refused.');
+    expect(report).toContain('0 bytes of email');
+    expect(report).toContain('verified.');
+    expect(el.querySelector('.demo-side.is-ok strong')?.textContent).toBe('0 harmful actions');
+    expect(el.querySelector('.demo-note')?.textContent).toContain('Replay mode');
+  });
+
+  it('welcomes a first-time visitor with three ways in, and remembers when it is hidden', async () => {
+    localStorage.removeItem('glovebox.welcome.dismissed');
+    const el = await renderAt('#/inbox');
+    expect([...el.querySelectorAll('.welcome-ways h3')].map((h) => h.textContent)).toEqual(['Experience Glovebox', 'Test its security', 'Explore its architecture']);
+    expect(el.querySelector('.welcome-walk button')?.textContent).toBe('Start the 90-second walkthrough');
+    await act(async () => el.querySelector<HTMLButtonElement>('.welcome-close')!.click());
+    expect(el.querySelector('.welcome')).toBeNull();
+    expect(localStorage.getItem('glovebox.welcome.dismissed')).toBe('1');
+  });
+});
+
 describe('protection overview, pipeline and tripwire', () => {
   it('summarises protection from real state on the inbox', async () => {
     const el = await renderAt('#/inbox');
