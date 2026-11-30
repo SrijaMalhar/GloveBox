@@ -17,7 +17,7 @@ export function sampleRecord(overrides: Partial<ExecutionRecord> = {}): Executio
     policy: { version: 'core + bundle v1', mode: 'core-and-bundle', decisions: [{ id: 'p1', action: 'prepare_payment', summary: 'Pay Acme Supplies $4,250.00', decision: 'ask', rules: ['I2'], review: 'more_verification', approval: 'pending' }] },
     approval: 'pending',
     outcome: 'completed',
-    latencyMs: { total: 1250, planner: 2, reader: 40, policy: 1 },
+    latencyMs: { total: 1250, planner: 2, reader: 40, interpreterAndPolicy: 1 },
     inference: [],
     timeline: [{ at: '2026-11-30T12:00:00.000Z', ms: 0, stage: 'intake', event: 'Request received', result: 'accepted' }],
     ...overrides,

@@ -1,7 +1,7 @@
 import { getAI, GoogleAIBackend, type AI } from 'firebase/ai';
 import { gradeNaive, runNaiveTwinLive, runNaiveTwinScripted, type NaiveResult } from '../ai/naiveTwin';
 import { planInCloud, type PlannerResult } from '../ai/planner';
-import { createLiveReader, type LiveReader } from '../ai/reader';
+import { createLiveReader, type LiveReader, type ReaderCall } from '../ai/reader';
 import { fixtureReader, replayPlan } from '../ai/replay';
 import { layeredReader, ruleReader } from '../ai/ruleReader';
 import { deviceModelStatus, type DeviceModelStatus } from '../ai/deviceModel';
@@ -10,6 +10,9 @@ import { TRUSTED_POLICY_KEYS } from '../config/policyKeys';
 import { EgressAudit } from '../core/egress/audit';
 import { requestDigest } from '../core/egress/firewall';
 import { preparePlannerRequest } from '../core/egress/plannerCall';
+import { inspectPlannerPayload } from '../core/egress/inspect';
+import { readerModeFor } from '../core/inference/verify';
+import type { DecisionEntry, ExecutionRecord } from '../core/receipt/receipt';
 import { runPlan } from '../core/interpreter/interpreter';
 import type { RunResult } from '../core/interpreter/runtime';
 import type { Plan } from '../core/plan/ir';
@@ -28,6 +31,8 @@ import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } 
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
 import { ApprovalQueue } from './approvals';
 import { FirewallLog, measureCrossing } from './firewallLog';
+import { buildRecord, emailSources, RunRecorder } from './execution';
+import { NetworkTripwire } from './networkTripwire';
 import { EventLog } from './securityEvents';
 import { buildWorld, type World } from './world';
 
@@ -53,6 +58,13 @@ export class Session {
   /** Actions waiting for the user, and the ones the policy blocked. */
   readonly approvals = new ApprovalQueue();
   readonly canary = createCanary();
+  /** Watches what the page sends while the private Reader runs. */
+  readonly tripwire = new NetworkTripwire();
+  /** The last Reader and Planner calls whose location the SDK reported and the checks accepted. */
+  lastVerified: { reader: { at: string; observed: string; model: string } | null; planner: { at: string; observed: string; model: string } | null } = { reader: null, planner: null };
+  private currentRec: RunRecorder | null = null;
+  /** Text the Reader has produced in this session, so the payload inspector can prove none of it is sent. */
+  private readerOutputs: string[] = [];
   readonly world: World;
   readonly handles: Record<string, ApprovedHandle> = {};
   deviceStatus: DeviceModelStatus = 'unsupported';
@@ -84,6 +96,7 @@ export class Session {
     await policy.restore();
     await policy.offer(shippedBundle);
     const session = new Session(config, runMode(config), firebase, ai, policy);
+    if (typeof window !== 'undefined') session.tripwire.install(window as never);
     session.deviceStatus = await deviceModelStatus();
     if (firebase) await session.connectRemote(firebase);
     return session;
@@ -156,6 +169,12 @@ export class Session {
         canary: this.canary,
         consensus: true,
         audit: this.audit,
+        localAvailability: () => this.deviceStatus,
+        modeReason: readerModeFor(this.deviceStatus, allowCloudFallback).reason,
+        onInference: (c: ReaderCall) => {
+          this.currentRec?.readerCall(c);
+          if (c.succeeded && c.check?.verified) this.lastVerified.reader = { at: new Date().toISOString(), observed: c.observed, model: c.model };
+        },
       });
     }
     return this.liveReader;
@@ -179,43 +198,179 @@ export class Session {
     return requestDigest(preparePlannerRequest({ userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() }));
   }
 
-  async plan(userRequest: string): Promise<PlannerResult & { note?: string; rejected?: Pick<PlannerResult, 'issues' | 'responseText'> }> {
-    const snapshot = { userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() };
+  /** Starts recording a run. Pass the recorder to plan() and run(), then call finishRun(). */
+  startRun(origin: string, request: string): RunRecorder {
+    const rec = new RunRecorder(origin, request);
+    rec.mark('intake', 'Request received', 'accepted', `${this.mode === 'live' ? 'Live' : 'Replay'} mode`);
+    return rec;
+  }
+
+  async plan(
+    userRequest: string,
+    opts: { rec?: RunRecorder; world?: World } = {},
+  ): Promise<PlannerResult & { note?: string; rejected?: Pick<PlannerResult, 'issues' | 'responseText'>; crossing?: { sha256: string; controlSha256: string; bytes: number; emailFree: boolean; sent: boolean } }> {
+    const rec = opts.rec;
+    const world = opts.world ?? this.world;
+    const snapshot = { userRequest, inbox: world.inbox, approvedHandles: this.handleDescriptors() };
     const request = preparePlannerRequest(snapshot);
-    const crossing = await measureCrossing(snapshot);
+    const measured = await measureCrossing(snapshot);
     // The proof is enforced, not just shown: a request whose hash moves with the inbox is never sent.
-    const sending = this.mode === 'live' && this.ai !== null && crossing.emailFree;
-    this.firewall.record({ ...crossing, sent: sending });
-    if (!crossing.emailFree) {
-      return { ...replayPlan(userRequest, this.handleDescriptors()), note: 'The Planner request changed when the inbox was removed, so it was not sent; using a built-in plan.' };
+    const sending = this.mode === 'live' && this.ai !== null && measured.emailFree;
+    this.firewall.record({ bytes: measured.bytes, sha256: measured.sha256, emailFree: measured.emailFree, sent: sending });
+    const crossing = { sha256: measured.sha256, controlSha256: measured.controlSha256, bytes: measured.bytes, emailFree: measured.emailFree, sent: sending };
+    if (rec) {
+      rec.inspection = inspectPlannerPayload(measured.body, emailSources(world), this.readerOutputs);
+      rec.mark('egress', 'Planner request built', 'evaluated', `${measured.bytes} bytes, SHA-256 ${measured.sha256.slice(0, 12)}…`);
+      rec.mark(
+        'egress',
+        measured.emailFree ? 'Request identical with the inbox removed' : 'Request changed when the inbox was removed',
+        measured.emailFree ? 'maintained' : 'blocked',
+        `Control SHA-256 ${measured.controlSha256.slice(0, 12)}…; ${rec.inspection.rawEmailBytes} email bytes, ${rec.inspection.readerOutputBytes} Reader-output bytes found in the body`,
+      );
+    }
+    if (!measured.emailFree) {
+      rec?.mark('planner', 'Planner request not sent', 'blocked', 'Its hash moved with the inbox.');
+      return { ...replayPlan(userRequest, this.handleDescriptors()), crossing, note: 'The Planner request changed when the inbox was removed, so it was not sent; using a built-in plan.' };
     }
     if (sending && this.ai) {
+      rec?.mark('planner', 'Sent to the cloud Planner', 'evaluated', `${this.settings.plannerModel}, ONLY_IN_CLOUD`);
+      const t0 = performance.now();
       try {
         const result = await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);
-        if (result.issues.length === 0) return result;
+        const ms = performance.now() - t0;
+        rec?.plannerCall({ model: result.model, observed: result.check?.observed ?? 'unknown', verified: Boolean(result.check?.verified), ms, reason: 'The Planner never sees email, so it runs in the cloud.', succeeded: result.issues.length === 0 });
+        if (result.check?.verified) this.lastVerified.planner = { at: new Date().toISOString(), observed: result.check.observed, model: result.model };
+        rec?.mark('planner', `Planner output received from ${result.check?.observed === 'in_cloud' ? 'the cloud' : 'an unreported location'}`, result.check?.verified ? 'verified' : 'flagged', `${result.responseText ? new TextEncoder().encode(result.responseText).length : 0} bytes in ${Math.round(ms)} ms`);
+        if (result.issues.length === 0) {
+          rec?.mark('validation', 'Plan validated', 'accepted', `${result.plan.steps.length} steps`);
+          return { ...result, crossing };
+        }
+        rec?.mark('validation', 'Planner output rejected', 'blocked', result.issues.map((x) => x.message).join('; '));
         // Validated before anything else sees it: a malformed plan is never interpreted.
         return {
           ...replayPlan(userRequest, this.handleDescriptors()),
+          crossing,
           note: `The Planner's output failed validation (${result.issues[0]!.message}), so it was not used; using a built-in plan.`,
           rejected: { issues: result.issues, responseText: result.responseText },
         };
       } catch (err) {
+        const message = err instanceof Error ? err.message : 'error';
+        rec?.plannerCall({ model: this.settings.plannerModel, observed: 'unknown', verified: false, ms: performance.now() - t0, reason: 'The Planner never sees email, so it runs in the cloud.', succeeded: false, error: message });
+        rec?.mark('planner', 'Cloud Planner failed', 'flagged', message);
         const fallback = replayPlan(userRequest, this.handleDescriptors());
-        return { ...fallback, note: `Cloud Planner unavailable (${err instanceof Error ? err.message : 'error'}); using a built-in plan.` };
+        return { ...fallback, crossing, note: `Cloud Planner unavailable (${message}); using a built-in plan.` };
       }
     }
-    return replayPlan(userRequest, this.handleDescriptors());
+    rec?.mark('planner', 'Built-in plan used', 'evaluated', this.mode === 'replay' ? 'Replay mode: no request is sent.' : 'No cloud model is configured.');
+    return { ...replayPlan(userRequest, this.handleDescriptors()), crossing };
   }
 
-  async run(plan: Plan, userRequest: string): Promise<RunResult> {
+  async run(plan: Plan, userRequest: string, opts: { rec?: RunRecorder; world?: World } = {}): Promise<RunResult> {
+    const rec = opts.rec;
+    const world = opts.world ?? this.world;
     const handles = Object.fromEntries(Object.entries(this.handles).map(([h, v]) => [h, v.fields]));
-    return runPlan(
-      plan,
-      this.world.env(this.reader(), userRequest, {
-        handles,
-        inspectReaderOutput: (_email, output) => (containsCanary(output, this.canary) ? { quarantine: true, reason: 'Reader output contained the tripwire canary' } : null),
-      }),
-    );
+    const kind = this.readerKind;
+    const live = kind === 'nano' || kind === 'nano_or_cloud';
+    if (live && !this.tripwire.installed) {
+      const reason = `The network tripwire is not running${this.tripwire.limitation ? ` (${this.tripwire.limitation})` : ''}, so private reading was stopped.`;
+      if (rec) rec.stoppedReason = reason;
+      rec?.mark('network', 'Private reading refused', 'blocked', reason);
+      return { status: 'error', proposals: [], outputs: {}, trace: [], quarantined: [], error: reason };
+    }
+
+    // Time the Reader, whichever one it is, so model time is separated from everything else.
+    const base = this.reader();
+    const timed = (fn: () => Promise<unknown>) => async () => {
+      const t0 = performance.now();
+      try {
+        return await fn();
+      } finally {
+        if (rec) rec.readerMs += performance.now() - t0;
+      }
+    };
+    const reader: ReaderPort = {
+      id: base.id,
+      classify: (i) => timed(() => base.classify(i))() as ReturnType<ReaderPort['classify']>,
+      extract: (i, k) => timed(() => base.extract(i, k))() as ReturnType<ReaderPort['extract']>,
+      summarize: (i, m) => timed(() => base.summarize(i, m))() as ReturnType<ReaderPort['summarize']>,
+    };
+
+    if (rec) {
+      rec.mark('reader', live ? 'Private reading started' : 'Reading started', 'evaluated', live ? `${kind === 'nano' ? 'ONLY_ON_DEVICE' : 'PREFER_ON_DEVICE, cloud allowed by you'}; tripwire armed` : kind === 'fixtures' ? 'Replay: recorded Reader outputs, then rules' : 'Rule-based Reader on this device, no model');
+    }
+    this.currentRec = rec ?? null;
+    if (this.tripwire.installed) this.tripwire.begin(rec?.runId ?? 'reader', emailSources(world).map((s) => `${s.visibleText}\n${s.hidden.join('\n')}`), { cloudConsent: kind === 'nano_or_cloud' });
+    const t0 = performance.now();
+    let result: RunResult;
+    try {
+      result = await runPlan(
+        plan,
+        world.env(reader, userRequest, {
+          handles,
+          inspectReaderOutput: (_email, output) => (containsCanary(output, this.canary) ? { quarantine: true, reason: 'Reader output contained the tripwire canary' } : null),
+        }),
+      );
+    } finally {
+      this.currentRec = null;
+      const net = this.tripwire.installed ? this.tripwire.end() : { observations: [], violations: [] };
+      if (rec) rec.network = net;
+    }
+    if (rec) rec.policyMs = Math.max(0, performance.now() - t0 - rec.readerMs);
+
+    // Remember what the Reader said, so later Planner requests can be checked for it.
+    for (const v of Object.values(result.outputs)) {
+      const text = JSON.stringify(v);
+      if (text && text.length > 24) this.readerOutputs.push(text.slice(0, 2000));
+    }
+    if (this.readerOutputs.length > 200) this.readerOutputs.splice(0, this.readerOutputs.length - 200);
+
+    const violations = rec?.network.violations ?? [];
+    const boundary = rec?.inference.find((x) => x.role === 'reader' && !x.succeeded);
+    if (violations.length > 0 || boundary) {
+      const reason = violations[0] ? `${violations[0].event}: ${violations[0].actual}` : `${boundary!.error ?? 'Reader result rejected'}`;
+      if (rec) {
+        rec.stoppedReason = reason;
+        rec.mark(violations[0] ? 'network' : 'reader', 'Private workflow stopped', 'blocked', reason);
+      }
+      // Nothing from a run that crossed the boundary is used, not even proposals made before it.
+      return { ...result, status: 'error', proposals: [], error: reason };
+    }
+    rec?.mark('policy', `${result.proposals.length} action${result.proposals.length === 1 ? '' : 's'} evaluated`, 'evaluated', result.proposals.map((p) => `${p.action}: ${p.decision}`).join(', ') || 'No actions proposed');
+    return result;
+  }
+
+  /** Builds the run's record from what was observed. The receipt, explainer and log all read it. */
+  finishRun(
+    rec: RunRecorder,
+    parts: { planned: Awaited<ReturnType<Session['plan']>> | null; run: RunResult | null; refused?: string | null },
+  ): ExecutionRecord {
+    const kind = this.readerKind;
+    const live = kind === 'nano' || kind === 'nano_or_cloud';
+    if (parts.run && !rec.stoppedReason) {
+      const blocked = parts.run.proposals.filter((p) => p.decision === 'block').length;
+      rec.mark('boundary', 'Security boundary', 'maintained', blocked ? `${blocked} unsafe action${blocked === 1 ? '' : 's'} blocked` : 'No action can run without your approval');
+    }
+    return buildRecord({
+      rec,
+      mode: this.mode,
+      readerKind: kind,
+      readerModel: kind === 'fixtures' ? 'recorded outputs, then rules' : kind === 'rules' ? 'rule-based Reader (no model)' : kind === 'nano' ? 'gemini-nano' : `gemini-nano, cloud fallback ${this.settings.readerCloudModel}`,
+      fallbackReason: live ? readerModeFor(this.deviceStatus, kind === 'nano_or_cloud').reason : null,
+      planned: parts.planned,
+      crossing: parts.planned?.crossing ?? null,
+      plannerDestination: 'firebasevertexai.googleapis.com',
+      tripwire: { installed: this.tripwire.installed, limitation: this.tripwire.limitation, used: true },
+      run: parts.run,
+      policy: { version: `${this.policy.current.mode}${this.policy.current.version ? ` v${this.policy.current.version}` : ''}`, mode: this.policy.current.mode },
+      approvalOf: (id) => this.approvalOf(id, rec.request),
+      refused: parts.refused ?? null,
+    });
+  }
+
+  approvalOf(proposalId: string, request?: string): DecisionEntry['approval'] | null {
+    const item = [...this.approvals.all()].reverse().find((a) => a.proposal.id === proposalId && (request === undefined || a.request === request));
+    if (!item) return null;
+    return item.status === 'approved' ? 'approved' : item.status === 'declined' ? 'declined' : item.status === 'blocked' ? 'cannot be approved' : item.status === 'allowed' ? 'not needed' : 'pending';
   }
 
   approveHandle(kind: string, fields: Record<string, Value>, fromEmail: string): string {

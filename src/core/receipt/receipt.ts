@@ -95,7 +95,8 @@ export interface ExecutionRecord {
   policy: { version: string; mode: string; decisions: DecisionEntry[] };
   approval: 'not needed' | 'pending' | 'approved' | 'declined' | 'mixed';
   outcome: 'completed' | 'stopped' | 'refused';
-  latencyMs: { total: number; planner: number | null; reader: number; policy: number | null };
+  /** Milliseconds. Model time is in planner and reader; interpreterAndPolicy is everything else in the run. */
+  latencyMs: { total: number; planner: number | null; reader: number; interpreterAndPolicy: number | null };
   inference: InferenceEntry[];
   timeline: TimelineEntry[];
 }

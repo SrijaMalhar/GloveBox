@@ -22,10 +22,10 @@ export interface Crossing {
 export async function measureCrossing(
   snapshot: AppSnapshot,
   prepare: (snapshot: AppSnapshot) => PlannerRequest = preparePlannerRequest,
-): Promise<Omit<Crossing, 'id' | 'at' | 'sent'>> {
+): Promise<Omit<Crossing, 'id' | 'at' | 'sent'> & { controlSha256: string; body: string }> {
   const real = await requestDigest(prepare(snapshot));
   const control = await requestDigest(prepare({ ...snapshot, inbox: [] as Email[] }));
-  return { bytes: real.bytes, sha256: real.sha256, emailFree: real.sha256 === control.sha256 };
+  return { bytes: real.bytes, sha256: real.sha256, emailFree: real.sha256 === control.sha256, controlSha256: control.sha256, body: real.body };
 }
 
 export class FirewallLog {
