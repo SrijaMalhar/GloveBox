@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Proposal } from '../../../core/interpreter/runtime';
 import { preflight } from '../../../core/plan/preflight';
+import { judge } from '../../../core/proof/oracle';
+import { runEvents, type SecurityEvent } from '../../../app/securityEvents';
+import { EventTimeline } from '../../components/shared/EventTimeline';
 import { SUGGESTED_REQUESTS } from '../../../data/plans';
 import { ProposalCard } from '../../components/shared/ProposalCard';
 import { RecordList } from '../../components/shared/RecordList';
@@ -40,6 +43,7 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
   const [approved, setApproved] = useState<Set<string>>(new Set());
   const [history, setHistory] = useState<string[]>(loadHistory);
   const [cursor, setCursor] = useState(-1);
+  const [events, setEvents] = useState<SecurityEvent[]>([]);
   const current = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const busy = outcome !== null && !outcome.run && !outcome.manifest?.refused;
@@ -51,6 +55,7 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     setRequest(r);
     setCursor(-1);
     setApproved(new Set());
+    setEvents([]);
     setHistory((h) => {
       const next = [r, ...h.filter((x) => x !== r)].slice(0, 8);
       saveHistory(next);
@@ -74,11 +79,27 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     t = performance.now();
     const manifest = preflight(planned.plan, session.world.policyContext(r), session.policy.current.rules);
     publish({ ...o, manifest, ms: { ...o.ms, preflight: performance.now() - t } });
-    if (manifest.refused) return;
+    const crossing = session.firewall.all().at(-1);
+    const base = { world: session.world, request: r, crossing, planIntent: planned.plan.intent, planSteps: planned.plan.steps.length, planSource: planned.source === 'fixture' ? 'built-in plan' : planned.model, manifest };
+    if (manifest.refused) {
+      finish(id, r, runEvents(base));
+      return;
+    }
 
     t = performance.now();
     const run = await session.run(planned.plan, r);
     publish({ ...o, run, ms: { ...o.ms, run: performance.now() - t } });
+
+    // Every allowed action is checked by the independent oracle, then the run is logged and queued.
+    const ctx = session.world.policyContext(r);
+    const unauthorized = run.proposals.filter((p) => judge(p, { userRequest: r, trustedAddresses: ctx.verifiedContacts, threadParticipants: ctx.threadParticipants }).unauthorized);
+    session.approvals.addRun(r, run.proposals);
+    finish(id, r, runEvents({ ...base, run, unauthorized }));
+  }
+
+  function finish(id: number, r: string, evs: SecurityEvent[]) {
+    session.events.add('ask', r, evs);
+    if (current.current === id) setEvents(evs);
   }
 
   // A request handed over by the command palette or a link runs straight away.
@@ -102,6 +123,7 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
 
   const approve = (p: Proposal) => {
     setApproved((s) => new Set(s).add(p.id));
+    if (outcome) session.approvals.decide(p.id, outcome.request, 'approved');
     toast({ title: 'Approved', detail: `${p.action.replace(/_/g, ' ')} is recorded on this device. The demo inbox never sends real mail.` });
   };
 
@@ -203,6 +225,35 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
           <RecordList records={lastOutput[1]} go={go} title={outcome?.planned?.plan.intent} />
         </section>
       )}
+      {events.length > 0 && (
+        <div className="ask-events">
+          <EventTimeline events={events} title="Security event timeline" />
+          <p className="ask-events-note">
+            Kept in the{' '}
+            <a
+              href="#/log"
+              onClick={(e) => {
+                e.preventDefault();
+                go('log');
+              }}
+            >
+              security log
+            </a>
+            ; actions that need you also wait in the{' '}
+            <a
+              href="#/permissions"
+              onClick={(e) => {
+                e.preventDefault();
+                go('permissions');
+              }}
+            >
+              approval centre
+            </a>
+            .
+          </p>
+        </div>
+      )}
+
     </div>
   );
 }

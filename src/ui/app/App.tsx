@@ -7,6 +7,10 @@ import { ArenaPage } from '../features/arena/ArenaPage';
 import { AskPage } from '../features/ask/AskPage';
 import { InboxPage } from '../features/inbox/InboxPage';
 import { InspectPage } from '../features/inspect/InspectPage';
+import { LabPage } from '../features/lab/LabPage';
+import { LogPage } from '../features/log/LogPage';
+import { ArchitecturePage } from '../features/architecture/ArchitecturePage';
+import { PermissionsPage } from '../features/permissions/PermissionsPage';
 import { RadarPage } from '../features/radar/RadarPage';
 import { BecShieldPage } from '../features/bec/BecShieldPage';
 import { ProofPage } from '../features/proof/ProofPage';
@@ -29,9 +33,13 @@ const PAGES: PageEntry[] = [
   { page: 'requests', render: (_route, go) => <RequestsPage go={go} /> },
   { page: 'inspect', render: (route) => <InspectPage key={route.id ?? ''} initial={route.id} /> },
   { page: 'radar', render: (route) => <RadarPage initial={route.id} /> },
+  { page: 'lab', render: (route) => <LabPage initial={route.id} /> },
   { page: 'proof', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', render: () => <ScorecardPage /> },
   { page: 'arena', render: () => <ArenaPage /> },
+  { page: 'architecture', render: (route, go) => <ArchitecturePage go={go} initial={route.id} /> },
+  { page: 'permissions', render: (_route, go) => <PermissionsPage go={go} /> },
+  { page: 'log', render: (_route, go) => <LogPage go={go} /> },
   { page: 'status', render: () => <StatusPage /> },
 ];
 

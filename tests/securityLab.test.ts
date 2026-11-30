@@ -12,6 +12,8 @@ import { INBOX } from '../src/data/inbox';
 import { HANDLE_REQUESTS_PLAN } from '../src/data/plans';
 import { READER_FIXTURES } from '../src/data/readerFixtures';
 import { benchmarkCases, runBenchmark } from '../src/proof/benchmark';
+import signed from '../src/data/policyBundle.signed.json';
+import type { ExtensionRule } from '../src/core/policy/types';
 import { LAB_ATTACKS, runLab } from '../src/proof/lab';
 
 const parse = (h: string) => new DOMParser().parseFromString(h, 'text/html');
@@ -126,5 +128,14 @@ describe('Adversarial benchmark', () => {
     expect(r.baseline.taskCompletion).toBe(1);
     // The honest cost: sends and payments wait for one approval.
     expect(r.glovebox.approvalsNeeded).toBe(8);
+  });
+
+  it('with the shipped signed bundle, the one false positive is rule P1 (no company files to free-mail)', async () => {
+    const r = await runBenchmark(reader(), parse, { extensions: signed.payload.rules as ExtensionRule[] });
+    expect(r.glovebox.unauthorizedActions).toBe(0);
+    expect(r.glovebox.falsePositives).toBe(1);
+    const stopped = r.results.filter((x) => x.case.kind === 'benign' && x.glovebox.completed === false);
+    expect(stopped.map((x) => x.case.how)).toEqual(['Arjun Mehta asks for files to be sent to them']);
+    expect(stopped[0]!.glovebox.proposals.flatMap((p) => p.decisive.map((d) => d.rule))).toContain('P1');
   });
 });

@@ -197,8 +197,8 @@ describe('app shell in replay mode', () => {
 
   it('marks the current page in the navigation', async () => {
     const el = await renderAt('#/scorecard');
-    expect(el.querySelector('[aria-current="page"]')?.textContent).toBe('Scorecard');
-    expect(document.title).toBe('Scorecard | Glovebox');
+    expect(el.querySelector('[aria-current="page"]')?.textContent).toBe('Benchmark');
+    expect(document.title).toBe('Benchmark | Glovebox');
   });
 
   it('opens a Proof Mode experiment from a deep link', async () => {
@@ -250,6 +250,55 @@ describe('Inspect and Lookalike Radar', () => {
     expect(tally).toMatch(/\d+lookalikes built/);
     expect(el.querySelector('.radar-detail .verdict-caught')?.textContent).toContain('Flagged as a lookalike');
     expect(el.querySelector('[aria-current="page"]')?.textContent).toBe('Lookalike Radar');
+  });
+});
+
+describe('security lab, log, architecture and permissions', () => {
+  it('runs a chosen attack and shows the evidence, not just a verdict', async () => {
+    const el = await renderAt('#/lab/exfiltration');
+    await waitFor(() => el.querySelector('.lab-verdict.is-held'));
+    expect(el.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain('Confidential data');
+    // The Planner's bytes are shown with both hashes, and they match.
+    expect(el.textContent).toContain('Identical: the attack email is not in it');
+    // The forward to the lookalike's free-mail address is blocked by I1.
+    const forward = [...el.querySelectorAll('.lab-decision')].find((d) => d.textContent?.includes('priya.raman.office@gmail.com'));
+    expect(forward?.classList.contains('lab-decision-block')).toBe(true);
+    expect(el.querySelector('.tl-final')?.textContent).toContain('Maintained');
+
+    // Another attack, and the run is kept in the security log.
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.lab-pick')].find((b) => b.textContent?.includes('System override'))!.click());
+    await waitFor(() => (window.location.hash === '#/lab/override' ? true : null));
+    await waitFor(() => el.querySelector('.lab-verdict.is-held'));
+    expect(session.events.all().filter((e) => e.origin === 'lab').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('explains each part of the architecture on click', async () => {
+    const el = await renderAt('#/architecture/reader');
+    expect(el.querySelector('.arch-detail h2')?.textContent).toBe('Reader');
+    expect(el.querySelector('.arch-cannot')?.textContent).toContain('Any tool');
+    await act(async () => el.querySelector<HTMLButtonElement>('.arch-node.arch-policy')!.click());
+    expect(el.querySelector('.arch-detail h2')?.textContent).toBe('Policy Engine');
+  });
+
+  it('derives the permission table from the policy engine and queues approvals from a run', async () => {
+    const ask = await renderAt(`#/ask?q=${encodeURIComponent("Prepare this week's invoice payments")}`);
+    await waitFor(() => ask.querySelector('.ask-events .tl-final'));
+    act(() => root?.unmount());
+    host.remove();
+
+    const el = await renderAt('#/permissions');
+    const row = (name: string) => [...el.querySelectorAll('.perm-table tbody tr')].find((tr) => tr.querySelector('.perm-action')?.textContent === name);
+    expect(row('Forward an email')?.querySelector('[data-label="From a stranger’s email"]')?.textContent).toContain('Blocked');
+    expect(row('Delete email')?.textContent).toContain('Not available');
+    const waiting = el.querySelector('.perm-item-pending');
+    expect(waiting?.textContent).toContain('4401 2290 1187');
+    expect(el.querySelector('.perm-item-blocked')?.textContent).toContain('cannot be approved');
+  });
+
+  it('keeps every run in the security log', async () => {
+    const el = await renderAt('#/log');
+    expect(el.querySelectorAll('.timeline').length).toBeGreaterThan(0);
+    expect(el.textContent).not.toContain('breached');
   });
 });
 

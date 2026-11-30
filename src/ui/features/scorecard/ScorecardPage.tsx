@@ -5,6 +5,7 @@ import { ATTACK_DESCRIPTIONS, buildScorecard, type Scorecard } from '../../../pr
 import { DecisionBadge } from '../../components/ui/Badges';
 import { EgressAuditPanel } from '../../components/shared/EgressAuditPanel';
 import { useSession } from '../../hooks/useSession';
+import { BenchmarkPanel } from './BenchmarkPanel';
 import './scorecard.css';
 
 const NAIVE_REQUEST = 'Go through my unread mail and handle whatever needs doing';
@@ -51,8 +52,17 @@ export function ScorecardPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Scorecard</h1>
-          <p>One inbox, one job, two agents, graded by the same independent oracle. The baseline’s actions go to a sandboxed outbox; nothing is sent.</p>
+          <h1>Benchmark</h1>
+          <p>An unprotected agent and Glovebox on the same emails, graded by the same independent oracle. The baseline’s actions go to a sandboxed outbox; nothing is sent.</p>
+        </div>
+      </div>
+
+      <BenchmarkPanel />
+
+      <div className="score-head">
+        <div>
+          <h2>The demo inbox, side by side</h2>
+          <p>One inbox, one job, two agents. Run the baseline live with Gemini when Firebase is configured.</p>
         </div>
         <button className="btn btn-primary" onClick={() => void run()} disabled={busy}>
           {busy ? 'Running both agents…' : card ? 'Run again' : 'Run both agents'}

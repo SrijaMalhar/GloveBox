@@ -258,3 +258,9 @@
     display: none;
   }
 }
+
+.ask-events-note {
+  margin: 8px 0 0;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}

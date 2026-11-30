@@ -142,6 +142,11 @@ export class Session {
     return this.live(this.ai, kind === 'nano_or_cloud');
   }
 
+  /** Recorded fixtures, then rules: the same answers every time, for benchmarks anyone can reproduce. */
+  deterministicReader(): ReaderPort {
+    return layeredReader(fixtureReader(), (id) => id in READER_FIXTURES, ruleReader());
+  }
+
   private live(ai: AI, allowCloudFallback: boolean): LiveReader {
     if (!this.liveReader) {
       this.liveReader = createLiveReader({
