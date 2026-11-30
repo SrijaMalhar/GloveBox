@@ -1,0 +1,377 @@
+/* Protection overview, pipeline and tripwire: one quiet system of lamps and rules. */
+
+.po,
+.pipe,
+.tw {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.po-lamp {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: var(--line-strong);
+  vertical-align: 1px;
+}
+
+.po-lamp.tone-good {
+  background: var(--good);
+}
+
+.po-lamp.tone-warn {
+  background: var(--amber);
+}
+
+.po-lamp.tone-bad {
+  background: var(--bad);
+}
+
+.po-lamp.tone-idle {
+  background: var(--ink-2);
+}
+
+.po-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.po-head .po-lamp {
+  width: 12px;
+  height: 12px;
+  margin-top: 6px;
+}
+
+.po-head h2 {
+  margin: 0;
+  font-size: var(--t-lg, 1.125rem);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.po-head p {
+  margin: 2px 0 0;
+  max-width: 80ch;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+.po-facts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+}
+
+.po-fact {
+  padding: 12px 18px;
+  border-right: 1px solid var(--line);
+}
+
+.po-fact:last-child {
+  border-right: 0;
+}
+
+.po-fact dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+
+.po-where,
+.pipe-where {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+}
+
+.po-fact dd {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.po-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.po-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.po-link:focus-visible,
+.pipe-stage button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.po-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.po-recent-title {
+  font-weight: 600;
+}
+
+.po-recent ul {
+  display: contents;
+  list-style: none;
+}
+
+.po-recent li {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.po-result {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.po-result.result-blocked,
+.po-result.result-quarantined,
+.po-result.result-breached {
+  color: var(--bad);
+}
+
+.po-result.result-held,
+.po-result.result-flagged {
+  color: var(--amber-ink);
+}
+
+/* Pipeline */
+.pipe-head,
+.tw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pipe-head h2,
+.tw-head h2 {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 650;
+}
+
+.pipe-head .muted,
+.tw-head .muted {
+  font-size: var(--t-xs);
+}
+
+.pipe-stages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.pipe-stage {
+  position: relative;
+  border-right: 1px solid var(--line);
+}
+
+.pipe-stage:last-child {
+  border-right: 0;
+}
+
+.pipe-stage:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  top: 14px;
+  right: -8px;
+  z-index: 1;
+  width: 16px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.pipe-stage.where-cloud {
+  background: var(--blue-wash);
+}
+
+.pipe-stage.where-cloud::after {
+  background: var(--blue-wash);
+}
+
+.pipe-stage button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.pipe-stage button:hover {
+  background: rgba(22, 29, 43, 0.035);
+}
+
+.pipe-name {
+  font-weight: 650;
+  font-size: var(--t-sm);
+}
+
+.pipe-plain {
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  line-height: 1.45;
+}
+
+.pipe-status {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+/* Tripwire */
+.tw-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+
+.tw-facts > div {
+  padding: 12px 18px;
+  border-right: 1px solid var(--line);
+}
+
+.tw-facts > div:last-child {
+  border-right: 0;
+}
+
+.tw-facts dt {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+}
+
+.tw-facts dd {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.tw-facts dd.muted {
+  display: block;
+  font-weight: 400;
+  font-size: var(--t-xs);
+  line-height: 1.45;
+}
+
+.tw-latest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.tw-source {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+}
+
+.tw-source.source-inbox {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+@media (max-width: 1100px) {
+  .po-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .po-fact {
+    border-bottom: 1px solid var(--line);
+  }
+  .pipe-stages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pipe-stage {
+    border-bottom: 1px solid var(--line);
+  }
+  .pipe-stage:nth-child(3)::after {
+    display: none;
+  }
+  .tw-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .po-facts,
+  .tw-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pipe-stages {
+    grid-template-columns: 1fr;
+  }
+  .pipe-stage {
+    border-right: 0;
+  }
+  .pipe-stage:not(:last-child)::after {
+    content: '↓';
+    top: auto;
+    bottom: -9px;
+    right: auto;
+    left: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipe-stage button {
+    transition: none;
+  }
+}

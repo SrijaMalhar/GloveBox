@@ -1,3 +1,4 @@
+import { TripwirePanel } from '../../components/shared/ProtectionOverview';
 import { useEffect, useState } from 'react';
 import type { EventResult } from '../../../app/securityEvents';
 import { EventTimeline } from '../../components/shared/EventTimeline';
@@ -53,6 +54,8 @@ export function LogPage({ go }: { go: (r: string) => void }) {
           <p>Every run leaves a trace: what arrived, what was flagged, what the policy decided and whether the boundary held. Kept on this device.</p>
         </div>
       </header>
+
+      <TripwirePanel go={go} />
 
       <dl className="log-tally">
         <div>

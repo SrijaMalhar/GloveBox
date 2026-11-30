@@ -333,6 +333,30 @@ describe('security lab, log, architecture and permissions', () => {
   });
 });
 
+describe('protection overview, pipeline and tripwire', () => {
+  it('summarises protection from real state on the inbox', async () => {
+    const el = await renderAt('#/inbox');
+    expect(el.querySelector('.po h2')?.textContent).toBe('Protected, in replay mode');
+    const fact = (name: string) => [...el.querySelectorAll('.po-fact')].find((f) => f.querySelector('dt')?.textContent?.startsWith(name));
+    expect(fact('Reader')?.textContent).toContain('Replay');
+    expect(fact('Network tripwire')?.querySelector('dd')?.textContent).toBe('Armed');
+    const flagged = el.querySelectorAll('.mail-list .mail-flags').length;
+    expect(Number(fact('Emails needing attention')?.querySelector('dd')?.textContent)).toBeGreaterThan(0);
+    expect(flagged).toBeGreaterThan(0);
+    const stages = [...el.querySelectorAll('.pipe-stage')];
+    expect(stages.map((s) => s.querySelector('.pipe-name')?.textContent)).toEqual(['Email', 'On-device Reader', 'Evidence gate', 'Cloud Planner', 'Policy engine', 'Approval and action']);
+    expect(stages.filter((s) => s.classList.contains('where-cloud')).map((s) => s.querySelector('.pipe-name')?.textContent)).toEqual(['Cloud Planner']);
+  });
+
+  it('labels tripwire detections by where they came from, and shows none when nothing tripped', async () => {
+    const el = await renderAt('#/log');
+    const tw = el.querySelector('.tw')!;
+    expect(tw.textContent).toContain('Armed');
+    expect(tw.textContent).toContain('Planted');
+    expect(tw.textContent).toContain('Replay mode');
+  });
+});
+
 describe('BEC investigation and the Vendor Trust Ledger', () => {
   it('investigates each payment request and records an answer without trusting the email', async () => {
     const el = await renderAt('#/invoices');

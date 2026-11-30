@@ -10,6 +10,7 @@ import { Icon } from '../../components/ui/Icon';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { formatDate } from '../../lib/format';
 import type { Route } from '../../lib/route';
+import { ProtectionOverview, SecurityPipeline } from '../../components/shared/ProtectionOverview';
 import { useSession } from '../../hooks/useSession';
 import './inbox.css';
 
@@ -112,6 +113,12 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
 
   return (
     <div className="inbox-page">
+      {!route.id && (
+        <div className="inbox-overview">
+          <ProtectionOverview go={go} attention={counts.danger + counts.caution} />
+          <SecurityPipeline go={go} attention={counts.danger + counts.caution} />
+        </div>
+      )}
       <div className="inbox-head">
         <div>
           <h1>Inbox</h1>
