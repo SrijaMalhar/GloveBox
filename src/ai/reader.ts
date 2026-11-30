@@ -1,6 +1,7 @@
-import { getGenerativeModel, InferenceMode, type AI, type GenerativeModel } from 'firebase/ai';
+import { getGenerativeModel, InferenceMode, type AI, type ModelParams, type HybridParams } from 'firebase/ai';
 import type { EgressAudit } from '../core/egress/audit';
 import { sha256Hex } from '../core/hash';
+import { checkReaderSource, InferenceBoundaryError, observedSource, type FallbackRecord, type RequestedMode, type SourceCheck } from '../core/inference/verify';
 import type { ExtractKind } from '../core/plan/ir';
 import { reconcile } from '../core/reader/consensus';
 import { EXTRACT_FIELDS, type ExtractedFields, type ReaderPort, type ReaderSource } from '../core/reader/port';
@@ -17,6 +18,29 @@ export interface LiveReaderOptions {
   /** Read every extraction twice with independent prompts and keep only agreements. */
   consensus: boolean;
   audit: EgressAudit;
+  /** What Chrome reported before reading, for the fallback record. */
+  localAvailability?: () => string;
+  /** Why this mode was chosen, for the fallback record. */
+  modeReason?: string;
+  /** Called for every model call, accepted or not. */
+  onInference?: (call: ReaderCall) => void;
+  /** Test seam: builds the model. Defaults to Firebase AI Logic. */
+  makeModel?: (params: HybridParams) => ReaderModel;
+}
+
+/** The part of a Firebase generative model the Reader uses. */
+export interface ReaderModel {
+  generateContent(prompt: string): Promise<{ response: { text(): string; inferenceSource?: unknown } }>;
+  initializeDeviceModel(onProgress?: (fraction: number) => void): Promise<void>;
+}
+
+/** One Reader model call, as observed. */
+export interface ReaderCall extends FallbackRecord {
+  model: string;
+  startedAt: number;
+  ms: number;
+  check: SourceCheck | null;
+  error?: string;
 }
 
 export interface LiveReader extends ReaderPort {
@@ -34,14 +58,16 @@ export interface LiveReader extends ReaderPort {
  */
 export function createLiveReader(opts: LiveReaderOptions): LiveReader {
   const mode = opts.allowCloudFallback ? InferenceMode.PREFER_ON_DEVICE : InferenceMode.ONLY_ON_DEVICE;
+  const requested = mode as RequestedMode;
   const system = readerSystemPrompt(opts.canary);
-  const models = new Map<string, GenerativeModel>();
+  const make = opts.makeModel ?? ((params: HybridParams) => getGenerativeModel(opts.ai, params) as unknown as ReaderModel);
+  const models = new Map<string, ReaderModel>();
   const disagreements = new Map<string, string[]>();
 
-  const modelFor = (key: string, schema: JsonSchema): GenerativeModel => {
+  const modelFor = (key: string, schema: JsonSchema): ReaderModel => {
     const existing = models.get(key);
     if (existing) return existing;
-    const model = getGenerativeModel(opts.ai, {
+    const model = make({
       mode,
       onDeviceParams: {
         createOptions: {
@@ -55,16 +81,43 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
         model: opts.cloudModel,
         systemInstruction: system,
         generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, temperature: 0 },
-      },
+      } as ModelParams,
     });
     models.set(key, model);
     return model;
   };
 
   const call = async (key: string, schema: JsonSchema, prompt: string): Promise<{ data: Record<string, unknown>; source: ReaderSource }> => {
-    const result = await modelFor(key, schema).generateContent(prompt);
-    const source: ReaderSource = result.response.inferenceSource === 'in_cloud' ? 'in_cloud' : 'on_device';
-    if (source === 'in_cloud') {
+    const startedAt = Date.now();
+    const t0 = performance.now();
+    const record = (observed: ReaderCall['observed'], check: SourceCheck | null, succeeded: boolean, error?: string) =>
+      opts.onInference?.({
+        operation: key,
+        localAvailability: opts.localAvailability?.() ?? 'unknown',
+        cloudConsent: opts.allowCloudFallback,
+        requested,
+        reason: opts.modeReason ?? '',
+        observed,
+        succeeded,
+        model: observed === 'in_cloud' ? opts.cloudModel : 'gemini-nano',
+        startedAt,
+        ms: performance.now() - t0,
+        check,
+        ...(error ? { error } : {}),
+      });
+
+    let result: Awaited<ReturnType<ReaderModel['generateContent']>>;
+    try {
+      result = await modelFor(key, schema).generateContent(prompt);
+    } catch (err) {
+      // ONLY_ON_DEVICE throws when Gemini Nano cannot run: the run stops, nothing falls back.
+      const message = err instanceof Error ? err.message : String(err);
+      record('unknown', null, false, message);
+      throw new Error(`The on-device Reader could not run: ${message}`);
+    }
+
+    const observed = observedSource(result.response.inferenceSource);
+    if (observed === 'in_cloud') {
       opts.audit.record({
         purpose: 'reader_fallback',
         model: opts.cloudModel,
@@ -74,7 +127,11 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
         bytes: new TextEncoder().encode(prompt).length,
       });
     }
-    return { data: parseModelJson(result.response.text()), source };
+    const check = checkReaderSource(requested, observed, opts.allowCloudFallback);
+    record(observed, check, check.ok, check.ok ? undefined : check.reason);
+    // Fail closed: a result from an unexpected or unreported location is discarded, never parsed.
+    if (!check.ok) throw new InferenceBoundaryError(check);
+    return { data: parseModelJson(result.response.text()), source: observed === 'in_cloud' ? 'in_cloud' : 'on_device' };
   };
 
   return {
