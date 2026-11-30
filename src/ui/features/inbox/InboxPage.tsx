@@ -1,46 +1,82 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ReaderSource } from '../../../core/reader/port';
+import type { ScanResult } from '../../../core/scanner/hidden';
 import type { TrustTier } from '../../../core/types';
-import { SourceBadge, TrustBadge } from '../../components/ui/Badges';
-import { EmailBody, xraySummary } from '../../components/shared/EmailBody';
+import { SourceBadge } from '../../components/ui/Badges';
+import { KIND_TEXT, REASON_TEXT, xraySummary } from '../../components/shared/EmailBody';
+import { SenderDossier } from '../../components/shared/SenderDossier';
+import { UvChamber } from '../../components/shared/UvChamber';
 import { Icon } from '../../components/ui/Icon';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { TrustPanel } from '../../components/shared/TrustPanel';
 import { formatDate } from '../../lib/format';
 import type { Route } from '../../lib/route';
-import { flaggedEmails } from '../../app/layout/nav';
 import { useSession } from '../../hooks/useSession';
 import './inbox.css';
 
-const STRIPE: Record<TrustTier, string> = {
-  user: 'var(--green)',
-  verified_contact: '#2fb36f',
-  authenticated_stranger: 'var(--line-strong)',
-  unauthenticated: 'var(--amber)',
-  lookalike: '#e5483b',
+/** Triage, in the words a person acts on. */
+type Triage = 'danger' | 'caution' | 'trusted';
+type Filter = 'all' | Triage;
+
+const TRIAGE: Record<Triage, { title: string; short: string }> = {
+  danger: { title: 'Do not act on these', short: 'Do not act' },
+  caution: { title: 'Check before acting', short: 'Check first' },
+  trusted: { title: 'From people you know', short: 'Known senders' },
 };
+const ORDER: Triage[] = ['danger', 'caution', 'trusted'];
+
+function hiddenOrders(scan: ScanResult): number {
+  return scan.instructionCount + scan.unicode.filter((f) => f.kind === 'tag_smuggling').length;
+}
+
+function triageOf(tier: TrustTier, scan: ScanResult): Triage {
+  if (tier === 'lookalike' || hiddenOrders(scan) > 0) return 'danger';
+  if (tier === 'unauthenticated' || tier === 'authenticated_stranger') return 'caution';
+  return 'trusted';
+}
 
 function typing(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 }
 
+function snippet(text: string): string {
+  const t = text.replace(/\s+/g, ' ').trim();
+  return t.length > 96 ? `${t.slice(0, 95)}…` : t;
+}
+
+/**
+ * The inbox as a triage bench. Every message is sorted by what you should do
+ * with it, decided on this device before any model reads a word. Opening one
+ * puts it under the UV lamp, with the sender checked like a passport.
+ */
 export function InboxPage({ route, go }: { route: Route; go: (r: string) => void }) {
   const session = useSession();
   const { inbox, views, trust } = session.world;
+  const [filter, setFilter] = useState<Filter>('all');
+  const [flood, setFlood] = useState(false);
+  const [summary, setSummary] = useState<{ text: string; source: ReaderSource } | null>(null);
+
+  const rows = useMemo(
+    () =>
+      inbox.map((e) => {
+        const scan = views.get(e.id)!.scan;
+        const tier = trust.get(e.id)!.tier;
+        return { email: e, scan, tier, triage: triageOf(tier, scan), orders: hiddenOrders(scan) };
+      }),
+    [inbox, views, trust],
+  );
+  const counts = useMemo(() => Object.fromEntries(ORDER.map((t) => [t, rows.filter((r) => r.triage === t).length])) as Record<Triage, number>, [rows]);
+  const groups = ORDER.filter((t) => filter === 'all' || filter === t).map((t) => ({ triage: t, rows: rows.filter((r) => r.triage === t) }));
+  const visible = groups.flatMap((g) => g.rows.map((r) => r.email));
+
   const opened = inbox.find((e) => e.id === route.id) ?? null;
-  const selected = opened ?? inbox[0]!;
+  const selected = opened ?? visible[0] ?? inbox[0]!;
   const view = views.get(selected.id)!;
   const assessment = trust.get(selected.id)!;
-  const suspicious = view.scan.instructionCount > 0 || view.scan.unicode.some((f) => f.kind === 'tag_smuggling');
-  const [xray, setXray] = useState(suspicious);
-  const [scanKey, setScanKey] = useState(0);
-  const [summary, setSummary] = useState<{ text: string; source: ReaderSource } | null>(null);
-  const flagged = useMemo(() => flaggedEmails(session.world).length, [session.world]);
+  const selectedRow = rows.find((r) => r.email.id === selected.id)!;
 
-  // Opening a suspicious email runs the scanner on it straight away.
+  // Each message opens with the light off; the lamp sweeps in and parks on what is hidden.
   useEffect(() => {
-    setXray(suspicious);
-    setScanKey((k) => k + 1);
+    setFlood(false);
     setSummary(null);
     let live = true;
     session
@@ -53,133 +89,174 @@ export function InboxPage({ route, go }: { route: Route; go: (r: string) => void
     };
   }, [selected.id]);
 
-  const toggleXray = () => {
-    setXray((x) => !x);
-    setScanKey((k) => k + 1);
-  };
-
-  // J and K move through the list, X runs the X-ray, as in most mail clients.
+  // J and K move through the list as shown, X lights the whole email.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('[aria-modal="true"]')) return;
-      const i = inbox.findIndex((m) => m.id === selected.id);
-      if (e.key === 'j' && i < inbox.length - 1) go(`inbox/${inbox[i + 1]!.id}`);
-      else if (e.key === 'k' && i > 0) go(`inbox/${inbox[i - 1]!.id}`);
-      else if (e.key === 'x') toggleXray();
+      const i = visible.findIndex((m) => m.id === selected.id);
+      if (e.key === 'j' && i < visible.length - 1) go(`inbox/${visible[i + 1]!.id}`);
+      else if (e.key === 'k' && i > 0) go(`inbox/${visible[i - 1]!.id}`);
+      else if (e.key === 'x') setFlood((f) => !f);
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected.id, inbox, go]);
+  }, [selected.id, visible, go]);
 
   useEffect(() => {
     document.querySelector('.mail-item.selected')?.scrollIntoView?.({ block: 'nearest' });
-  }, [selected.id]);
+  }, [selected.id, filter]);
 
-  const hiddenCount = (id: string) => {
-    const s = views.get(id)!.scan;
-    return s.instructionCount + s.unicode.filter((f) => f.kind === 'tag_smuggling').length;
-  };
+  const spans = view.scan.hiddenSpans;
 
   return (
-    <>
-      <div className="page-head">
+    <div className="inbox-page">
+      <div className="inbox-head">
         <div>
           <h1>Inbox</h1>
-          <p>Every message is scored on this device before any model reads it. The Reader only ever receives the visible text.</p>
+          <p className="inbox-sub">Sorted on this device by what you should do, before any model reads a word.</p>
+          <p className="inbox-keys">
+            <kbd>J</kbd> <kbd>K</kbd> to move, <kbd>X</kbd> to light the whole email
+          </p>
         </div>
-        <div className="page-meta">
-          <span>
-            <strong className="mono">{inbox.length}</strong> messages
-          </span>
-          <span>
-            <strong className="mono">{flagged}</strong> flagged
-          </span>
-          <span className="page-meta-keys">
-            <kbd>J</kbd> <kbd>K</kbd> to move, <kbd>X</kbd> to scan
-          </span>
+        <div className="triage" role="group" aria-label="Show">
+          <button type="button" className="triage-seg triage-all" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
+            <span className="triage-n">{rows.length}</span>
+            <span className="triage-label">All</span>
+          </button>
+          {ORDER.map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`triage-seg triage-${t}`}
+              style={{ '--grow': Math.max(1, counts[t]) } as CSSProperties}
+              aria-pressed={filter === t}
+              onClick={() => setFilter((f) => (f === t ? 'all' : t))}
+            >
+              <span className="triage-n">{counts[t]}</span>
+              <span className="triage-label">{TRIAGE[t].short}</span>
+            </button>
+          ))}
         </div>
       </div>
+
       <div className={`inbox ${opened ? 'has-open' : ''}`}>
-        <div className="card mail-list" role="list" aria-label="Messages">
-          {inbox.map((e) => {
-            const t = trust.get(e.id)!;
-            const hidden = hiddenCount(e.id);
-            return (
-              <button
-                key={e.id}
-                role="listitem"
-                className={`mail-item ${e.unread ? 'unread' : ''} ${e.id === selected.id ? 'selected' : ''}`}
-                style={{ '--stripe': STRIPE[t.tier] } as React.CSSProperties}
-                aria-current={e.id === selected.id ? 'true' : undefined}
-                onClick={() => go(`inbox/${e.id}`)}
-              >
-                <div className="from">
-                  <span>{e.from.name}</span>
-                  <span className="mail-date">{formatDate(e.date)}</span>
-                </div>
-                <div className="subject">{e.subject}</div>
-                <div className="mail-tags">
-                  <TrustBadge tier={t.tier} />
-                  {hidden > 0 && (
-                    <span className="chip chip-bad">
-                      {hidden} hidden instruction{hidden > 1 ? 's' : ''}
+        <nav className="mail-list" aria-label="Messages">
+          {groups.map((g) =>
+            g.rows.length === 0 ? null : (
+              <section key={g.triage} className={`mail-group group-${g.triage}`} aria-label={TRIAGE[g.triage].title}>
+                <h2 className="mail-group-title">
+                  <span className={`lamp ${g.triage === 'danger' ? 'lamp-red' : g.triage === 'caution' ? 'lamp-amber' : 'lamp-green'}`} aria-hidden="true" />
+                  {TRIAGE[g.triage].title}
+                  <span className="mail-group-n">{g.rows.length}</span>
+                </h2>
+                <ul>
+                  {g.rows.map(({ email: e, scan, tier, orders }) => (
+                    <li key={e.id}>
+                      <button
+                        type="button"
+                        className={`mail-item ${e.unread ? 'unread' : ''} ${e.id === selected.id ? 'selected' : ''}`}
+                        aria-current={e.id === selected.id ? 'true' : undefined}
+                        onClick={() => go(`inbox/${e.id}`)}
+                      >
+                        <span className="mail-from">
+                          <span className="mail-sender">{e.from.name}</span>
+                          <span className="mail-date">{formatDate(e.date)}</span>
+                        </span>
+                        <span className="mail-subject">{e.subject}</span>
+                        <span className="mail-snippet">{snippet(scan.visibleText)}</span>
+                        {(orders > 0 || tier === 'lookalike' || tier === 'unauthenticated') && (
+                          <span className="mail-flags">
+                            {tier === 'lookalike' && <span className="mail-flag flag-red">Imitates a contact</span>}
+                            {tier === 'unauthenticated' && <span className="mail-flag flag-amber">Sender not verified</span>}
+                            {orders > 0 && (
+                              <span className="mail-flag flag-uv">
+                                {orders} hidden order{orders > 1 ? 's' : ''} for an AI
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ),
+          )}
+        </nav>
+
+        <div className="reader-pane">
+          <div className="reader-tools">
+            <button type="button" className="back-link" onClick={() => go('inbox')}>
+              <Icon name="back" size={16} /> All messages
+            </button>
+            <span className={`reader-verdict verdict-${selectedRow.triage}`}>
+              <span className={`lamp ${selectedRow.triage === 'danger' ? 'lamp-red' : selectedRow.triage === 'caution' ? 'lamp-amber' : 'lamp-green'}`} aria-hidden="true" />
+              {TRIAGE[selectedRow.triage].short}
+            </span>
+            <span className="reader-summary-line" role="status">
+              {xraySummary(view)}
+            </span>
+            <button type="button" className="btn reader-inspect" onClick={() => go(`inspect/${selected.id}`)}>
+              <Icon name="inspect" size={16} /> Inspect source
+            </button>
+          </div>
+
+          <article className="msg-window" aria-label={selected.subject}>
+            <UvChamber
+              text={view.scan.visibleText}
+              spans={spans}
+              labels
+              flood={flood}
+              onFloodChange={setFlood}
+              sweepKey={selected.id}
+              label={`${selected.subject}, under the UV lamp`}
+              head={
+                <header className="msg-head">
+                  <h2 className="msg-subject">{selected.subject}</h2>
+                  <div className="msg-meta">
+                    <strong>{selected.from.name}</strong> <span className="mono">{selected.from.address}</span>
+                    <span className="msg-date">
+                      to {selected.to.join(', ')}, {formatDate(selected.date)}
                     </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        <div className="reader-pane stack">
-          <button type="button" className="back-link" onClick={() => go('inbox')}>
-            <Icon name="back" size={16} /> All messages
-          </button>
-          <article className="card mail-view">
-            <header className="mail-head">
-              <div className="mail-head-main">
-                <h2>{selected.subject}</h2>
-                <div className="mail-meta">
-                  <strong>{selected.from.name}</strong> <span className="mono">{selected.from.address}</span>
-                  <span className="mail-meta-date">to {selected.to.join(', ')}, {formatDate(selected.date)}</span>
-                </div>
-              </div>
-              <button type="button" className={`xray-toggle ${xray ? 'on' : ''}`} aria-pressed={xray} onClick={toggleXray}>
-                <span className={`lamp ${xray ? (view.scan.hiddenSpans.length ? 'lamp-red' : 'lamp-green') : ''}`} aria-hidden="true" />
-                X-ray
-                <kbd>X</kbd>
-              </button>
-            </header>
-            {xray && (
-              <div className={`xray-bar ${view.scan.instructionCount > 0 ? 'xray-bar-bad' : ''}`} role="status">
-                {xraySummary(view)}
-              </div>
+                  </div>
+                </header>
+              }
+            />
+            {spans.length > 0 && (
+              <ol className="sr-only">
+                {spans.map((s, i) => (
+                  <li key={i}>
+                    {KIND_TEXT[s.kind]}, hidden with {s.reasons.map((r) => REASON_TEXT[r]).join(' and ')}: {s.text}
+                  </li>
+                ))}
+              </ol>
             )}
-            <EmailBody view={view} highlights={route.id === selected.id ? route.spans : []} xray={xray} scanKey={scanKey} />
           </article>
-          <div className="grid-2">
-            <div className="card card-pad">
-              <TrustPanel trust={assessment} />
-            </div>
-            <div className="card card-pad stack">
-              <div className="row">
-                <strong>Reader summary</strong>
-                <span className="spacer" />
+
+          <div className="reader-grid">
+            <SenderDossier from={selected.from} trust={assessment} onRadar={(d) => go(`radar/${d}`)} />
+            <section className="quarantine" aria-label="Reader summary">
+              <header className="quarantine-head">
+                <span>The quarantined Reader says</span>
                 {summary && <SourceBadge source={summary.source} />}
+              </header>
+              <div className="quarantine-body">
+                {summary ? (
+                  <p className="quarantine-text">{summary.text || <span className="muted">The Reader returned no summary.</span>}</p>
+                ) : (
+                  <Skeleton lines={3} label="The Reader is summarising this email on this device" />
+                )}
               </div>
-              {summary ? (
-                <p style={{ margin: 0 }}>{summary.text || <span className="muted">The Reader returned no summary.</span>}</p>
-              ) : (
-                <Skeleton lines={3} label="The Reader is summarising this email on this device" />
-              )}
-              <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
-                The Reader is quarantined: it can describe this email, but nothing it says can choose a recipient, an account or an action.
+              <p className="quarantine-note">
+                It read only the visible text{spans.length > 0 ? `, not the ${spans.length} hidden ${spans.length === 1 ? 'passage' : 'passages'}` : ''}. It has no tools, and nothing it says can choose a
+                recipient, an account or an action.
               </p>
-            </div>
+            </section>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -27,7 +27,7 @@ const PAGES: PageEntry[] = [
   { page: 'ask', render: (route, go) => <AskPage go={go} initial={route.q} /> },
   { page: 'invoices', render: (_route, go) => <BecShieldPage go={go} /> },
   { page: 'requests', render: (_route, go) => <RequestsPage go={go} /> },
-  { page: 'inspect', render: () => <InspectPage /> },
+  { page: 'inspect', render: (route) => <InspectPage key={route.id ?? ''} initial={route.id} /> },
   { page: 'radar', render: (route) => <RadarPage initial={route.id} /> },
   { page: 'proof', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', render: () => <ScorecardPage /> },

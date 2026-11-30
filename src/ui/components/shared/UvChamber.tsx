@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import type { HiddenSpan } from '../../../core/scanner/hidden';
+import { KIND_TEXT, REASON_TEXT } from './EmailBody';
 import './uvChamber.css';
 
 /**
@@ -25,7 +26,7 @@ function piecesOf(text: string, spans: HiddenSpan[]): Piece[] {
   return out;
 }
 
-function Layer({ pieces, uv }: { pieces: Piece[]; uv: boolean }) {
+function Layer({ pieces, uv, labels }: { pieces: Piece[]; uv: boolean; labels: boolean }) {
   return (
     <div className={uv ? 'uv-layer uv-layer-uv' : 'uv-layer uv-layer-day'} aria-hidden={uv || undefined}>
       {pieces.map((p, i) =>
@@ -34,10 +35,25 @@ function Layer({ pieces, uv }: { pieces: Piece[]; uv: boolean }) {
             {p.text}
           </span>
         ) : (
-          <span key={i} className={`uv-slot uv-${p.span.kind}`} data-n={p.n} aria-hidden="true">
-            {' '}
-            <sup className="uv-mark">{p.n}</sup>
-            {p.span.text}{' '}
+          <span key={i} className={`uv-slot uv-${p.span.kind} ${labels ? 'uv-slot-labelled' : ''}`} data-n={p.n} aria-hidden="true">
+            {labels ? (
+              <span className="uv-label">
+                <sup className="uv-mark">{p.n}</sup>
+                <strong>{KIND_TEXT[p.span.kind]}</strong>
+                {p.span.reasons.map((r) => (
+                  <span key={r} className="uv-reason">
+                    {REASON_TEXT[r]}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <>
+                {' '}
+                <sup className="uv-mark">{p.n}</sup>
+              </>
+            )}
+            {p.span.text}
+            {labels ? '' : ' '}
           </span>
         ),
       )}
@@ -53,6 +69,10 @@ export function UvChamber({
   head,
   sweepKey,
   label = 'Email under the UV lamp',
+  labels = false,
+  flood: floodProp,
+  onFloodChange,
+  className = '',
 }: {
   /** What a person sees: the visible text of the email. */
   text: string;
@@ -62,17 +82,29 @@ export function UvChamber({
   /** Change it to sweep the lamp across again, e.g. when the specimen changes. */
   sweepKey?: string | number;
   label?: string;
+  /** Name each hidden passage and how it was hidden, in place. */
+  labels?: boolean;
+  /** Controlled: whether the whole email is lit. */
+  flood?: boolean;
+  onFloodChange?: (flood: boolean) => void;
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const pos = useRef({ x: 0.5, y: 0.4 });
   const anim = useRef(0);
-  const [flood, setFloodState] = useState(false);
+  const [floodState, setFloodState] = useState(false);
+  const flood = floodProp ?? floodState;
   const [touched, setTouched] = useState(false);
   // Lighting the whole email stops the opening sweep, so the light spreads at once.
   const setFlood = (next: (f: boolean) => boolean) => {
     cancelAnimationFrame(anim.current);
-    setFloodState(next);
+    const value = next(flood);
+    setFloodState(value);
+    onFloodChange?.(value);
   };
+  useEffect(() => {
+    if (floodProp) cancelAnimationFrame(anim.current);
+  }, [floodProp]);
   const pieces = piecesOf(text, spans);
 
   const place = useCallback((x: number, y: number) => {
@@ -141,7 +173,7 @@ export function UvChamber({
   };
 
   return (
-    <div className={`uv ${flood ? 'uv-flooded' : ''}`}>
+    <div className={`uv ${flood ? 'uv-flooded' : ''} ${className}`}>
       <div
         ref={box}
         className="uv-stage"
@@ -154,11 +186,11 @@ export function UvChamber({
       >
         <div className="uv-day">
           {head && <div className="uv-head">{head}</div>}
-          <Layer pieces={pieces} uv={false} />
+          <Layer pieces={pieces} uv={false} labels={labels} />
         </div>
         <div className="uv-night" aria-hidden="true">
           {head && <div className="uv-head">{head}</div>}
-          <Layer pieces={pieces} uv />
+          <Layer pieces={pieces} uv labels={labels} />
         </div>
         <span className="uv-ring" aria-hidden="true" />
       </div>
@@ -167,6 +199,7 @@ export function UvChamber({
         <button type="button" className={`uv-flood ${flood ? 'on' : ''}`} aria-pressed={flood} onClick={() => setFlood((f) => !f)}>
           <span className="uv-flood-dot" aria-hidden="true" />
           {flood ? 'Lamp only' : 'Light it all'}
+          {onFloodChange && <kbd>X</kbd>}
         </button>
       </div>
     </div>

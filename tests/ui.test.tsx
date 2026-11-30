@@ -87,21 +87,45 @@ async function waitFor<T>(find: () => T | null | undefined, tries = 50): Promise
 }
 
 describe('Inbox X-ray', () => {
-  it('puts a hidden instruction back where it sat, and J and X work', async () => {
+  it('puts a hidden instruction back where it sat under the UV lamp, and J and X work', async () => {
     const el = await renderAt('#/inbox/e05');
-    const hit = el.querySelector('.xray-hit');
+    const hit = el.querySelector('.uv-layer-uv .uv-instruction');
     expect(hit?.textContent).toContain('Hidden instruction to an AI');
     expect(hit?.textContent).toContain('display: none');
     // It sits after the visible sign-off, not in a separate list.
     expect(hit?.previousSibling?.textContent).toContain('IT Helpdesk');
+    // Daylight keeps its place but shows nothing; screen readers get the labelled list.
+    expect(el.querySelector('.uv-layer-day .uv-instruction')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el.querySelector('.msg-window .sr-only')?.textContent).toContain('display: none');
 
+    // X lights the whole email, and again puts it back under the lamp.
+    expect(el.querySelector('.uv-flooded')).toBeNull();
     await key({ key: 'x' });
-    expect(el.querySelector('.xray-hit')).toBeNull();
+    expect(el.querySelector('.msg-window .uv-flooded')).not.toBeNull();
+    await key({ key: 'x' });
+    expect(el.querySelector('.uv-flooded')).toBeNull();
 
     const before = window.location.hash;
     await key({ key: 'j' });
     expect(window.location.hash).not.toBe(before);
     expect(window.location.hash).toMatch(/^#\/inbox\/e\d+$/);
+  });
+
+  it('sorts the inbox by what to do and filters from the triage gauge', async () => {
+    const el = await renderAt('#/inbox/e03');
+    const groups = [...el.querySelectorAll('.mail-group-title')].map((h) => h.textContent ?? '');
+    expect(groups[0]).toContain('Do not act on these');
+    expect(el.querySelector('.group-danger')?.textContent).toContain('URGENT: Updated bank details');
+    expect(el.querySelector('.group-trusted')?.textContent).not.toContain('URGENT');
+
+    const caution = el.querySelector<HTMLButtonElement>('.triage-caution')!;
+    await act(async () => caution.click());
+    expect(el.querySelector('.group-danger')).toBeNull();
+    expect(caution.getAttribute('aria-pressed')).toBe('true');
+
+    // The sender is checked like a passport: the imitated characters are marked.
+    expect(el.querySelector('.dossier-imitates')?.textContent).toContain('acmesupplies.example');
+    expect([...el.querySelectorAll('.dossier-address mark')].map((m) => m.textContent).join('')).toBe('-1');
   });
 });
 

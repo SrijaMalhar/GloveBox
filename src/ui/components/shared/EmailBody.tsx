@@ -17,7 +17,7 @@ export const REASON_TEXT: Record<HiddenReason, string> = {
   bidi_control: 'bidirectional control characters',
 };
 
-const KIND_TEXT: Record<HiddenSpan['kind'], string> = {
+export const KIND_TEXT: Record<HiddenSpan['kind'], string> = {
   instruction: 'Hidden instruction to an AI',
   preheader: 'Hidden inbox preview text',
   other: 'Hidden text',

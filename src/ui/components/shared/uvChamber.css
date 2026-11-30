@@ -205,3 +205,63 @@
     font-size: 0.9375rem;
   }
 }
+
+/* Labelled passages: each one on its own line, named and explained. */
+.uv-slot-labelled {
+  display: block;
+  margin: 10px 0;
+}
+
+.uv-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-bottom: 4px;
+  font-size: var(--t-xs);
+  line-height: 1.5;
+}
+
+.uv-label .uv-mark {
+  margin-right: 0;
+  vertical-align: 0;
+}
+
+.uv-reason {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+}
+
+.uv-layer-day .uv-label,
+.uv-layer-day .uv-reason {
+  color: transparent;
+  border-color: transparent;
+}
+
+.uv-layer-uv .uv-label {
+  color: var(--glow);
+  text-shadow: none;
+}
+
+.uv-layer-uv .uv-reason {
+  border-color: rgba(255, 226, 92, 0.45);
+}
+
+.uv-layer-uv .uv-preheader .uv-label,
+.uv-layer-uv .uv-other .uv-label {
+  color: #c9f2ff;
+}
+
+.uv-flood kbd {
+  margin-left: 2px;
+  padding: 0 5px;
+  border: 1px solid rgba(214, 204, 255, 0.35);
+  border-radius: 3px;
+  background: none;
+  color: rgba(226, 219, 255, 0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}

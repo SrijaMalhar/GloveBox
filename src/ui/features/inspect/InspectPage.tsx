@@ -9,6 +9,7 @@ import { TrustPanel } from '../../components/shared/TrustPanel';
 import { UvChamber } from '../../components/shared/UvChamber';
 import { REASON_TEXT } from '../../components/shared/EmailBody';
 import { useToast } from '../../app/providers/ToastProvider';
+import { useSession } from '../../hooks/useSession';
 import { formatDate } from '../../lib/format';
 import './inspect.css';
 
@@ -39,9 +40,11 @@ const KIND_TEXT = { message: 'Full message with headers', html: 'HTML body only'
  * Inspect any email: paste "Show original" from a mail client, drop a .eml,
  * or try a specimen. The checks are the ones Glovebox runs on its own inbox.
  */
-export function InspectPage() {
+export function InspectPage({ initial = null }: { initial?: string | null }) {
   const toast = useToast();
-  const [raw, setRaw] = useState(() => toRaw(STARTER.email));
+  const session = useSession();
+  // #/inspect/e03 opens that inbox message's source.
+  const [raw, setRaw] = useState(() => toRaw(session.world.inbox.find((e) => e.id === initial) ?? STARTER.email));
   const [domains, setDomains] = useState<string[]>(loadDomains);
   const [draft, setDraft] = useState('');
   const [dragging, setDragging] = useState(false);
