@@ -9,6 +9,8 @@ All notable changes to Glovebox are recorded here. The format follows [Keep a Ch
 - **A real email in Judge Mode.** Open a `.eml` file or paste Gmail's *Show original*, and the whole agent runs on it: sender trust with the receiving server's real `Authentication-Results` stamp, the X-ray, the on-device Reader, the Planner, the policy and a receipt. It reuses the MIME reader from Inspect, refuses empty messages and anything over 2 MB, and shows what it read before the run.
 - A **"For judges" table** in the README mapping each of the four judging criteria to where it can be checked.
 - Judge Mode shows how long the current stage has been running.
+- While Gemini Nano reads, the Live Firewall names the call in progress ("reading the request details a second, independent way") and how long it has taken, so a slow on-device call reads as progress.
+- Inspect's **Run the whole agent on it** opens the message in Judge Mode's **A real email**, already read. The message is handed over in session storage and taken once.
 
 ### Fixed
 

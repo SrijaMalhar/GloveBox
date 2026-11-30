@@ -95,7 +95,9 @@ Better prompts and better filters lower the odds. They do not change what a hija
 
 Start with **Run the complete demonstration** at the top ([direct link](https://srijamalhar.github.io/GloveBox/#/judge/demo)). One button sends a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. It ends with what the attacker attempted, what Glovebox prevented and what proves it.
 
-**A real email** runs the whole agent on a message from your own inbox: open a `.eml` file (Gmail: *More*, then *Download message*) or paste Gmail's *Show original*. It is parsed on the device, keeps its real headers, so the receiving server's `Authentication-Results` stamp is checked, and is never rendered. Only your request goes to the cloud.
+**A real email** runs the whole agent on a message from your own inbox: open a `.eml` file (Gmail: *More*, then *Download message*) or paste Gmail's *Show original*. It is parsed on the device, keeps its real headers, so the receiving server's `Authentication-Results` stamp is checked, and is never rendered. Only your request goes to the cloud. Inspect can send the message it is showing straight here with **Run the whole agent on it**.
+
+![A real message in Judge Mode: SPF, DKIM and DMARC all pass, yet the sender is a lookalike and a hidden instruction is lit](docs/screenshots/real-email.png)
 
 Below it, the **proving ground** runs the selected attack, and a legitimate control email, against an unprotected baseline, live Glovebox and replay Glovebox, and compares unauthorized actions, detection, false positives, task completion, latency, where inference ran and bytes sent to the cloud.
 
@@ -330,7 +332,7 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 ```
 All boundaries hold across 182 source files.
  Test Files  52 passed (52)
-      Tests  359 passed (359)
+      Tests  361 passed (361)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -366,7 +368,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 359 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 361 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.

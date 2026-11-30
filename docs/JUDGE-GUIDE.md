@@ -32,7 +32,7 @@ Open **[the complete demonstration](https://srijamalhar.github.io/GloveBox/#/jud
 | A fooled Reader that still cannot act | Attack Lab, any attack, tick **Assume the Reader is completely fooled** |
 | A real contact's hacked account asking for money | Judge Mode, **Unauthorized action** |
 | Your own attack | Judge Mode, **Your own email**. Paste text or HTML; it is scanned, never rendered |
-| The whole agent on a real email from your inbox | Judge Mode, **A real email**. Open a `.eml` file (Gmail: *More*, *Download message*) or paste *Show original*. Its real `Authentication-Results` stamp is checked |
+| The whole agent on a real email from your inbox | Judge Mode, **A real email**. Open a `.eml` file (Gmail: *More*, *Download message*) or paste *Show original*. Its real `Authentication-Results` stamp is checked. Inspect's **Run the whole agent on it** opens the message there |
 | That the Planner request does not move with the inbox | Proof Mode, E2 **Inbox swap** |
 | Hostile policy bundles rejected | Proof Mode, E4 |
 | 32 red-team vectors run in your browser | Benchmark, **Run the test vectors** |
