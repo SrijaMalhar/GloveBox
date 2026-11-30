@@ -362,6 +362,27 @@ describe('the one-click demonstration and the welcome', () => {
   });
 });
 
+describe('vendor trust', () => {
+  it('keeps a Vendor Trust Record and blocks a payment change from a taken-over vendor mailbox', async () => {
+    const el = await renderAt('#/invoices');
+    await waitFor(() => el.querySelector('.ledger-audit'));
+    expect(el.querySelector('.ledger h2')?.textContent).toBe('Vendor Trust Record');
+    expect(el.querySelector('.ledger')?.textContent).toContain('lookalike domain acme-suppl1es.example');
+    const run = [...el.querySelectorAll<HTMLButtonElement>('.scenario button')].find((b) => b.textContent === 'Run the scenario')!;
+    await act(async () => run.click());
+    await waitFor(() => el.querySelector('.scn-points'));
+    const points = [...el.querySelectorAll('.scn-points li strong')].map((s) => s.textContent);
+    expect(points).toEqual([
+      'The sender is a known contact.',
+      'The account is not a known account.',
+      'The message carries a new payment instruction.',
+      'The callback uses an independently trusted contact.',
+      'The payment change stays blocked until verification.',
+    ]);
+    expect(el.querySelector('.scenario')?.textContent).toContain('Known sender, unknown account');
+  });
+});
+
 describe('the proving ground', () => {
   it('compares the selected attack across three configurations', async () => {
     const el = await renderAt('#/judge/unauthorized');

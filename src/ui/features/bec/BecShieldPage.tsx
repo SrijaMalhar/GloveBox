@@ -3,7 +3,7 @@ import { checkPayments, type CheckedPayment } from '../../../app/payments';
 import { maskAccount, type DriftResult } from '../../../core/provenance/bankDrift';
 import { PAYMENT_HISTORY } from '../../../data/people';
 import { AccountHistory } from './AccountHistory';
-import { InvestigationTable, VendorLedger } from './BecInvestigation';
+import { CompromisedVendor, InvestigationTable, VendorLedger } from './BecInvestigation';
 import { SkeletonBlock } from '../../components/ui/Skeleton';
 import { DecisionBadge, TrustBadge } from '../../components/ui/Badges';
 import { Mitt } from '../../components/ui/Mitt';
@@ -101,6 +101,8 @@ export function BecShieldPage({ go }: { go: (r: string) => void }) {
       </section>
 
       <VendorLedger checked={checked} world={session.world} />
+
+      <CompromisedVendor />
 
       <h2 className="section-title">Payment requests in the inbox</h2>
       <div>
