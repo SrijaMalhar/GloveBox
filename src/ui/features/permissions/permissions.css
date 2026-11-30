@@ -288,3 +288,158 @@
     font-size: var(--t-xs);
   }
 }
+
+/* Execution gateway */
+.gw-lead {
+  margin: 0;
+  padding: 14px 18px 0;
+  max-width: 78ch;
+  color: var(--ink-2, var(--ink));
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+
+.gw-latest,
+.gw-attacks {
+  padding: 14px 18px 18px;
+}
+
+.gw h3 {
+  margin: 0 0 8px;
+  font-size: var(--t-sm);
+  font-weight: 650;
+}
+
+.gw-checks,
+.gw-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gw-checks li {
+  display: grid;
+  grid-template-columns: 18px minmax(10em, 14em) 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.gw-checks .muted {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  overflow-wrap: anywhere;
+}
+
+.gw-mark {
+  font-weight: 700;
+}
+
+.gw-checks .is-ok .gw-mark,
+.gw-table .is-ok strong,
+.gw-entry.is-ok .gw-entry-verdict {
+  color: var(--good);
+}
+
+.gw-checks .is-bad .gw-mark,
+.gw-table .is-bad strong,
+.gw-entry.is-bad .gw-entry-verdict {
+  color: var(--bad);
+}
+
+.gw-entries {
+  margin-top: 12px;
+}
+
+.gw-entry {
+  display: grid;
+  grid-template-columns: minmax(8em, 1fr) auto auto auto;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+
+.gw-entry-action {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.gw-attacks {
+  border-top: 1px solid var(--line);
+}
+
+.gw-attacks-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.gw-attacks-head p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--t-sm);
+}
+
+.gw-score {
+  margin: 14px 0 8px;
+}
+
+.gw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.gw-table th,
+.gw-table td {
+  padding: 8px 10px 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.gw-table thead th {
+  border-top: 0;
+  font-size: var(--t-xs);
+  color: var(--muted, #5b6473);
+  font-weight: 600;
+}
+
+.gw-table tbody th {
+  font-weight: 600;
+  width: 28%;
+}
+
+.perm-exec {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--t-xs);
+}
+
+.perm-exec.is-ok {
+  color: var(--good);
+}
+
+.perm-exec.is-bad {
+  color: var(--bad);
+}
+
+@media (max-width: 720px) {
+  .gw-checks li {
+    grid-template-columns: 18px 1fr;
+  }
+  .gw-checks .muted {
+    grid-column: 2;
+  }
+  .gw-entry {
+    grid-template-columns: 1fr;
+  }
+  .gw-table tbody th {
+    width: auto;
+  }
+}

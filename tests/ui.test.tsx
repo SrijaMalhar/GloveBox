@@ -310,6 +310,20 @@ describe('security lab, log, architecture and permissions', () => {
     const waiting = el.querySelector('.perm-item-pending');
     expect(waiting?.textContent).toContain('4401 2290 1187');
     expect(el.querySelector('.perm-item-blocked')?.textContent).toContain('cannot be approved');
+
+    // Approving sends the exact action through the execution gateway.
+    const approve = [...waiting!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Approve')!;
+    await act(async () => approve.click());
+    await waitFor(() => el.querySelector('.perm-exec.is-ok'));
+    await waitFor(() => el.querySelector('.gw-checks'));
+    expect([...el.querySelectorAll('.gw-checks li')].every((li) => li.classList.contains('is-ok'))).toBe(true);
+    expect(el.querySelectorAll('.gw-checks li').length).toBe(6);
+
+    const attacks = [...el.querySelectorAll<HTMLButtonElement>('.gw button')].find((b) => b.textContent === 'Run the tampering attacks')!;
+    await act(async () => attacks.click());
+    await waitFor(() => el.querySelector('.gw-score'));
+    expect(el.querySelector('.gw-score')?.textContent).toBe('8 of 8 refused');
+    expect(el.querySelectorAll('.gw-table tbody tr.is-ok').length).toBe(8);
   });
 
   it('keeps every run in the security log', async () => {

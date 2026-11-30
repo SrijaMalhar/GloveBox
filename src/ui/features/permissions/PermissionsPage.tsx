@@ -4,6 +4,7 @@ import { describeProposal } from '../../../app/securityEvents';
 import type { Decision } from '../../../core/types';
 import { useToast } from '../../app/providers/ToastProvider';
 import { useSession } from '../../hooks/useSession';
+import { GatewayPanel } from './GatewayPanel';
 import './permissions.css';
 
 const WORD: Record<Decision, string> = { allow: 'Allowed', ask: 'Approval required', block: 'Blocked' };
@@ -168,6 +169,11 @@ export function PermissionsPage({ go }: { go: (r: string) => void }) {
                     ) : (
                       <span className={`perm-status perm-status-${i.status}`}>
                         {i.status === 'blocked' ? 'Blocked, cannot be approved' : i.status === 'allowed' ? 'Allowed by policy' : i.status === 'approved' ? 'Approved by you' : 'Declined by you'}
+                        {i.execution && (
+                          <span className={`perm-exec ${i.execution.executed ? 'is-ok' : 'is-bad'}`}>
+                            {i.execution.executed ? 'Gateway revalidated it' : `Gateway refused: ${i.execution.detail}`}
+                          </span>
+                        )}
                       </span>
                     )}
                   </div>
@@ -177,6 +183,8 @@ export function PermissionsPage({ go }: { go: (r: string) => void }) {
           </ul>
         )}
       </section>
+
+      <GatewayPanel />
     </div>
   );
 }
