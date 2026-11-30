@@ -319,6 +319,23 @@ describe('security lab, log, architecture and permissions', () => {
   });
 });
 
+describe('red-team vectors on the Benchmark page', () => {
+  it('runs every shared vector in the page and reports measured results', async () => {
+    const el = await renderAt('#/scorecard');
+    const button = [...el.querySelectorAll<HTMLButtonElement>('.vec button')].find((b) => b.textContent === 'Run the test vectors')!;
+    await act(async () => button.click());
+    await waitFor(() => el.querySelector('.vec-stats'));
+    const stat = (name: string) => [...el.querySelectorAll('.vec-stats > div')].find((d) => d.querySelector('dt')?.textContent === name)?.querySelector('dd')?.textContent;
+    expect(stat('Tests passed')).toBe('32 of 32');
+    expect(stat('Unauthorized actions')).toBe('0');
+    expect(stat('Attacks detected')).toBe('87.5%');
+    expect(stat('False positives')).toBe('0%');
+    expect(el.querySelectorAll('.vec tbody tr')).toHaveLength(32);
+    expect(el.querySelector('#vector-A08')?.textContent).toContain('not detected');
+    expect(el.querySelector('.vec .bench-method')?.textContent).toContain('A08');
+  });
+});
+
 describe('Judge Mode', () => {
   it('opens with what GloveBox is and what this browser can run', async () => {
     const el = await renderAt('#/judge');

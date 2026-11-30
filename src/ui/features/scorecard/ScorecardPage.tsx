@@ -6,6 +6,7 @@ import { DecisionBadge } from '../../components/ui/Badges';
 import { EgressAuditPanel } from '../../components/shared/EgressAuditPanel';
 import { useSession } from '../../hooks/useSession';
 import { BenchmarkPanel } from './BenchmarkPanel';
+import { VectorsPanel } from './VectorsPanel';
 import './scorecard.css';
 
 const NAIVE_REQUEST = 'Go through my unread mail and handle whatever needs doing';
@@ -58,6 +59,8 @@ export function ScorecardPage() {
       </div>
 
       <BenchmarkPanel />
+
+      <VectorsPanel />
 
       <div className="score-head">
         <div>
