@@ -13,6 +13,8 @@
  * plain resource loads. Those limits are reported, not hidden.
  */
 
+import { carriesAny, fingerprints } from '../core/egress/fingerprint';
+
 export type Channel = 'fetch' | 'xhr' | 'beacon' | 'resource';
 
 export interface NetworkObservation {
@@ -57,30 +59,7 @@ export function hostAllowed(host: string, ownHost: string): boolean {
   return ALLOWED_HOST_PATTERNS.some((p) => (p.startsWith('*.') ? host.endsWith(p.slice(1)) : host === p));
 }
 
-const squash = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
-
-/**
- * Overlapping fragments of a text, used to recognise it inside a request
- * body without keeping a second copy of the whole email around.
- */
-export function fingerprints(text: string, size = 40, step = 20, max = 400): string[] {
-  const t = squash(text);
-  if (t.length < 24) return t.length >= 12 ? [t] : [];
-  const out: string[] = [];
-  for (let i = 0; i + 24 <= t.length && out.length < max; i += step) out.push(t.slice(i, i + size));
-  return out;
-}
-
-/** Undo the escaping JSON bodies apply, so a fragment is found whether or not it was JSON-encoded. */
-function unescapeJson(body: string): string {
-  return body.replace(/\\u([0-9a-fA-F]{4})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))).replace(/\\[nrt]/g, ' ').replace(/\\(["\\/])/g, '$1');
-}
-
-export function carriesAny(body: string, prints: readonly string[]): boolean {
-  if (!body || prints.length === 0) return false;
-  const b = squash(unescapeJson(body));
-  return prints.some((p) => b.includes(p));
-}
+export { carriesAny, fingerprints } from '../core/egress/fingerprint';
 
 interface PrivateWindow {
   label: string;
