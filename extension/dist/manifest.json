@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Glovebox Shield for Gmail",
+  "version": "0.1.0",
+  "description": "Flags lookalike senders, hidden instructions aimed at AI and risky links in the Gmail message you open. Runs in the tab; sends nothing.",
+  "icons": { "128": "icon-128.png" },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": []
+}
