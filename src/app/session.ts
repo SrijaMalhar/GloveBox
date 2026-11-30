@@ -26,7 +26,9 @@ import { READER_FIXTURES } from '../data/readerFixtures';
 import { initFirebase, type FirebaseHandles } from '../firebase/app';
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
+import { ApprovalQueue } from './approvals';
 import { FirewallLog, measureCrossing } from './firewallLog';
+import { EventLog } from './securityEvents';
 import { buildWorld, type World } from './world';
 
 export interface ApprovedHandle {
@@ -46,6 +48,10 @@ export class Session {
   readonly audit = new EgressAudit();
   /** Every Planner request as it reached the egress firewall, with proof that no email was in it. */
   readonly firewall = new FirewallLog();
+  /** The security event timeline for every run in this session. */
+  readonly events = new EventLog();
+  /** Actions waiting for the user, and the ones the policy blocked. */
+  readonly approvals = new ApprovalQueue();
   readonly canary = createCanary();
   readonly world: World;
   readonly handles: Record<string, ApprovedHandle> = {};
@@ -66,6 +72,8 @@ export class Session {
     this.world = buildWorld(INBOX, browserParse, () => this.policy.current.rules);
     this.audit.subscribe(() => this.notify());
     this.firewall.subscribe(() => this.notify());
+    this.events.subscribe(() => this.notify());
+    this.approvals.subscribe(() => this.notify());
   }
 
   static async create(): Promise<Session> {
