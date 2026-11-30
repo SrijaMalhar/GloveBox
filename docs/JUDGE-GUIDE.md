@@ -32,6 +32,7 @@ Open **[the complete demonstration](https://srijamalhar.github.io/GloveBox/#/jud
 | A fooled Reader that still cannot act | Attack Lab, any attack, tick **Assume the Reader is completely fooled** |
 | A real contact's hacked account asking for money | Judge Mode, **Unauthorized action** |
 | Your own attack | Judge Mode, **Your own email**. Paste text or HTML; it is scanned, never rendered |
+| The whole agent on a real email from your inbox | Judge Mode, **A real email**. Open a `.eml` file (Gmail: *More*, *Download message*) or paste *Show original*. Its real `Authentication-Results` stamp is checked |
 | That the Planner request does not move with the inbox | Proof Mode, E2 **Inbox swap** |
 | Hostile policy bundles rejected | Proof Mode, E4 |
 | 32 red-team vectors run in your browser | Benchmark, **Run the test vectors** |
@@ -53,6 +54,8 @@ In **live mode**, on desktop Chrome 139 or newer with Gemini Nano:
 - The Reader runs on the device with `ONLY_ON_DEVICE`, and the location of every call is taken from the SDK's `inferenceSource`. A result from the cloud or from an unreported location is discarded and the run stops.
 - Cloud reading happens only after you tick the consent box on the Status page, and only if Remote Config allows it.
 - The Planner runs in the cloud on Gemini, `ONLY_IN_CLOUD`, and receives only your request and the action grammar.
+
+Runs that call models take turns. While Gemini Nano reads, the tripwire refuses every cloud model call, so the proving ground and the complete demonstration wait for a run in progress instead of starting beside it. A Reader call gets 90 seconds; past that the run stops with the reason in its receipt, and nothing falls back to the cloud.
 
 To prepare Gemini Nano: enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart Chrome, open **Status** and press **Prepare Gemini Nano**. The download can take several minutes.
 

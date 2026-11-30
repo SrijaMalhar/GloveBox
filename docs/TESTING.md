@@ -13,7 +13,7 @@ npm run ci                 # typecheck, boundaries, tests, a production build an
 $ npm run ci
 All boundaries hold across 182 source files.
  Test Files  52 passed (52)
-      Tests  352 passed (352)
+      Tests  359 passed (359)
 ✓ built in 871ms
 No private keys or service accounts in 6 built files.
 ```

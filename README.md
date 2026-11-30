@@ -26,6 +26,17 @@ The model that can act never reads your email. The model that reads can never ac
 
 ---
 
+## For judges: the four criteria, and where to check each one
+
+No account, key or install is needed. Start with [the complete demonstration](https://srijamalhar.github.io/GloveBox/#/judge/demo), then use this table to check any claim yourself.
+
+| Criterion | What Glovebox does | Where to check it |
+| --- | --- | --- |
+| **Technological implementation** | Two Firebase AI Logic models with opposite inference modes, on purpose: the Reader is pinned to Gemini Nano with `ONLY_ON_DEVICE` and a `responseConstraint` schema, and the Planner is pinned to Gemini with `ONLY_IN_CLOUD` and `responseJsonSchema`. The location of every call is checked from `inferenceSource`, not assumed. App Check, Remote Config, a 30-second Planner limit with one fallback model, a 90-second Reader limit that stops instead of falling back, and a network tripwire while reading. | Judge Mode, press **Run**, then **Execution evidence** for where each step ran. [HYBRID.md](HYBRID.md) maps every model call. [TEST-MATRIX.md](docs/TEST-MATRIX.md) separates live, hardware and simulated evidence |
+| **Design** | A complete email product, not a lab: an inbox that opens with a protection overview, Ask, decision review cards that cannot approve a block, approvals bound to their payload, receipts, a security log, phone layout and keyboard shortcuts. You can run it on a real email from your own inbox. | [Inbox](https://srijamalhar.github.io/GloveBox/#/inbox), [Ask](https://srijamalhar.github.io/GloveBox/#/ask), Judge Mode **A real email** |
+| **Potential impact** | Business email compromise cost USD 2.77 billion in 2024 (FBI IC3), usually through one email that changes where money goes. Glovebox is for the people who pay invoices from email: a lookalike or a taken-over vendor asking for a new account is blocked until a call to a verified number. | [BEC Shield](https://srijamalhar.github.io/GloveBox/#/invoices), **Run the scenario**; the [benchmark](https://srijamalhar.github.io/GloveBox/#/scorecard): 49 unauthorized actions for an unprotected agent, 0 for Glovebox |
+| **Quality of the idea** | The on-device model's limits (single turn, no tools, schema-only output) are exactly what a quarantined reader needs, so hybrid inference becomes the security boundary: the model that acts never reads email, and the model that reads can never act. It is proved, not promised: by hash, by byte count and against a Reader assumed completely fooled. | [Proof Mode](https://srijamalhar.github.io/GloveBox/#/proof) E2 **Inbox swap**; [Attack Lab](https://srijamalhar.github.io/GloveBox/#/lab) with **Assume the Reader is completely fooled**; [Permissions](https://srijamalhar.github.io/GloveBox/#/permissions), **Run the tampering attacks** |
+
 ## Contents
 
 1. [What is this?](#01-what-is-this)
@@ -83,6 +94,8 @@ Better prompts and better filters lower the odds. They do not change what a hija
 ### Judge Mode
 
 Start with **Run the complete demonstration** at the top ([direct link](https://srijamalhar.github.io/GloveBox/#/judge/demo)). One button sends a real attack through every layer, assumes the Reader is completely fooled, changes an approved action before it runs, and gives a conventional agent the same email. It ends with what the attacker attempted, what Glovebox prevented and what proves it.
+
+**A real email** runs the whole agent on a message from your own inbox: open a `.eml` file (Gmail: *More*, then *Download message*) or paste Gmail's *Show original*. It is parsed on the device, keeps its real headers, so the receiving server's `Authentication-Results` stamp is checked, and is never rendered. Only your request goes to the cloud.
 
 Below it, the **proving ground** runs the selected attack, and a legitimate control email, against an unprotected baseline, live Glovebox and replay Glovebox, and compares unauthorized actions, detection, false positives, task completion, latency, where inference ran and bytes sent to the cloud.
 
@@ -317,7 +330,7 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 ```
 All boundaries hold across 182 source files.
  Test Files  52 passed (52)
-      Tests  352 passed (352)
+      Tests  359 passed (359)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -353,7 +366,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 352 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 359 tests in 52 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.

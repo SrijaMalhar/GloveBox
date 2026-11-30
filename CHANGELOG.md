@@ -4,7 +4,20 @@ All notable changes to Glovebox are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **A real email in Judge Mode.** Open a `.eml` file or paste Gmail's *Show original*, and the whole agent runs on it: sender trust with the receiving server's real `Authentication-Results` stamp, the X-ray, the on-device Reader, the Planner, the policy and a receipt. It reuses the MIME reader from Inspect, refuses empty messages and anything over 2 MB, and shows what it read before the run.
+- A **"For judges" table** in the README mapping each of the four judging criteria to where it can be checked.
+- Judge Mode shows how long the current stage has been running.
+
+### Fixed
+
+- Pressing **Compare** in the proving ground, or the complete demonstration, while a Judge run was still reading on Gemini Nano made the tripwire refuse the comparison's cloud call. Runs that call models now take turns (`Session.exclusive`), and a refusal by the tripwire is explained in plain words.
+- A Gemini Nano call that never answered left a run waiting forever. Each Reader call now gets 90 seconds (`READER_TIMEOUT_MS`); past that the run stops with the reason recorded, and nothing falls back to the cloud.
+
+### Changed
+
+- The Planner's instructions now state the rule for variable names, after a live `gemini-3.8-flash` plan with an empty name was rejected by validation.
 
 ## [0.3.0] - 2026-11-30
 
