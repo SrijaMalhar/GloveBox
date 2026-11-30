@@ -93,18 +93,23 @@ export class Session {
     this.approvals.subscribe(() => this.notify());
   }
 
-  static async create(): Promise<Session> {
+  /**
+   * A session for this page. `replay: true` builds a second, deterministic
+   * session (recorded Reader outputs and built-in plans, no Firebase, no
+   * network tripwire of its own) for side-by-side comparisons.
+   */
+  static async create(opts: { replay?: boolean } = {}): Promise<Session> {
     const config = readConfig();
-    const firebase = initFirebase(config);
+    const firebase = opts.replay ? null : initFirebase(config);
     const ai = firebase ? getAI(firebase.app, { backend: new GoogleAIBackend() }) : null;
     const policy = new PolicyStore(TRUSTED_POLICY_KEYS, browserStorage());
     await policy.restore();
     await policy.offer(shippedBundle);
-    const session = new Session(config, runMode(config), firebase, ai, policy);
+    const session = new Session(config, opts.replay ? 'replay' : runMode(config), firebase, ai, policy);
     session.gateway = await ActionGateway.create({ policyVersion: () => session.policyVersionLabel() });
     session.gateway.subscribe(() => session.notify());
     session.approvals.onCommit = (item) => void session.executeThroughGateway(item);
-    if (typeof window !== 'undefined') session.tripwire.install(window as never);
+    if (typeof window !== 'undefined' && !opts.replay) session.tripwire.install(window as never);
     session.deviceStatus = await deviceModelStatus();
     if (firebase) await session.connectRemote(firebase);
     if (!firebase) session.appCheck = { state: 'not configured' };
