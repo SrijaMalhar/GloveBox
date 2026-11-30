@@ -14,19 +14,20 @@ What has been verified, and how. Each column is a different kind of evidence, an
 
 ✓ = verified. ✗ = not verified. – = does not apply.
 
-Last updated 30 November 2026, at 322 automated tests in 46 files, all passing.
+Last updated 30 November 2026, at 323 automated tests in 46 files, all passing.
 
 ## A. Live hybrid inference
 
 | Item | Impl. | Unit | Integ. | Browser | Hardware | Live | Replay | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Firebase init and mode selection | ✓ | ✓ | ✓ | ✓ | – | ✗ | ✓ | `src/config/env.ts`; replay in every suite |
-| App Check verified by issuing a token | ✓ | – | ✗ | ✗ | – | ✗ | ✓ (reports not configured) | `verifyAppCheck` in `src/firebase/app.ts` |
-| Supported model ids (`gemini-3.8-flash`, `gemini-3.5-flash-lite`) | ✓ | – | – | – | – | ✗ | – | Checked against the Firebase AI Logic models page |
+| Firebase init and mode selection | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ | `src/config/env.ts`; live on the deployed site with project `glovebox-fec52` |
+| App Check verified by issuing a token | ✓ | – | ✗ | ✓ | – | ✓ | ✓ (reports not configured) | Live: a reCAPTCHA Enterprise token was exchanged on the deployed site, in Chrome 158 and in a second Chromium-based browser |
+| Supported model ids (`gemini-3.8-flash`, `gemini-3.5-flash-lite`) | ✓ | – | – | – | – | ✓ | – | Both accepted by Firebase AI Logic on the live project |
 | Reader `ONLY_ON_DEVICE`, fails closed when Nano cannot run | ✓ | ✓ | – | ✗ | ✗ | ✗ | – | `tests/readerBoundary.test.ts` with a fake model |
 | Reader location from `inferenceSource` only; unknown rejected | ✓ | ✓ | – | ✗ | ✗ | ✗ | – | `tests/inferenceVerify.test.ts`, `tests/readerBoundary.test.ts` |
 | Consented `PREFER_ON_DEVICE` cloud fallback, recorded with reason | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | – | same |
-| Planner `ONLY_IN_CLOUD`, location recorded, malformed output rejected | ✓ | ✓ | ✓ | ✗ | – | ✗ | ✓ | `tests/plannerBoundary.test.ts` with a mocked SDK |
+| Planner `ONLY_IN_CLOUD`, location recorded, malformed output rejected | ✓ | ✓ | ✓ | ✓ | – | partly | ✓ | `tests/plannerBoundary.test.ts`. Live: `gemini-3.5-flash-lite` answered from the cloud in 2.7 s and its malformed plan was refused. `gemini-3.8-flash` has not answered yet: HTTP 500 "high demand", 30 s timeouts, then a free-tier quota error |
+| Planner time limit (30 s) and one retry on the fallback model | ✓ | ✓ | – | ✓ | – | ✓ | – | Live: the limit cut off `gemini-3.8-flash` and the retry on `gemini-3.5-flash-lite` answered |
 | Status shows verified separately from configured | ✓ | ✓ | – | ✓ | ✗ | ✗ | ✓ | `tests/capabilities.test.ts`, screenshots |
 
 ## B. Judge Mode
@@ -99,11 +100,9 @@ Last updated 30 November 2026, at 322 automated tests in 46 files, all passing.
 
 | Gap | What is needed |
 | --- | --- |
-| Gemini Nano on real hardware | Desktop Chrome 139+ with the Prompt API flag, a Firebase project, and one run whose receipt shows `"observed": ["on_device"]` |
-| Live cloud Planner | A Firebase project with AI Logic on the Gemini Developer API and App Check; one run whose receipt shows `planner.observed: "in_cloud"` and `verified: true` |
+| Gemini Nano on real hardware | Chrome 158 on the owner's Mac reports the model ready. Still needed: one completed run whose receipt shows the Reader `"observed": ["on_device"]` |
+| A valid plan from `gemini-3.8-flash` | On 30 November the free tier answered "high demand" and then a quota error. A run when quota is available (or on the Blaze plan) whose receipt shows `planner.observed: "in_cloud"` with a valid plan |
 | Consented cloud Reader | The consent box ticked on Status and one run whose receipt shows the Reader `in_cloud` with consent |
-| App Check | A reCAPTCHA Enterprise key; Status shows **Verified** after a token is issued |
-| Remote Config delivery and Firestore rules | A configured project; Firestore rules have no emulator tests yet |
-| Deployed site | Opening the deployed URL after the next deploy and repeating the browser checks there |
+| Firestore rules | Firestore is not set up for the project, and the rules have no emulator tests yet |
 
-Live verification is done by the repository owner with their Firebase project, and the resulting receipts are the evidence.
+Live checks so far were made on the deployed site on 30 November 2026, in Chrome 158 on the owner's Mac and in a second Chromium-based browser (version 156, without Gemini Nano). Remote Config was fetched and its signed policy verified in both. Live verification is finished by the repository owner with their Firebase project, and the resulting receipts are the evidence.
