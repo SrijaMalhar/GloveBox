@@ -26,7 +26,7 @@ import { INBOX } from '../data/inbox';
 import { CONTACTS, PAYMENT_HISTORY } from '../data/people';
 import shippedBundle from '../data/policyBundle.signed.json';
 import { READER_FIXTURES } from '../data/readerFixtures';
-import { initFirebase, type FirebaseHandles } from '../firebase/app';
+import { initFirebase, verifyAppCheck, type FirebaseHandles } from '../firebase/app';
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
 import { ApprovalQueue } from './approvals';
@@ -63,6 +63,8 @@ export class Session {
   /** The last Reader and Planner calls whose location the SDK reported and the checks accepted. */
   lastVerified: { reader: { at: string; observed: string; model: string } | null; planner: { at: string; observed: string; model: string } | null } = { reader: null, planner: null };
   private currentRec: RunRecorder | null = null;
+  /** App Check as tested by requesting a token, not as configured. */
+  appCheck: { state: 'unverified' | 'verified' | 'failed' | 'not configured'; at?: string; error?: string } = { state: 'unverified' };
   /** Text the Reader has produced in this session, so the payload inspector can prove none of it is sent. */
   private readerOutputs: string[] = [];
   readonly world: World;
@@ -99,6 +101,8 @@ export class Session {
     if (typeof window !== 'undefined') session.tripwire.install(window as never);
     session.deviceStatus = await deviceModelStatus();
     if (firebase) await session.connectRemote(firebase);
+    if (!firebase) session.appCheck = { state: 'not configured' };
+    else void session.checkAppCheck();
     return session;
   }
 
@@ -196,6 +200,16 @@ export class Session {
   /** The exact bytes the Planner would receive, for display and for Proof Mode. */
   async plannerPreview(userRequest: string) {
     return requestDigest(preparePlannerRequest({ userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() }));
+  }
+
+  async checkAppCheck(): Promise<void> {
+    this.appCheck = await verifyAppCheck(this.firebase);
+    this.notify();
+  }
+
+  /** The newest recorded run that completed, for the status screens. */
+  lastCompletedRun(): ExecutionRecord | null {
+    return [...this.events.all()].reverse().find((e) => e.record?.outcome === 'completed')?.record ?? null;
   }
 
   /** Starts recording a run. Pass the recorder to plan() and run(), then call finishRun(). */

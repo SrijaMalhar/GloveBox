@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
+import { getToken, initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 import type { AppConfig } from '../config/env';
 
 export type AppCheckMode = 'recaptcha_enterprise' | 'debug_token' | 'not_configured';
@@ -44,4 +44,19 @@ export function initFirebase(config: AppConfig): FirebaseHandles | null {
   }
   handles = { app, appCheck, appCheckMode };
   return handles;
+}
+
+/**
+ * Asks App Check for a token. Success means attestation really works in this
+ * browser; it is the only thing that marks App Check as verified.
+ */
+export async function verifyAppCheck(h: FirebaseHandles | null): Promise<{ state: 'verified' | 'failed' | 'not configured'; at: string; error?: string }> {
+  const at = new Date().toISOString();
+  if (!h?.appCheck) return { state: 'not configured', at };
+  try {
+    const t = await getToken(h.appCheck, false);
+    return t.token ? { state: 'verified', at } : { state: 'failed', at, error: 'No token returned.' };
+  } catch (err) {
+    return { state: 'failed', at, error: err instanceof Error ? err.message : String(err) };
+  }
 }
