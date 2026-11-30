@@ -38,6 +38,30 @@ export function customEmail(input: { fromName: string; fromAddress: string; subj
 /** The largest real message Judge Mode accepts, in bytes. Gmail's own limit for a message is 25 MB; a text message is far smaller. */
 export const REAL_EMAIL_MAX_BYTES = 2_000_000;
 
+/** Where Inspect leaves a message for Judge Mode to open in its A real email tab. Session storage only: it never leaves this tab. */
+export const REAL_EMAIL_HANDOFF_KEY = 'glovebox.judge.realEmail';
+
+/** Leaves a raw message for Judge Mode. Returns false where session storage is unavailable. */
+export function handOffRealEmail(raw: string): boolean {
+  try {
+    sessionStorage.setItem(REAL_EMAIL_HANDOFF_KEY, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Takes the message Inspect left, once. */
+export function takeRealEmailHandoff(): string | null {
+  try {
+    const raw = sessionStorage.getItem(REAL_EMAIL_HANDOFF_KEY);
+    sessionStorage.removeItem(REAL_EMAIL_HANDOFF_KEY);
+    return raw;
+  } catch {
+    return null;
+  }
+}
+
 let realCount = 0;
 
 /**

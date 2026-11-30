@@ -514,6 +514,18 @@ describe('Judge Mode with a real message', () => {
   });
 });
 
+describe('Inspect hands a message to Judge Mode', () => {
+  it('opens the inspected message in A real email, already read', async () => {
+    const el = await renderAt('#/inspect');
+    const go = await waitFor(() => [...el.querySelectorAll<HTMLButtonElement>('.ins-verdict-actions button')].find((b) => b.textContent === 'Run the whole agent on it'));
+    await act(async () => go.click());
+    await waitFor(() => (window.location.hash === '#/judge/real' ? true : null));
+    const sum = await waitFor(() => el.querySelector('.judge-real-sum'));
+    expect(sum.textContent).toContain('Subject');
+    expect(sessionStorage.getItem('glovebox.judge.realEmail')).toBeNull();
+  });
+});
+
 describe('error boundary', () => {
   function Boom(): React.ReactNode {
     throw new Error('kaboom');

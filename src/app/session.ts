@@ -78,6 +78,8 @@ export class Session {
   settings: RemoteSettings;
   private liveReader: LiveReader | null = null;
   private listeners = new Set<() => void>();
+  /** The on-device Reader call in progress, if any, in plain words. Shown while a run reads. */
+  readerActivity: { label: string; startedAt: number } | null = null;
 
   private constructor(
     readonly config: AppConfig,
@@ -211,7 +213,13 @@ export class Session {
         audit: this.audit,
         localAvailability: () => this.deviceStatus,
         modeReason: readerModeFor(this.deviceStatus, allowCloudFallback).reason,
+        onStart: ({ label }) => {
+          this.readerActivity = { label, startedAt: Date.now() };
+          this.notify();
+        },
         onInference: (c: ReaderCall) => {
+          this.readerActivity = null;
+          this.notify();
           this.currentRec?.readerCall(c);
           if (c.succeeded && c.check?.verified) this.lastVerified.reader = { at: new Date().toISOString(), observed: c.observed, model: c.model };
         },

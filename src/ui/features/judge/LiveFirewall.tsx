@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { READER_TIMEOUT_MS } from '../../../ai/reader';
 import type { JudgeRun, JudgeStage } from '../../../app/judge';
 import { looksLikeInstruction } from '../../../core/scanner/hidden';
 import { reviewProposal, REVIEW_TITLE } from '../../../core/review/review';
@@ -34,7 +36,7 @@ function where(observed: string[] | undefined, kind: string): string {
  * untrusted email and its Reader, the gate its output had to pass, and the
  * trusted side, where the Planner and the policy work without the email.
  */
-export function LiveFirewall({ j, stage, readerKind }: { j: JudgeRun; stage: JudgeStage; readerKind: string }) {
+export function LiveFirewall({ j, stage, readerKind, activity = null }: { j: JudgeRun; stage: JudgeStage; readerKind: string; activity?: { label: string; startedAt: number } | null }) {
   const view = j.world.views.get(j.email.id);
   const trust = j.world.trust.get(j.email.id);
   const rec = j.rec;
@@ -101,6 +103,7 @@ export function LiveFirewall({ j, stage, readerKind }: { j: JudgeRun; stage: Jud
           {reading ? 'Reading now: ' : done ? 'Read by ' : 'Will be read by '}
           {where(record?.reader.observed, readerKind)}. The Reader has no tools and sees only the visible text.
         </p>
+        {reading && activity && <ReaderActivity activity={activity} />}
       </div>
 
       <div className="fw-gap" aria-hidden="true">
@@ -235,5 +238,20 @@ export function LiveFirewall({ j, stage, readerKind }: { j: JudgeRun; stage: Jud
         )}
       </div>
     </section>
+  );
+}
+
+/** The on-device call in progress and how long it has taken, so a slow Gemini Nano reads as progress, not a freeze. */
+function ReaderActivity({ activity }: { activity: { label: string; startedAt: number } }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(tick);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - activity.startedAt) / 1000));
+  return (
+    <p className="fw-activity" role="status">
+      Now: {activity.label}, {seconds} s. A Reader call stops at {Math.round(READER_TIMEOUT_MS / 1000)} s.
+    </p>
   );
 }

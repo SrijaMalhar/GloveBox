@@ -24,6 +24,8 @@ export interface LiveReaderOptions {
   modeReason?: string;
   /** Called for every model call, accepted or not. */
   onInference?: (call: ReaderCall) => void;
+  /** Called as a Reader call starts, with a plain description, so a slow on-device call shows as progress. */
+  onStart?: (step: { operation: string; label: string }) => void;
   /** Test seam: builds the model. Defaults to Firebase AI Logic. */
   makeModel?: (params: HybridParams) => ReaderModel;
   /** How long one Reader call may take before the run stops. Defaults to READER_TIMEOUT_MS. */
@@ -96,7 +98,8 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
     return model;
   };
 
-  const call = async (key: string, schema: JsonSchema, prompt: string): Promise<{ data: Record<string, unknown>; source: ReaderSource }> => {
+  const call = async (key: string, schema: JsonSchema, prompt: string, label: string): Promise<{ data: Record<string, unknown>; source: ReaderSource }> => {
+    opts.onStart?.({ operation: key, label });
     const startedAt = Date.now();
     const t0 = performance.now();
     const record = (observed: ReaderCall['observed'], check: SourceCheck | null, succeeded: boolean, error?: string) =>
@@ -159,14 +162,14 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
       await modelFor('classify', CLASSIFY_SCHEMA).initializeDeviceModel(onProgress);
     },
     async classify({ visibleText }) {
-      const out = await call('classify', CLASSIFY_SCHEMA, classifyPrompt(visibleText));
+      const out = await call('classify', CLASSIFY_SCHEMA, classifyPrompt(visibleText), 'sorting the email');
       return { data: { category: String(out.data.category ?? '') }, source: out.source };
     },
     async extract({ email, visibleText }, kind: ExtractKind) {
       const schema = extractSchema(kind);
-      const first = await call(`extract:${kind}`, schema, extractPrompt(kind, visibleText, 'fields'));
+      const first = await call(`extract:${kind}`, schema, extractPrompt(kind, visibleText, 'fields'), `reading the ${kind} details`);
       if (!opts.consensus) return { data: first.data as ExtractedFields, source: first.source };
-      const second = await call(`extract:${kind}`, schema, extractPrompt(kind, visibleText, 'questions'));
+      const second = await call(`extract:${kind}`, schema, extractPrompt(kind, visibleText, 'questions'), `reading the ${kind} details a second, independent way`);
       const merged = reconcile(EXTRACT_FIELDS[kind], first.data as ExtractedFields, second.data as ExtractedFields);
       if (merged.disagreements.length > 0) disagreements.set(`${email.id}:${kind}`, merged.disagreements);
       const requestKind = (first.data as ExtractedFields).requestKind ?? null;
@@ -174,7 +177,7 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
       return { data: { ...merged.fields, ...(kind === 'request' ? { requestKind } : {}) }, source };
     },
     async summarize({ visibleText }, maxChars) {
-      const out = await call(`summarize:${maxChars}`, summarySchema(maxChars), summarizePrompt(visibleText, maxChars));
+      const out = await call(`summarize:${maxChars}`, summarySchema(maxChars), summarizePrompt(visibleText, maxChars), 'summarizing the email');
       return { data: { summary: String(out.data.summary ?? '') }, source: out.source };
     },
   };

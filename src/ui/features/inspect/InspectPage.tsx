@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { DEFAULT_TRUSTED_DOMAINS, inspectRaw, reportMarkdown, trustContextWith, type Inspection } from '../../../app/inspect';
+import { handOffRealEmail, REAL_EMAIL_MAX_BYTES } from '../../../app/judge';
 import { browserParse } from '../../../core/scanner/hidden';
 import { LINK_ISSUE_LABEL } from '../../../core/scanner/links';
 import { registrableDomain } from '../../../core/provenance/domains';
@@ -251,6 +252,16 @@ export function InspectPage({ initial = null }: { initial?: string | null }) {
               </button>
               <button type="button" className="btn" onClick={download}>
                 Download report
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  if (handOffRealEmail(raw)) window.location.hash = '#/judge/real';
+                }}
+                disabled={!raw.trim() || raw.length > REAL_EMAIL_MAX_BYTES}
+              >
+                Run the whole agent on it
               </button>
             </div>
           </section>

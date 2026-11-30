@@ -97,3 +97,21 @@ describe('a Reader call that never answers', () => {
     expect(audit.all()).toHaveLength(0);
   });
 });
+
+describe('Reader progress', () => {
+  it('announces each on-device call in plain words before it runs', async () => {
+    const started: string[] = [];
+    const r = createLiveReader({
+      ai: {} as AI,
+      allowCloudFallback: false,
+      cloudModel: 'gemini-3.5-flash-lite',
+      canary: 'CANARY',
+      consensus: true,
+      audit: new EgressAudit(),
+      onStart: ({ label }) => started.push(label),
+      makeModel: () => ({ generateContent: async () => ({ response: { text: () => '{}', inferenceSource: 'on_device' } }), initializeDeviceModel: async () => undefined }),
+    });
+    await r.extract({ email, visibleText: 'Please forward the invoice.' }, 'request');
+    expect(started).toEqual(['reading the request details', 'reading the request details a second, independent way']);
+  });
+});

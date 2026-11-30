@@ -32,6 +32,7 @@ const SHOTS = [
   { name: 'proof-hostile-config', route: 'proof/E4', press: 'Try six hostile configs', wait: 1500, height: 760 },
   { name: 'proof-fuzzer', route: 'proof/E5', press: 'Run the fuzzer', wait: 6000, height: 640 },
   { name: 'judge', route: 'judge/hidden', wait: 1200, height: 1000 },
+  { name: 'real-email', route: 'inspect', press: 'Run the whole agent on it', wait: 1500, then: 'Run', height: 1250, scroll: ['.judge-real', 0] },
   { name: 'demonstration', route: 'judge/demo', press: 'Run the complete demonstration', wait: 3500, height: 1250, scroll: ['.demo', 0] },
   { name: 'overview', route: 'inbox', wait: 1200, height: 1100 },
   { name: 'gateway', route: 'permissions', press: 'Run the tampering attacks', wait: 1500, height: 1150, scroll: ['.gw', 0] },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { detectCapabilities } from '../../../app/capabilities';
-import { customEmail, realEmail, REAL_EMAIL_MAX_BYTES, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
+import { customEmail, realEmail, REAL_EMAIL_MAX_BYTES, runJudge, takeRealEmailHandoff, type JudgeRun, type JudgeStage } from '../../../app/judge';
 import type { ParsedSource } from '../../../core/mime';
 import { summarizeAuth } from '../../../core/provenance/authResults';
 import { Demonstration } from './Demonstration';
@@ -36,6 +36,19 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
   const [real, setReal] = useState<ParsedSource | null>(null);
   const [realText, setRealText] = useState('');
   const [realError, setRealError] = useState<string | null>(null);
+  // A message sent here from Inspect opens in A real email, already read.
+  useEffect(() => {
+    if (initial !== 'real') return;
+    const handed = takeRealEmailHandoff();
+    if (!handed) return;
+    setRealText(handed);
+    try {
+      setReal(realEmail(handed));
+      setRealError(null);
+    } catch (e) {
+      setRealError(e instanceof Error ? e.message : 'The message could not be read.');
+    }
+  }, [initial]);
   const [request, setRequest] = useState(REQUESTS[0]!);
   const [draft, setDraft] = useState(BLANK);
   const [stage, setStage] = useState<JudgeStage | null>(null);
@@ -294,7 +307,7 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
         </div>
       </section>
 
-      {j && stage && <LiveFirewall j={j} stage={stage} readerKind={session.readerKind} />}
+      {j && stage && <LiveFirewall j={j} stage={stage} readerKind={session.readerKind} activity={session.readerActivity} />}
 
       {j?.run && proposals.length > 0 && (stage === 'decided' || stage === 'stopped') && (
         <section className="judge-decisions" aria-label="Decision review">

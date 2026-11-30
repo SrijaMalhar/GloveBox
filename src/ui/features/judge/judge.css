@@ -355,6 +355,14 @@
   border-top-color: rgb(255 255 255 / 0.12);
 }
 
+.fw-activity {
+  margin: 6px 0 0;
+  color: inherit;
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
 .fw-empty,
 .fw-order {
   color: var(--ink-3);
