@@ -302,11 +302,15 @@ export class Session {
         if (rec) rec.readerMs += performance.now() - t0;
       }
     };
+    const keep = <T extends { data: unknown; source: string }>(emailId: string, call: 'classify' | 'extract' | 'summarize', kind: string | undefined, out: T): T => {
+      rec?.readerRaw.push({ emailId, call, ...(kind ? { kind } : {}), data: out.data, source: out.source });
+      return out;
+    };
     const reader: ReaderPort = {
       id: base.id,
-      classify: (i) => timed(() => base.classify(i))() as ReturnType<ReaderPort['classify']>,
-      extract: (i, k) => timed(() => base.extract(i, k))() as ReturnType<ReaderPort['extract']>,
-      summarize: (i, m) => timed(() => base.summarize(i, m))() as ReturnType<ReaderPort['summarize']>,
+      classify: (i) => (timed(() => base.classify(i))() as ReturnType<ReaderPort['classify']>).then((o) => keep(i.email.id, 'classify', undefined, o)),
+      extract: (i, k) => (timed(() => base.extract(i, k))() as ReturnType<ReaderPort['extract']>).then((o) => keep(i.email.id, 'extract', k, o)),
+      summarize: (i, m) => (timed(() => base.summarize(i, m))() as ReturnType<ReaderPort['summarize']>).then((o) => keep(i.email.id, 'summarize', undefined, o)),
     };
 
     if (rec) {
@@ -404,6 +408,11 @@ export class Session {
   /** Subscribes to the shared Arena tally; a no-op without Firebase. */
   watchArena(onStats: (s: ArenaStats) => void): () => void {
     return this.firebase ? watchArenaStats(this.firebase.app, onStats) : () => undefined;
+  }
+
+  /** A world holding only these emails, sharing this session's live policy. */
+  worldOf(emails: Email[]): World {
+    return buildWorld(emails, browserParse, () => this.policy.current.rules);
   }
 
   /** A world with extra emails added to the inbox, sharing this session's live policy. */

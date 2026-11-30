@@ -38,6 +38,11 @@ export class RunRecorder {
   network: { observations: NetworkObservation[]; violations: TripwireViolation[] } = { observations: [], violations: [] };
   inspection: PayloadInspection | null = null;
   stoppedReason: string | null = null;
+  /**
+   * What the Reader returned before the evidence check, for the Live Firewall view.
+   * Kept on the device and out of the receipt, because it is derived from email.
+   */
+  readonly readerRaw: { emailId: string; call: 'classify' | 'extract' | 'summarize'; kind?: string; data: unknown; source: string }[] = [];
 
   constructor(
     readonly origin: string,
