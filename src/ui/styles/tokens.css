@@ -109,3 +109,44 @@
 
   color-scheme: light;
 }
+
+/*
+ * The public front page keeps its original identity: IBM Plex and the first
+ * steel-and-navy palette. The app keeps the newer Archivo system. Aliases are
+ * restated here because a custom property built from var() is resolved where
+ * it is declared.
+ */
+.site {
+  --steel: #edf0f3;
+  --steel-2: #e2e7ed;
+  --ink: #18202e;
+  --ink-2: #485266;
+  --ink-3: #5e6779;
+  --line: #d3d9e1;
+  --line-strong: #b8c1cd;
+  --enclosure: #14213d;
+  --enclosure-2: #1d2c4f;
+  --enclosure-line: #2c3d63;
+  --blue: #2f5bd3;
+  --blue-ink: #2448a6;
+  --blue-wash: #e3eafa;
+  --bg: var(--steel);
+  --surface-2: var(--steel-2);
+  --surface-3: var(--line);
+  --accent: var(--blue);
+  --accent-2: var(--blue-ink);
+  --accent-soft: var(--blue-wash);
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: var(--font-sans);
+  --stretch-display: 100%;
+  --stretch-wide: 100%;
+  --radius-sm: 2px;
+  font-family: var(--font-sans);
+}
+
+.site h1,
+.site h2,
+.site h3 {
+  font-weight: 500;
+}

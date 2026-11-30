@@ -20,7 +20,7 @@ The model that can act never reads your email. The model that reads can never ac
 
 </div>
 
-![The Glovebox front page: a lookalike invoice under the UV lamp, its hidden instruction glowing in place, beside the readout from the real checks](docs/screenshots/landing.png)
+![The Glovebox front page: the claim beside a lookalike invoice under the UV lamp, its hidden instruction glowing in place](docs/screenshots/landing.png)
 
 ---
 
@@ -106,7 +106,7 @@ The Ask page shows all of this as a **conveyor** across the egress firewall: you
 The app is laid out the way Glovebox works. The cloud components sit in a strip across the top with status lamps. Under them runs the **egress firewall**, a wall across the whole screen with live readouts: how many bytes of email have crossed it (always 0) and how many Planner requests were built or sent. Each request is proven email-free the moment it is built: it is rebuilt with an empty inbox and the two SHA-256 digests must match. When a request goes out, a small packet passes through the port in the wall. Everything below the wall runs in your browser, and the rail lists what is running there.
 
 ### The front page
-The front page is something to use, not to read. A real attack email sits in a chamber under a **UV lamp**: move it over the message and the hidden instruction glows exactly where it sat, the way invisible ink shows under ultraviolet light. Beside it, a readout from the same code the app runs: sender trust, what was hidden, where the links really go, and what the AI is given. Below that, type any request and watch only your words cross the egress firewall; press *Fill the inbox with attacks* and the Planner request's SHA-256 stays the same.
+The hero's live demo is a real attack email under a **UV lamp**: move it over the message and the hidden instruction glows exactly where it sat, the way invisible ink shows under ultraviolet light. Under it, a readout from the same code the app runs: sender trust, what was hidden, where the links really go, and what the AI is given. Six specimens, including a clean one.
 
 ### Inbox, a triage bench
 Messages are grouped by what to do with them, decided on this device before any model reads a word: *do not act*, *check first* and *known senders*. A gauge across the top shows the split and filters the list. The open message sits under the UV lamp, with every hidden passage named in place and how it was hidden (`display: none`, a 1px font, text the colour of its background, invisible Unicode tags); the Reader never receives any of it. The sender is checked like a passport: the imitated characters in a lookalike domain are marked, beside the SPF, DKIM and DMARC stamps. <kbd>J</kbd> and <kbd>K</kbd> move through the list; <kbd>X</kbd> lights the whole email.
