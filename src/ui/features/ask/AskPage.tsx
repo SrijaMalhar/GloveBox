@@ -7,7 +7,7 @@ import { EventTimeline } from '../../components/shared/EventTimeline';
 import { SUGGESTED_REQUESTS } from '../../../data/plans';
 import { DecisionReviewCard } from '../../components/shared/DecisionReviewCard';
 import { RunEvidence } from '../../components/shared/RunEvidence';
-import { applyApproval } from '../../../app/execution';
+import { applyApproval, attachEnvelope } from '../../../app/execution';
 import type { ExecutionRecord } from '../../../core/receipt/receipt';
 import { RecordList } from '../../components/shared/RecordList';
 import { RunTrace, type TraceOutcome } from './RunTrace';
@@ -137,6 +137,12 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     if (record) {
       applyApproval(record, p.id, status);
       setRecord({ ...record });
+      if (status === 'approved' && outcome)
+        void session.envelopeFor(p.id, outcome.request).then((env) => {
+          if (!env) return;
+          attachEnvelope(record, p.id, env);
+          setRecord({ ...record });
+        });
     }
     toast({ title: status === 'approved' ? 'Approved' : 'Declined', detail: status === 'approved' ? `${p.action.replace(/_/g, ' ')} is recorded on this device. The demo inbox never sends real mail.` : 'Nothing will happen.' });
   };

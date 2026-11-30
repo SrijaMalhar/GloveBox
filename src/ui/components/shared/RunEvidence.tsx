@@ -127,6 +127,12 @@ function ReceiptPanel({ record }: { record: ExecutionRecord }) {
     ['Policy', record.policy.version],
     ['Decisions', record.policy.decisions.map((d) => `${d.action} ${d.decision} (${REVIEW_TITLE[d.review].toLowerCase()}, ${d.approval})`).join('; ') || 'none'],
     ['Approval', record.approval],
+    ...record.policy.decisions
+      .filter((d) => d.envelope)
+      .map((d): [string, string] => [
+        `Approved payload, ${d.action.replace(/_/g, ' ')}`,
+        `SHA-256 ${d.envelope!.payloadSha256}; ${[d.envelope!.recipient && `to ${d.envelope!.recipient}`, d.envelope!.account && `account ${d.envelope!.account}`, d.envelope!.amount && `amount ${d.envelope!.amount}`].filter(Boolean).join(', ') || 'no recipient, account or amount'}; ${d.envelope!.evidenceRefs} evidence reference${d.envelope!.evidenceRefs === 1 ? '' : 's'}; policy ${d.envelope!.policyVersion}; nonce ${d.envelope!.nonce.slice(0, 12)}…; expires ${d.envelope!.expiresAt}; ${d.envelope!.executed ? 'revalidated before it ran' : `refused: ${d.envelope!.detail}`}`,
+      ]),
     ['Validation', record.validation.status],
     ['Latency', `${record.latencyMs.total} ms`],
     ['Outcome', record.outcome],

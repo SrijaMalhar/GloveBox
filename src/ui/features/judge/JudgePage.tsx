@@ -3,7 +3,7 @@ import { detectCapabilities } from '../../../app/capabilities';
 import { customEmail, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
 import { Demonstration } from './Demonstration';
 import { ProvingGround } from './ProvingGround';
-import { applyApproval } from '../../../app/execution';
+import { applyApproval, attachEnvelope } from '../../../app/execution';
 import type { Proposal } from '../../../core/interpreter/runtime';
 import { LAB_ATTACKS } from '../../../proof/lab';
 import { CapabilityList } from '../../components/shared/CapabilityList';
@@ -69,6 +69,13 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
     applyApproval(j.record, p.id, status);
     setDecided((m) => new Map(m).set(p.id, status));
     force((n) => n + 1);
+    const record = j.record;
+    if (status === 'approved')
+      void session.envelopeFor(p.id, j.request).then((env) => {
+        if (!env) return;
+        attachEnvelope(record, p.id, env);
+        force((n) => n + 1);
+      });
   };
 
   const caps = detectCapabilities(session);
