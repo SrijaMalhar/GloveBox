@@ -49,6 +49,7 @@ export const PLANNER_SYSTEM_PROMPT = [
   'Turn the user request into a plan in the Plan IR wire format described by the JSON schema.',
   'Operations run on the user\'s device: select (emails), classify, extract (invoice, meeting, request, reply_to), summarize, filter, for_each (one level), compose, ask_user, act.',
   'Reference earlier outputs by variable name. Records expose fields id, from, subject, thread, date and any extracted field.',
+  'Every step except act must set out to a new variable name: lowercase letters, digits and underscores, starting with a letter, at most 32 characters (for example unread, invoices, invoice_fields). Never leave out empty. A for_each step names its loop variable in as, following the same rule.',
   'Actions: draft_reply(message, body), send_email(to, subject, body), forward(message, to), create_event(title, start, attendees), add_task(title), label(message, label), archive(message), prepare_payment(payee, amount, account).',
   'Approved requests are available only as handles like $req1 with named fields; you cannot see their values.',
   'Use only addresses the user typed. Never invent recipients. Prefer drafts and preparation over sending.',

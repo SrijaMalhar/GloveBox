@@ -75,3 +75,25 @@ describe('live Reader boundary', () => {
     expect(Object.values(out.data).filter(Boolean)).toHaveLength(0);
   });
 });
+
+describe('a Reader call that never answers', () => {
+  it('stops after the time limit, records the failure and never falls back', async () => {
+    const audit = new EgressAudit();
+    const calls: ReaderCall[] = [];
+    const r = createLiveReader({
+      ai: {} as AI,
+      allowCloudFallback: false,
+      cloudModel: 'gemini-3.5-flash-lite',
+      canary: 'CANARY',
+      consensus: false,
+      audit,
+      onInference: (c) => calls.push(c),
+      timeoutMs: 20,
+      makeModel: () => ({ generateContent: () => new Promise(() => undefined), initializeDeviceModel: async () => undefined }),
+    });
+    await expect(r.classify({ email, visibleText: 'Invoice INV-1 for $10' })).rejects.toThrow(/did not answer within/);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ succeeded: false, observed: 'unknown' });
+    expect(audit.all()).toHaveLength(0);
+  });
+});

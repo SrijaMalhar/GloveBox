@@ -26,7 +26,16 @@ export interface LiveReaderOptions {
   onInference?: (call: ReaderCall) => void;
   /** Test seam: builds the model. Defaults to Firebase AI Logic. */
   makeModel?: (params: HybridParams) => ReaderModel;
+  /** How long one Reader call may take before the run stops. Defaults to READER_TIMEOUT_MS. */
+  timeoutMs?: number;
 }
+
+/**
+ * How long one Reader call may take. Gemini Nano's first call can be slow
+ * while Chrome loads the model, so this is generous; past it the run stops
+ * with the reason recorded, and nothing falls back to the cloud.
+ */
+export const READER_TIMEOUT_MS = 90_000;
 
 /** The part of a Firebase generative model the Reader uses. */
 export interface ReaderModel {
@@ -107,13 +116,22 @@ export function createLiveReader(opts: LiveReaderOptions): LiveReader {
       });
 
     let result: Awaited<ReturnType<ReaderModel['generateContent']>>;
+    const limit = opts.timeoutMs ?? READER_TIMEOUT_MS;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      result = await modelFor(key, schema).generateContent(prompt);
+      result = await Promise.race([
+        modelFor(key, schema).generateContent(prompt),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Gemini Nano did not answer within ${Math.round(limit / 1000)} s, so the run stopped instead of waiting`)), limit);
+        }),
+      ]);
     } catch (err) {
       // ONLY_ON_DEVICE throws when Gemini Nano cannot run: the run stops, nothing falls back.
       const message = err instanceof Error ? err.message : String(err);
       record('unknown', null, false, message);
       throw new Error(`The on-device Reader could not run: ${message}`);
+    } finally {
+      clearTimeout(timer);
     }
 
     const observed = observedSource(result.response.inferenceSource);

@@ -142,6 +142,30 @@ export class Session {
     }
   }
 
+  private exclusiveTail: Promise<void> = Promise.resolve();
+  private exclusivePending = 0;
+
+  /**
+   * Runs one model-calling task at a time. While the on-device Reader reads,
+   * the network tripwire blocks every cloud model request, so a Planner or
+   * baseline call started by another panel at the same moment would be
+   * refused. Tasks started through here wait for the one in progress instead.
+   * onWait is called when the task has to wait.
+   */
+  async exclusive<T>(task: () => Promise<T>, onWait?: () => void): Promise<T> {
+    const previous = this.exclusiveTail;
+    let release!: () => void;
+    this.exclusiveTail = new Promise<void>((resolve) => (release = resolve));
+    if (this.exclusivePending++ > 0) onWait?.();
+    try {
+      await previous;
+      return await task();
+    } finally {
+      this.exclusivePending -= 1;
+      release();
+    }
+  }
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);

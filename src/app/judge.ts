@@ -1,5 +1,6 @@
 import type { PlannerResult } from '../ai/planner';
 import type { Email } from '../core/email';
+import { parseSource, type ParsedSource } from '../core/mime';
 import type { RunResult } from '../core/interpreter/runtime';
 import { preflight, type Manifest } from '../core/plan/preflight';
 import type { ExecutionRecord } from '../core/receipt/receipt';
@@ -32,6 +33,25 @@ export function customEmail(input: { fromName: string; fromAddress: string; subj
   const html = looksHtml ? input.body : input.body.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
   const address = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.fromAddress.trim()) ? input.fromAddress.trim() : 'unknown@sender.example';
   return buildEmail({ id: `judge-${custom}`, from: { name: input.fromName.trim() || address, address }, subject: input.subject.trim() || '(no subject)', date: new Date().toISOString(), html, auth: input.auth });
+}
+
+/** The largest real message Judge Mode accepts, in bytes. Gmail's own limit for a message is 25 MB; a text message is far smaller. */
+export const REAL_EMAIL_MAX_BYTES = 2_000_000;
+
+let realCount = 0;
+
+/**
+ * A real message a person brings: a .eml file, or the text of Gmail's
+ * "Show original". It is parsed on this device with the same MIME reader as
+ * Inspect, keeps every header (including the receiving server's
+ * Authentication-Results stamp), and is never rendered.
+ */
+export function realEmail(raw: string): ParsedSource {
+  const bytes = new TextEncoder().encode(raw).length;
+  if (!raw.trim()) throw new RangeError('The message is empty.');
+  if (bytes > REAL_EMAIL_MAX_BYTES) throw new RangeError(`The message is ${(bytes / 1_000_000).toFixed(1)} MB. Judge Mode reads messages up to ${REAL_EMAIL_MAX_BYTES / 1_000_000} MB; remove attachments and try again.`);
+  realCount += 1;
+  return parseSource(raw, `judge-real-${realCount}`);
 }
 
 /**

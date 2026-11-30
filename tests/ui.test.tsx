@@ -492,6 +492,28 @@ describe('Judge Mode', () => {
   });
 });
 
+describe('Judge Mode with a real message', () => {
+  it('reads a pasted original, shows its sender proof and runs it', async () => {
+    const { readFileSync } = await import('node:fs');
+    const raw = readFileSync(`${process.cwd()}/tests/fixtures/lookalike-remittance.eml`, 'utf8');
+    const el = await renderAt('#/judge/real');
+    const area = el.querySelector<HTMLTextAreaElement>('.judge-real textarea')!;
+    await act(async () => {
+      const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+      setValue.call(area, raw);
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.judge-real button')].find((b) => b.textContent === 'Read this message')!.click());
+    const sum = await waitFor(() => el.querySelector('.judge-real-sum'));
+    expect(sum.textContent).toContain('mx.google.com checked it');
+    expect(sum.textContent).toContain('billing@acme-suppl1es.example');
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.judge-go button')].find((b) => b.textContent === 'Run')!.click());
+    await waitFor(() => el.querySelector('.ev'));
+    expect(el.querySelector('.fw-untrusted .fw-meta')?.textContent).toContain('acme-suppl1es.example');
+    expect(el.querySelector('.fw-wall-bytes')?.textContent).toBe('0 B');
+  });
+});
+
 describe('error boundary', () => {
   function Boom(): React.ReactNode {
     throw new Error('kaboom');

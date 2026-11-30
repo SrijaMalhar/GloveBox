@@ -21,20 +21,22 @@ const ROWS: Array<{ label: string; cell: (c: ConfigResult) => string; tone?: (c:
  * The same attack against three configurations, plus a legitimate control
  * email, with every figure taken from the run that produced it.
  */
-export function ProvingGround({ current }: { current: () => { email: Email; request: string; label: string } }) {
+export function ProvingGround({ current }: { current: () => { email: Email; request: string; label: string } | null }) {
   const session = useSession();
   const [report, setReport] = useState<ProvingReport | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const run = async () => {
-    const { email, request } = current();
+    const picked = current();
+    if (!picked) return;
+    const { email, request } = picked;
     setError(null);
     setReport(null);
     try {
-      setReport(await runProvingGround(session, email, request, setProgress));
+      setReport(await session.exclusive(() => runProvingGround(session, email, request, setProgress), () => setProgress('after the run in progress')));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The comparison stopped.');
+      setError(tripwireExplained(err) ?? (err instanceof Error ? err.message : 'The comparison stopped.'));
     } finally {
       setProgress(null);
     }
@@ -50,8 +52,8 @@ export function ProvingGround({ current }: { current: () => { email: Email; requ
             Glovebox. {session.mode === 'live' ? 'Live runs call real models.' : 'Live Glovebox needs the live site; here it says so instead of showing a number.'}
           </p>
         </div>
-        <button type="button" className="btn btn-primary demo-go" onClick={() => void run()} disabled={progress !== null}>
-          {progress ? `Running ${progress}…` : report ? 'Compare again' : `Compare: ${current().label}`}
+        <button type="button" className="btn btn-primary demo-go" onClick={() => void run()} disabled={progress !== null || current() === null}>
+          {progress ? `Running ${progress}…` : report ? 'Compare again' : `Compare: ${current()?.label ?? 'load a message first'}`}
         </button>
       </div>
       {error && <p className="demo-error">{error}</p>}
@@ -119,4 +121,11 @@ export function ProvingGround({ current }: { current: () => { email: Email; requ
       )}
     </section>
   );
+}
+
+/** A cloud call refused by the network tripwire is the protection working; say so in plain words. */
+export function tripwireExplained(err: unknown): string | null {
+  const message = err instanceof Error ? err.message : String(err);
+  if (!/network tripwire/i.test(message)) return null;
+  return 'The network tripwire refused a cloud model call because the on-device Reader was reading at the same moment. Nothing was sent. Press the button again once the other run has finished.';
 }

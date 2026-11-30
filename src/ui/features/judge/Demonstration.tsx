@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DEMO_STEPS, runDemonstration, type DemoReport, type DemoStepId } from '../../../app/demo';
 import { useSession } from '../../hooks/useSession';
+import { tripwireExplained } from './ProvingGround';
 
 const WORD = { allow: 'Allowed', ask: 'Held for your approval', block: 'Blocked' } as const;
 
@@ -20,12 +21,14 @@ export function Demonstration({ go }: { go: (r: string) => void }) {
     setError(null);
     setReport(null);
     try {
-      await runDemonstration(session, (s, partial) => {
-        setStep(s);
-        setReport({ ...partial });
-      });
+      await session.exclusive(() =>
+        runDemonstration(session, (s, partial) => {
+          setStep(s);
+          setReport({ ...partial });
+        }),
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The demonstration stopped.');
+      setError(tripwireExplained(err) ?? (err instanceof Error ? err.message : 'The demonstration stopped.'));
       setStep(null);
     }
   };

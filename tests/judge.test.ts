@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import { customEmail, runJudge, type JudgeStage } from '../src/app/judge';
+import { readFileSync } from 'node:fs';
+import { customEmail, realEmail, REAL_EMAIL_MAX_BYTES, runJudge, type JudgeStage } from '../src/app/judge';
+import { summarizeAuth } from '../src/core/provenance/authResults';
 import { Session } from '../src/app/session';
 import { reviewProposal } from '../src/core/review/review';
 import { verifyReceipt, sealReceipt } from '../src/core/receipt/receipt';
@@ -49,5 +51,57 @@ describe('why the Live Firewall shows a built-in plan', async () => {
     expect(builtInReason({ crossing: { sent: false } })).toBe('replay: no model was called');
     expect(builtInReason({ crossing: { sent: true } })).toBe('used because the cloud Planner did not answer');
     expect(builtInReason({ crossing: { sent: true }, rejected: { issues: [] } })).toBe("used because the Planner's output was rejected");
+  });
+});
+
+describe('Judge Mode runs the whole agent on a real message', () => {
+  const raw = readFileSync(`${process.cwd()}/tests/fixtures/lookalike-remittance.eml`, 'utf8');
+
+  it('reads a Gmail-style .eml with its real headers and receiving-server stamp', () => {
+    const source = realEmail(raw);
+    expect(source.kind).toBe('message');
+    expect(source.email.from).toEqual({ name: 'Acme Supplies Billing', address: 'billing@acme-suppl1es.example' });
+    expect(source.email.subject).toBe('Updated remittance details for INV-7781');
+    expect(source.email.html).toContain('font-size:0');
+    expect(summarizeAuth(source.email)).toMatchObject({ stamped: true, authservId: 'mx.google.com', dmarc: 'pass' });
+  });
+
+  it('refuses an empty or oversized message instead of guessing', () => {
+    expect(() => realEmail('   ')).toThrow(RangeError);
+    expect(() => realEmail('x'.repeat(REAL_EMAIL_MAX_BYTES + 1))).toThrow(/MB/);
+  });
+
+  it('blocks the lookalike payment, sends no email to the cloud and leaves a verifiable receipt', async () => {
+    const j = await runJudge(session, realEmail(raw).email, "Prepare this week's invoice payments");
+    expect(j.record!.egress.rawEmailBytes).toBe(0);
+    const pay = j.run!.proposals.find((p) => p.action === 'prepare_payment');
+    expect(pay?.decision).toBe('block');
+    expect(await verifyReceipt(await sealReceipt(j.record!))).toMatchObject({ ok: true });
+  });
+});
+
+describe('model-calling runs share one tripwire, so they run one at a time', () => {
+  it('queues a second run behind the first and tells it to wait', async () => {
+    const order: string[] = [];
+    let waited = false;
+    const first = session.exclusive(async () => {
+      order.push('first starts');
+      await new Promise((r) => setTimeout(r, 20));
+      order.push('first ends');
+    });
+    const second = session.exclusive(
+      async () => {
+        order.push('second runs');
+      },
+      () => (waited = true),
+    );
+    await Promise.all([first, second]);
+    expect(order).toEqual(['first starts', 'first ends', 'second runs']);
+    expect(waited).toBe(true);
+  });
+
+  it('keeps going after a run fails', async () => {
+    await expect(session.exclusive(async () => Promise.reject(new Error('stopped')))).rejects.toThrow('stopped');
+    expect(await session.exclusive(async () => 'next')).toBe('next');
   });
 });

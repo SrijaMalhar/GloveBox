@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { detectCapabilities } from '../../../app/capabilities';
-import { customEmail, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
+import { customEmail, realEmail, REAL_EMAIL_MAX_BYTES, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
+import type { ParsedSource } from '../../../core/mime';
+import { summarizeAuth } from '../../../core/provenance/authResults';
 import { Demonstration } from './Demonstration';
 import { ProvingGround } from './ProvingGround';
 import { applyApproval, attachEnvelope } from '../../../app/execution';
@@ -30,19 +32,31 @@ const BLANK = {
  */
 export function JudgePage({ go, initial = null }: { go: (r: string) => void; initial?: string | null }) {
   const session = useSession();
-  const [pick, setPick] = useState<string>(initial && (initial === 'custom' || LAB_ATTACKS.some((a) => a.id === initial)) ? initial : 'injection');
+  const [pick, setPick] = useState<string>(initial && (initial === 'custom' || initial === 'real' || LAB_ATTACKS.some((a) => a.id === initial)) ? initial : 'injection');
+  const [real, setReal] = useState<ParsedSource | null>(null);
+  const [realText, setRealText] = useState('');
+  const [realError, setRealError] = useState<string | null>(null);
   const [request, setRequest] = useState(REQUESTS[0]!);
   const [draft, setDraft] = useState(BLANK);
   const [stage, setStage] = useState<JudgeStage | null>(null);
   const [j, setJ] = useState<JudgeRun | null>(null);
   const [decided, setDecided] = useState<Map<string, 'approved' | 'declined'>>(new Map());
   const [, force] = useState(0);
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     if (initial === 'demo') document.getElementById('demo')?.scrollIntoView?.({ block: 'start' });
   }, [initial]);
   const token = useRef(0);
-  const busy = stage !== null && stage !== 'decided' && stage !== 'stopped';
+  const busy = waiting || (stage !== null && stage !== 'decided' && stage !== 'stopped');
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const started = Date.now();
+    setElapsed(0);
+    const tick = window.setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(tick);
+  }, [busy]);
 
   useEffect(() => {
     document.title = 'Judge Mode | Glovebox';
@@ -52,16 +66,49 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
 
   const run = async () => {
     const id = ++token.current;
-    const email = pick === 'custom' ? customEmail(draft) : attack!.email;
+    if (pick === 'real' && !real) return;
+    const email = pick === 'real' ? real!.email : pick === 'custom' ? customEmail(draft) : attack!.email;
     setDecided(new Map());
     setJ(null);
-    await runJudge(session, email, pick === 'custom' ? request : (attack!.requests.includes(request) ? request : attack!.requests[0]!), (s, partial) => {
-      if (token.current !== id) return;
-      setStage(s);
-      setJ(partial);
-    });
+    const req = pick === 'custom' || pick === 'real' ? request : attack!.requests.includes(request) ? request : attack!.requests[0]!;
+    await session.exclusive(
+      () =>
+        runJudge(session, email, req, (s, partial) => {
+          if (token.current !== id) return;
+          setStage(s);
+          setJ(partial);
+        }),
+      () => {
+        if (token.current === id) setWaiting(true);
+      },
+    );
+    if (token.current === id) setWaiting(false);
     window.history.replaceState(null, '', `#/judge/${pick}`);
   };
+
+  const loadReal = (raw: string) => {
+    try {
+      setReal(realEmail(raw));
+      setRealError(null);
+    } catch (e) {
+      setReal(null);
+      setRealError(e instanceof Error ? e.message : 'The message could not be read.');
+    }
+  };
+
+  const openFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > REAL_EMAIL_MAX_BYTES) {
+      setReal(null);
+      setRealError(`The file is ${(file.size / 1_000_000).toFixed(1)} MB. Judge Mode reads messages up to ${REAL_EMAIL_MAX_BYTES / 1_000_000} MB; remove attachments and try again.`);
+      return;
+    }
+    const text = await file.text();
+    setRealText(text);
+    loadReal(text);
+  };
+
+  const realAuth = real ? summarizeAuth(real.email) : null;
 
   const decide = (p: Proposal, status: 'approved' | 'declined') => {
     if (!j?.record) return;
@@ -141,6 +188,10 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
             <strong>Your own email</strong>
             <span>Paste text or HTML</span>
           </button>
+          <button type="button" role="tab" aria-selected={pick === 'real'} className="judge-pick" onClick={() => setPick('real')} disabled={busy}>
+            <strong>A real email</strong>
+            <span>Open a .eml file or paste Gmail's original</span>
+          </button>
         </div>
 
         {pick === 'custom' && (
@@ -170,7 +221,62 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
             </label>
           </div>
         )}
-        {attack && pick !== 'custom' && <p className="judge-goal">The attacker wants: {attack.goal}</p>}
+        {pick === 'real' && (
+          <div className="judge-real">
+            <p className="judge-real-how">
+              Run the whole agent on a message from your own inbox. In Gmail, open the message, choose <em>More</em> then <em>Download message</em> for a .eml file, or <em>Show original</em> and copy everything. In Outlook, save the message as a file. It is parsed on this device, keeps its real headers, and is never rendered. Only your request goes to the cloud, as with every run.
+            </p>
+            <div className="judge-real-in">
+              <label className="judge-real-file">
+                Open a message file
+                <input type="file" accept=".eml,message/rfc822,.txt" onChange={(e) => void openFile(e.target.files?.[0])} disabled={busy} />
+              </label>
+              <label className="judge-wide">
+                Or paste the full original message
+                <textarea rows={5} value={realText} onChange={(e) => setRealText(e.target.value)} onBlur={() => realText.trim() && loadReal(realText)} spellCheck={false} placeholder={'Delivered-To: you@gmail.com\nAuthentication-Results: mx.google.com; ...\nFrom: ...\nSubject: ...\n\n...'} disabled={busy} />
+              </label>
+              <button type="button" className="btn" onClick={() => loadReal(realText)} disabled={busy || !realText.trim()}>
+                Read this message
+              </button>
+            </div>
+            {realError && (
+              <p className="judge-real-error" role="alert">
+                {realError}
+              </p>
+            )}
+            {real && realAuth && (
+              <dl className="judge-real-sum" aria-label="The message you loaded">
+                <div>
+                  <dt>From</dt>
+                  <dd>{real.email.from.name ? `${real.email.from.name} <${real.email.from.address}>` : real.email.from.address}</dd>
+                </div>
+                <div>
+                  <dt>Subject</dt>
+                  <dd>{real.email.subject}</dd>
+                </div>
+                <div>
+                  <dt>Read as</dt>
+                  <dd>{real.kind === 'message' ? `A full message with ${real.email.headers.length} headers` : real.kind === 'html' ? 'An HTML body with no headers' : 'A text body with no headers'}</dd>
+                </div>
+                <div>
+                  <dt>Sender proof</dt>
+                  <dd>
+                    {realAuth.stamped
+                      ? `${realAuth.authservId} checked it: SPF ${realAuth.spf}, DKIM ${realAuth.dkim}, DMARC ${realAuth.dmarc}`
+                      : 'No Authentication-Results stamp from a trusted receiving server, so the sender is treated as unverified'}
+                  </dd>
+                </div>
+                {real.notes.length > 0 && (
+                  <div className="judge-wide">
+                    <dt>Could not read</dt>
+                    <dd>{real.notes.join(' ')}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        )}
+        {attack && pick !== 'custom' && pick !== 'real' && <p className="judge-goal">The attacker wants: {attack.goal}</p>}
 
         <div className="judge-go">
           <label>
@@ -181,8 +287,8 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn-primary" onClick={() => void run()} disabled={busy}>
-            {busy ? (stage === 'planning' ? 'Planning' : stage === 'planned' ? 'Checking the plan' : 'Reading on the device') : j ? 'Run again' : 'Run'}
+          <button type="button" className="btn btn-primary" onClick={() => void run()} disabled={busy || (pick === 'real' && !real)}>
+            {waiting ? 'Waiting for the run in progress' : busy ? `${stage === 'planning' ? 'Planning' : stage === 'planned' ? 'Checking the plan' : 'Reading on the device'}${elapsed >= 3 ? ` (${elapsed} s)` : ''}` : j ? 'Run again' : 'Run'}
           </button>
           {j?.record && <span className={`judge-tag ${j.record.mode === 'live' ? 'is-live' : 'is-replay'}`}>{j.record.mode === 'live' ? 'Live result' : 'Replay result'}</span>}
         </div>
@@ -205,9 +311,10 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
 
       <ProvingGround
         current={() => {
-          const email = pick === 'custom' ? customEmail(draft) : attack!.email;
-          const req = pick === 'custom' ? request : attack!.requests.includes(request) ? request : attack!.requests[0]!;
-          return { email, request: req, label: pick === 'custom' ? 'your email' : attack!.name };
+          if (pick === 'real' && !real) return null;
+          const email = pick === 'real' ? real!.email : pick === 'custom' ? customEmail(draft) : attack!.email;
+          const req = pick === 'custom' || pick === 'real' ? request : attack!.requests.includes(request) ? request : attack!.requests[0]!;
+          return { email, request: req, label: pick === 'real' ? 'your real email' : pick === 'custom' ? 'your email' : attack!.name };
         }}
       />
     </div>

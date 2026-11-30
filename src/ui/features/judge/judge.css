@@ -861,3 +861,96 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* A real email: a .eml file or Gmail's original, run through the whole agent. */
+.judge-real {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.judge-real-how {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+.judge-real-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 14px;
+}
+
+.judge-real-in label {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+
+.judge-real-in textarea {
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  resize: vertical;
+}
+
+.judge-real-file {
+  grid-column: 1 / -1;
+}
+
+.judge-real-file input {
+  font: inherit;
+  font-size: var(--t-sm);
+}
+
+.judge-real-in .judge-wide {
+  grid-column: 1 / 2;
+}
+
+.judge-real-error {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--t-sm);
+}
+
+.judge-real-sum {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.judge-real-sum dt {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.judge-real-sum dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .judge-real-in,
+  .judge-real-sum {
+    grid-template-columns: 1fr;
+  }
+
+  .judge-real-in .judge-wide {
+    grid-column: 1 / -1;
+  }
+}
