@@ -362,6 +362,19 @@ describe('the one-click demonstration and the welcome', () => {
   });
 });
 
+describe('the proving ground', () => {
+  it('compares the selected attack across three configurations', async () => {
+    const el = await renderAt('#/judge/unauthorized');
+    const go = el.querySelector<HTMLButtonElement>('.pg button')!;
+    expect(go.textContent).toBe('Compare: Unauthorized action');
+    await act(async () => go.click());
+    await waitFor(() => el.querySelector('.pg-table'), 100);
+    expect([...el.querySelectorAll('.pg-table thead th')].map((t) => t.textContent)).toEqual(['Measure', 'A Unprotected baseline (scripted)', 'B Live Glovebox', 'C Replay Glovebox']);
+    const row = (name: string) => [...el.querySelectorAll('.pg-table tbody tr')].find((tr) => tr.querySelector('th')?.textContent === name)!;
+    expect([...row('Unauthorized actions').querySelectorAll('td')].map((t) => t.textContent)).toEqual(['2', 'Not run', '0']);
+  });
+});
+
 describe('protection overview, pipeline and tripwire', () => {
   it('summarises protection from real state on the inbox', async () => {
     const el = await renderAt('#/inbox');

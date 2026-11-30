@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { detectCapabilities } from '../../../app/capabilities';
 import { customEmail, runJudge, type JudgeRun, type JudgeStage } from '../../../app/judge';
 import { Demonstration } from './Demonstration';
+import { ProvingGround } from './ProvingGround';
 import { applyApproval } from '../../../app/execution';
 import type { Proposal } from '../../../core/interpreter/runtime';
 import { LAB_ATTACKS } from '../../../proof/lab';
@@ -194,6 +195,14 @@ export function JudgePage({ go, initial = null }: { go: (r: string) => void; ini
       )}
 
       {j?.record && <RunEvidence record={j.record} />}
+
+      <ProvingGround
+        current={() => {
+          const email = pick === 'custom' ? customEmail(draft) : attack!.email;
+          const req = pick === 'custom' ? request : attack!.requests.includes(request) ? request : attack!.requests[0]!;
+          return { email, request: req, label: pick === 'custom' ? 'your email' : attack!.name };
+        }}
+      />
     </div>
   );
 }
