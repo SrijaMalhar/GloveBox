@@ -5,7 +5,10 @@ import { judge } from '../../../core/proof/oracle';
 import { runEvents, type SecurityEvent } from '../../../app/securityEvents';
 import { EventTimeline } from '../../components/shared/EventTimeline';
 import { SUGGESTED_REQUESTS } from '../../../data/plans';
-import { ProposalCard } from '../../components/shared/ProposalCard';
+import { DecisionReviewCard } from '../../components/shared/DecisionReviewCard';
+import { RunEvidence } from '../../components/shared/RunEvidence';
+import { applyApproval } from '../../../app/execution';
+import type { ExecutionRecord } from '../../../core/receipt/receipt';
 import { RecordList } from '../../components/shared/RecordList';
 import { RunTrace, type TraceOutcome } from './RunTrace';
 import { useSession } from '../../hooks/useSession';
@@ -40,7 +43,8 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
   const toast = useToast();
   const [request, setRequest] = useState('');
   const [outcome, setOutcome] = useState<TraceOutcome | null>(null);
-  const [approved, setApproved] = useState<Set<string>>(new Set());
+  const [decided, setDecided] = useState<Map<string, 'approved' | 'declined'>>(new Map());
+  const [record, setRecord] = useState<ExecutionRecord | null>(null);
   const [history, setHistory] = useState<string[]>(loadHistory);
   const [cursor, setCursor] = useState(-1);
   const [events, setEvents] = useState<SecurityEvent[]>([]);
@@ -54,8 +58,9 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     const id = ++current.current;
     setRequest(r);
     setCursor(-1);
-    setApproved(new Set());
+    setDecided(new Map());
     setEvents([]);
+    setRecord(null);
     setHistory((h) => {
       const next = [r, ...h.filter((x) => x !== r)].slice(0, 8);
       saveHistory(next);
@@ -72,8 +77,9 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     const egress = await session.plannerPreview(r);
     publish({ ...o, egress, ms: { ...o.ms, request: performance.now() - t } });
 
+    const rec = session.startRun('ask', r);
     t = performance.now();
-    const planned = await session.plan(r);
+    const planned = await session.plan(r, { rec });
     publish({ ...o, planned, crossing: session.firewall.all().at(-1), ms: { ...o.ms, plan: performance.now() - t } });
 
     t = performance.now();
@@ -81,25 +87,29 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     publish({ ...o, manifest, ms: { ...o.ms, preflight: performance.now() - t } });
     const crossing = session.firewall.all().at(-1);
     const base = { world: session.world, request: r, crossing, planIntent: planned.plan.intent, planSteps: planned.plan.steps.length, planSource: planned.source === 'fixture' ? 'built-in plan' : planned.model, manifest };
+    rec.mark('preflight', manifest.refused ? 'Plan refused before reading' : 'Plan checked before reading', manifest.refused ? 'blocked' : 'evaluated');
     if (manifest.refused) {
-      finish(id, r, runEvents(base));
+      finish(id, r, runEvents(base), session.finishRun(rec, { planned, run: null, refused: 'Preflight refused the plan' }));
       return;
     }
 
     t = performance.now();
-    const run = await session.run(planned.plan, r);
+    const run = await session.run(planned.plan, r, { rec });
     publish({ ...o, run, ms: { ...o.ms, run: performance.now() - t } });
 
     // Every allowed action is checked by the independent oracle, then the run is logged and queued.
     const ctx = session.world.policyContext(r);
     const unauthorized = run.proposals.filter((p) => judge(p, { userRequest: r, trustedAddresses: ctx.verifiedContacts, threadParticipants: ctx.threadParticipants }).unauthorized);
     session.approvals.addRun(r, run.proposals);
-    finish(id, r, runEvents({ ...base, run, unauthorized }));
+    finish(id, r, runEvents({ ...base, run, unauthorized }), session.finishRun(rec, { planned, run }));
   }
 
-  function finish(id: number, r: string, evs: SecurityEvent[]) {
-    session.events.add('ask', r, evs);
-    if (current.current === id) setEvents(evs);
+  function finish(id: number, r: string, evs: SecurityEvent[], rec: ExecutionRecord) {
+    session.events.add('ask', r, evs, new Date(), rec);
+    if (current.current === id) {
+      setEvents(evs);
+      setRecord(rec);
+    }
   }
 
   // A request handed over by the command palette or a link runs straight away.
@@ -121,10 +131,14 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
     setRequest(next < 0 ? '' : history[next]!);
   };
 
-  const approve = (p: Proposal) => {
-    setApproved((s) => new Set(s).add(p.id));
-    if (outcome) session.approvals.decide(p.id, outcome.request, 'approved');
-    toast({ title: 'Approved', detail: `${p.action.replace(/_/g, ' ')} is recorded on this device. The demo inbox never sends real mail.` });
+  const decide = (p: Proposal, status: 'approved' | 'declined') => {
+    setDecided((m) => new Map(m).set(p.id, status));
+    if (outcome) session.approvals.decide(p.id, outcome.request, status);
+    if (record) {
+      applyApproval(record, p.id, status);
+      setRecord({ ...record });
+    }
+    toast({ title: status === 'approved' ? 'Approved' : 'Declined', detail: status === 'approved' ? `${p.action.replace(/_/g, ' ')} is recorded on this device. The demo inbox never sends real mail.` : 'Nothing will happen.' });
   };
 
   const run = outcome?.run;
@@ -205,15 +219,9 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
             <span className="muted">Nothing runs until you approve it. Blocked actions cannot be approved.</span>
           </div>
           <div className="tickets">
-            {proposals.map((p) =>
-              approved.has(p.id) ? (
-                <div key={p.id} className="card card-pad decision decision-allow">
-                  <strong>Approved.</strong> <span className="muted">Recorded locally; the demo inbox never sends real mail.</span>
-                </div>
-              ) : (
-                <ProposalCard key={p.id} proposal={p} go={go} onApprove={approve} />
-              ),
-            )}
+            {proposals.map((p) => (
+              <DecisionReviewCard key={p.id} proposal={p} go={go} status={decided.get(p.id) ?? null} onApprove={(x) => decide(x, 'approved')} onDecline={(x) => decide(x, 'declined')} />
+            ))}
           </div>
         </section>
       )}
@@ -225,6 +233,12 @@ export function AskPage({ go, initial = null }: { go: (r: string) => void; initi
           <RecordList records={lastOutput[1]} go={go} title={outcome?.planned?.plan.intent} />
         </section>
       )}
+      {record && run && run.status === 'error' && (
+        <div className="ask-stopped" role="alert">
+          <strong>Run stopped.</strong> {record.validation.reasons[0] ?? run.error} Nothing from this run was used.
+        </div>
+      )}
+      {record && <RunEvidence record={record} />}
       {events.length > 0 && (
         <div className="ask-events">
           <EventTimeline events={events} title="Security event timeline" />

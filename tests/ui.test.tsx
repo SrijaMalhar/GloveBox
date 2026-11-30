@@ -140,7 +140,24 @@ describe('Ask run trace', () => {
     expect(lookalike?.textContent).toContain('Blocked');
     // The most serious decision comes first.
     await waitFor(() => el.querySelector('.ask-results'));
-    expect(el.querySelector('.ask-results .decision')?.classList.contains('decision-block')).toBe(true);
+    const first = el.querySelector('.ask-results .rv')!;
+    expect(first.classList.contains('rv-unsafe')).toBe(true);
+    expect(first.querySelector('.rv-state')?.textContent).toBe('Unsafe action');
+    // A block offers no way to approve it.
+    expect([...first.querySelectorAll('button')].some((b) => /Approve/.test(b.textContent ?? ''))).toBe(false);
+    expect(first.textContent).toContain('Cannot be approved');
+
+    // The run's evidence: ten answers, a timeline with real times, and a receipt that verifies.
+    await waitFor(() => el.querySelector('.ev'));
+    expect(el.querySelectorAll('.ev-qa > div')).toHaveLength(10);
+    expect(el.querySelector('.ev-mode')?.textContent).toBe('Replay run');
+    expect(el.querySelectorAll('.ev-t').length).toBeGreaterThan(5);
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.ev-head .seg button')].find((b) => b.textContent === 'Security receipt')!.click());
+    await waitFor(() => (el.querySelector<HTMLButtonElement>('.ev-actions button:last-child')?.disabled === false ? true : null));
+    await act(async () => el.querySelector<HTMLButtonElement>('.ev-actions button:last-child')!.click());
+    await waitFor(() => el.querySelector('.ev-check'));
+    expect(el.querySelector('.ev-check')?.textContent).toMatch(/^Verified/);
+    expect(el.querySelector('.ev-table')?.textContent).toContain('Email bytes in the request0');
   });
 
   it('lights every station on the conveyor, and each one opens its own detail', async () => {

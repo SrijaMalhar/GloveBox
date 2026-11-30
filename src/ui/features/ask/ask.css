@@ -264,3 +264,14 @@
   color: var(--ink-3);
   font-size: var(--t-xs);
 }
+
+.ask-stopped {
+  padding: 12px 16px;
+  border: 1px solid var(--red);
+  border-left-width: 4px;
+  background: var(--red-wash);
+}
+
+.ask .ev {
+  margin-top: var(--space-5);
+}
