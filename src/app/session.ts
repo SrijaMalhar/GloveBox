@@ -29,7 +29,8 @@ import { READER_FIXTURES } from '../data/readerFixtures';
 import { initFirebase, verifyAppCheck, type FirebaseHandles } from '../firebase/app';
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
-import { ApprovalQueue } from './approvals';
+import { ApprovalQueue, type ApprovalItem } from './approvals';
+import { ActionGateway, GrantRefused } from '../core/gateway/gateway';
 import { FirewallLog, measureCrossing } from './firewallLog';
 import { buildRecord, emailSources, RunRecorder } from './execution';
 import { NetworkTripwire } from './networkTripwire';
@@ -57,6 +58,8 @@ export class Session {
   readonly events = new EventLog();
   /** Actions waiting for the user, and the ones the policy blocked. */
   readonly approvals = new ApprovalQueue();
+  /** The only door from a decision to an effect; set up in create(). */
+  gateway: ActionGateway | null = null;
   readonly canary = createCanary();
   /** Watches what the page sends while the private Reader runs. */
   readonly tripwire = new NetworkTripwire();
@@ -98,6 +101,9 @@ export class Session {
     await policy.restore();
     await policy.offer(shippedBundle);
     const session = new Session(config, runMode(config), firebase, ai, policy);
+    session.gateway = await ActionGateway.create({ policyVersion: () => session.policyVersionLabel() });
+    session.gateway.subscribe(() => session.notify());
+    session.approvals.onCommit = (item) => void session.executeThroughGateway(item);
     if (typeof window !== 'undefined') session.tripwire.install(window as never);
     session.deviceStatus = await deviceModelStatus();
     if (firebase) await session.connectRemote(firebase);
@@ -208,6 +214,27 @@ export class Session {
   }
 
   /** The newest recorded run that completed, for the status screens. */
+  /** The policy in force, as written into grants and receipts. */
+  policyVersionLabel(): string {
+    return `${this.policy.current.mode}${this.policy.current.version ? ` v${this.policy.current.version}` : ''}`;
+  }
+
+  /**
+   * Sends an allowed or approved action through the execution gateway: a
+   * grant bound to the exact action, then revalidation before it runs. In
+   * this demo "runs" means it is recorded; nothing leaves the device.
+   */
+  async executeThroughGateway(item: ApprovalItem): Promise<void> {
+    if (!this.gateway) return;
+    try {
+      const grant = await this.gateway.authorize(item.proposal, item.status === 'approved' ? 'user' : 'policy');
+      const verdict = await this.gateway.execute(grant, item.proposal);
+      this.approvals.markExecution(item, verdict.executed ? { executed: true, detail: 'Revalidated by the gateway and recorded', actionSha256: grant.actionSha256 } : { executed: false, detail: verdict.detail, actionSha256: grant.actionSha256 });
+    } catch (err) {
+      this.approvals.markExecution(item, { executed: false, detail: err instanceof GrantRefused ? err.message : 'The gateway could not check this action.' });
+    }
+  }
+
   lastCompletedRun(): ExecutionRecord | null {
     return [...this.events.all()].reverse().find((e) => e.record?.outcome === 'completed')?.record ?? null;
   }
@@ -390,7 +417,7 @@ export class Session {
       plannerDestination: 'firebasevertexai.googleapis.com',
       tripwire: { installed: this.tripwire.installed, limitation: this.tripwire.limitation, used: true },
       run: parts.run,
-      policy: { version: `${this.policy.current.mode}${this.policy.current.version ? ` v${this.policy.current.version}` : ''}`, mode: this.policy.current.mode },
+      policy: { version: this.policyVersionLabel(), mode: this.policy.current.mode },
       approvalOf: (id) => this.approvalOf(id, rec.request),
       refused: parts.refused ?? null,
     });

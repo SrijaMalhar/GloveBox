@@ -85,6 +85,15 @@ const rules = [
     title: 'Email HTML is never rendered as HTML',
     check: (f) => (/dangerouslySetInnerHTML|\.innerHTML\s*=/.test(f.text) ? 'injects raw HTML' : null),
   },
+  {
+    id: 'B9',
+    title: 'The execution gateway is independent: it imports only the hash helpers',
+    check: (f) => {
+      if (!f.path.startsWith('src/core/gateway/')) return null;
+      const bad = importsOf(f.text).filter((s) => s !== '../hash' && !s.startsWith('./'));
+      return bad.length ? `imports ${bad.join(', ')}` : null;
+    },
+  },
 ];
 
 /**
@@ -101,6 +110,7 @@ const PLANTED = {
   B6: { path: 'src/core/egress/firewall.ts', add: "import { scanHtml } from '../scanner/hidden';" },
   B7: { path: 'src/proof/fuzz.ts', add: "const y = eval('1');" },
   B8: { path: 'src/ui/components/shared/EmailBody.tsx', add: "document.body.innerHTML = '';" },
+  B9: { path: 'src/core/gateway/gateway.ts', add: "import { evaluate } from '../policy/engine';" },
 };
 
 function selfTest() {
