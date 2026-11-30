@@ -291,7 +291,7 @@ node scripts/verify-receipt.mjs receipt.json   # check a downloaded security rec
 ```
 All boundaries hold across 168 source files.
  Test Files  46 passed (46)
-      Tests  319 passed (319)
+      Tests  320 passed (320)
 No private keys or service accounts in 6 built files.
 ```
 
@@ -327,7 +327,7 @@ Every result here is produced by code in this repository with a fixed seed and a
 | Planner request, real inbox vs attack-only inbox | Identical SHA-256, **0 email bytes** |
 | Hostile policy bundles | **5 of 5** attacks rejected; the legitimate signed bundle accepted |
 | Overhead per email, excluding model time | Median 1.2 ms, p95 2.0 ms (baseline 0.6 ms, 1.1 ms) |
-| Test suite | 319 tests in 46 files: unit, property-based, integration, adversarial, stress and UI |
+| Test suite | 320 tests in 46 files: unit, property-based, integration, adversarial, stress and UI |
 | Architecture boundaries | 8 rules, each proven to catch a planted violation before the real tree is checked |
 
 The fuzzer and the benchmark also assert that ordinary work gets done, so a policy that blocked everything would fail.
