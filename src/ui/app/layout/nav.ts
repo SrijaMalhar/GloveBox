@@ -21,9 +21,13 @@ export const NAV: NavItem[] = [
   { page: 'requests', label: 'Requests', short: 'Requests', icon: 'requests', section: 'Assistant', hint: 'Things people asked for, with every field traced to the email' },
   { page: 'inspect', label: 'Inspect', short: 'Inspect', icon: 'inspect', section: 'Tools', hint: 'Paste or drop any email and see what it hides' },
   { page: 'radar', label: 'Lookalike Radar', short: 'Radar', icon: 'radar', section: 'Tools', hint: 'Every domain an attacker could register to pass as yours' },
+  { page: 'lab', label: 'Attack Lab', short: 'Lab', icon: 'lab', section: 'Evidence', hint: 'Pick an attack and see the evidence at every stage' },
   { page: 'proof', label: 'Proof Mode', short: 'Proof', icon: 'proof', section: 'Evidence', primary: true, hint: 'Six experiments that hand an attacker one component each' },
-  { page: 'scorecard', label: 'Scorecard', short: 'Score', icon: 'scorecard', section: 'Evidence', hint: 'A naive agent and Glovebox on the same inbox' },
+  { page: 'scorecard', label: 'Benchmark', short: 'Bench', icon: 'scorecard', section: 'Evidence', hint: '62 seeded cases through an unprotected agent and Glovebox' },
   { page: 'arena', label: 'Arena', short: 'Arena', icon: 'arena', section: 'Evidence', hint: 'Write the email you think gets through' },
+  { page: 'architecture', label: 'Architecture', short: 'Arch', icon: 'architecture', section: 'System', hint: 'Click each part: what it can and cannot touch' },
+  { page: 'permissions', label: 'Permissions', short: 'Perms', icon: 'permissions', section: 'System', hint: 'What the agent may do, and the actions waiting for you' },
+  { page: 'log', label: 'Security log', short: 'Log', icon: 'log', section: 'System', hint: 'The event timeline of every run in this session' },
   { page: 'status', label: 'Status', short: 'Status', icon: 'status', section: 'System', hint: 'Models, policy bundle and the egress audit' },
 ];
 

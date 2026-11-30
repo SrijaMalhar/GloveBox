@@ -1,0 +1,9 @@
+# Every change is reviewed by the maintainer.
+* @SrijaMalhar
+
+# Changes to the security core, the model boundary and the policy need extra care.
+/src/core/ @SrijaMalhar
+/src/ai/ @SrijaMalhar
+/policy/ @SrijaMalhar
+/scripts/check-boundaries.mjs @SrijaMalhar
+/SECURITY.md @SrijaMalhar

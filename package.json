@@ -1,6 +1,6 @@
 {
   "name": "glovebox",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An email agent built on hybrid AI that stays safe when its models do not: a cloud Planner that never reads your mail and an on-device Reader that can never act.",
   "homepage": "https://srijamalhar.github.io/GloveBox/",
   "repository": {
@@ -66,5 +66,8 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }

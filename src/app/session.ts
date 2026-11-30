@@ -26,7 +26,9 @@ import { READER_FIXTURES } from '../data/readerFixtures';
 import { initFirebase, type FirebaseHandles } from '../firebase/app';
 import { recordArenaAttempt, syncAuditEntry, watchArenaStats, type ArenaStats } from '../firebase/firestore';
 import { loadRemoteSettings, watchRemoteSettings, type RemoteSettings } from '../firebase/remoteConfig';
+import { ApprovalQueue } from './approvals';
 import { FirewallLog, measureCrossing } from './firewallLog';
+import { EventLog } from './securityEvents';
 import { buildWorld, type World } from './world';
 
 export interface ApprovedHandle {
@@ -46,6 +48,10 @@ export class Session {
   readonly audit = new EgressAudit();
   /** Every Planner request as it reached the egress firewall, with proof that no email was in it. */
   readonly firewall = new FirewallLog();
+  /** The security event timeline for every run in this session. */
+  readonly events = new EventLog();
+  /** Actions waiting for the user, and the ones the policy blocked. */
+  readonly approvals = new ApprovalQueue();
   readonly canary = createCanary();
   readonly world: World;
   readonly handles: Record<string, ApprovedHandle> = {};
@@ -66,6 +72,8 @@ export class Session {
     this.world = buildWorld(INBOX, browserParse, () => this.policy.current.rules);
     this.audit.subscribe(() => this.notify());
     this.firewall.subscribe(() => this.notify());
+    this.events.subscribe(() => this.notify());
+    this.approvals.subscribe(() => this.notify());
   }
 
   static async create(): Promise<Session> {
@@ -134,6 +142,11 @@ export class Session {
     return this.live(this.ai, kind === 'nano_or_cloud');
   }
 
+  /** Recorded fixtures, then rules: the same answers every time, for benchmarks anyone can reproduce. */
+  deterministicReader(): ReaderPort {
+    return layeredReader(fixtureReader(), (id) => id in READER_FIXTURES, ruleReader());
+  }
+
   private live(ai: AI, allowCloudFallback: boolean): LiveReader {
     if (!this.liveReader) {
       this.liveReader = createLiveReader({
@@ -169,8 +182,13 @@ export class Session {
   async plan(userRequest: string): Promise<PlannerResult & { note?: string }> {
     const snapshot = { userRequest, inbox: this.world.inbox, approvedHandles: this.handleDescriptors() };
     const request = preparePlannerRequest(snapshot);
-    const sending = this.mode === 'live' && this.ai !== null;
-    this.firewall.record({ ...(await measureCrossing(snapshot)), sent: sending });
+    const crossing = await measureCrossing(snapshot);
+    // The proof is enforced, not just shown: a request whose hash moves with the inbox is never sent.
+    const sending = this.mode === 'live' && this.ai !== null && crossing.emailFree;
+    this.firewall.record({ ...crossing, sent: sending });
+    if (!crossing.emailFree) {
+      return { ...replayPlan(userRequest, this.handleDescriptors()), note: 'The Planner request changed when the inbox was removed, so it was not sent; using a built-in plan.' };
+    }
     if (sending && this.ai) {
       try {
         return await planInCloud(this.ai, this.settings.plannerModel, request, this.audit);

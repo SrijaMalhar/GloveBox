@@ -1,0 +1,290 @@
+.perm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 1240px;
+}
+
+.perm .page-head {
+  margin-bottom: 0;
+}
+
+.perm-table-wrap,
+.perm-queue {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.perm-table-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px var(--space-4);
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.perm-table-head h2 {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 650;
+}
+
+.perm-table-head .muted {
+  font-size: var(--t-xs);
+}
+
+.perm-scroll {
+  overflow-x: auto;
+}
+
+.perm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sm);
+}
+
+.perm-table th,
+.perm-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.perm-table thead th {
+  background: var(--steel);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.perm-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.perm-table tbody th {
+  min-width: 200px;
+  font-weight: 400;
+}
+
+.perm-action {
+  display: block;
+  font-weight: 650;
+}
+
+.perm-what {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.perm-summary {
+  min-width: 170px;
+}
+
+.perm-worst {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.perm-fixed {
+  color: var(--ink-2);
+}
+
+.perm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--t-xs);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.perm-chip .mono {
+  padding-left: 6px;
+  border-left: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.perm-allow {
+  background: var(--green-wash);
+  color: var(--green);
+}
+
+.perm-ask {
+  background: var(--amber-wash);
+  color: var(--amber-ink);
+}
+
+.perm-block {
+  background: var(--red-wash);
+  color: var(--red);
+}
+
+.perm-none {
+  background: var(--steel-2);
+  color: var(--ink-2);
+}
+
+.perm-note {
+  margin: 0;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.perm-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 18px;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+.perm-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perm-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+
+.perm-item:last-child {
+  border-bottom: 0;
+}
+
+.perm-item-pending {
+  border-left-color: var(--amber);
+}
+
+.perm-item-blocked {
+  border-left-color: #e5483b;
+}
+
+.perm-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--t-sm);
+}
+
+.perm-item-why .mono {
+  margin-right: 4px;
+  padding: 0 5px;
+  background: var(--steel);
+  font-size: 11px;
+}
+
+.perm-item-why {
+  color: var(--ink-2);
+}
+
+.perm-item-req {
+  font-size: var(--t-xs);
+}
+
+.perm-item-side {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.perm-status {
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.perm-status-blocked {
+  color: var(--red);
+}
+
+.perm-status-approved,
+.perm-status-allowed {
+  color: var(--green);
+}
+
+.perm-status-declined {
+  color: var(--ink-3);
+}
+
+@media (max-width: 760px) {
+  .perm-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Each action becomes a card: the situations stack under it with their own labels. */
+  .perm-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .perm-table,
+  .perm-table tbody,
+  .perm-table tr,
+  .perm-table th,
+  .perm-table td {
+    display: block;
+  }
+
+  .perm-table tbody tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .perm-table tbody th,
+  .perm-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .perm-table td.perm-summary {
+    margin: 6px 0 8px;
+  }
+
+  .perm-table td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-top: 1px dashed var(--line);
+  }
+
+  .perm-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-3);
+    font-size: var(--t-xs);
+  }
+
+  .perm-table td.perm-fixed {
+    color: var(--ink-2);
+    font-size: var(--t-xs);
+  }
+}

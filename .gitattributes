@@ -1,0 +1,21 @@
+# Normalise line endings in the repository; check out with LF everywhere.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Generated or vendored files: hide from diffs and language statistics
+package-lock.json linguist-generated=true -diff
+src/data/policyBundle.signed.json linguist-generated=true
+public/architecture.svg linguist-generated=true
+
+# Documentation is not code
+docs/** linguist-documentation
+*.md linguist-documentation
