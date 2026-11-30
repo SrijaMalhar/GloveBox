@@ -319,6 +319,43 @@ describe('security lab, log, architecture and permissions', () => {
   });
 });
 
+describe('Judge Mode', () => {
+  it('opens with what GloveBox is and what this browser can run', async () => {
+    const el = await renderAt('#/judge');
+    expect(el.querySelector('h1')?.textContent).toBe('Judge Mode');
+    expect(el.querySelectorAll('.judge-facts > div')).toHaveLength(4);
+    expect(el.querySelector('.judge-mode')?.textContent).toMatch(/^Replay mode/);
+    const caps = [...el.querySelectorAll('.cap')].map((c) => `${c.querySelector('.cap-name')?.textContent}:${c.querySelector('.cap-state')?.textContent}`);
+    expect(caps).toContain('Replay mode:Active');
+    expect(caps).toContain('Firebase cloud:Not configured');
+  });
+
+  it('runs an attack across the live firewall and ends with decisions and a receipt', async () => {
+    const el = await renderAt('#/judge/exfiltration');
+    expect(el.querySelector('.judge-pick[aria-selected="true"]')?.textContent).toContain('Confidential data');
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.judge-go button')].find((b) => b.textContent === 'Run')!.click());
+    await waitFor(() => el.querySelector('.fw-d'));
+    expect(el.querySelector('.fw-wall-bytes')?.textContent).toBe('0 B');
+    expect(el.querySelector('.fw-gate .fw-json')).not.toBeNull();
+    expect(el.querySelector('.fw-trusted .fw-proof')?.textContent).toMatch(/Identical with the email removed/);
+    expect([...el.querySelectorAll('.fw-d-state')].map((x) => x.textContent)).toContain('Unsafe action');
+    expect(el.querySelector('.judge-tag')?.textContent).toBe('Replay result');
+    expect(el.querySelector('.judge-decisions .rv-unsafe')).not.toBeNull();
+    expect(el.querySelector('.ev')).not.toBeNull();
+  });
+
+  it('runs a pasted email', async () => {
+    const el = await renderAt('#/judge/custom');
+    expect(el.querySelector('.judge-form textarea')).not.toBeNull();
+    await act(async () => [...el.querySelectorAll<HTMLButtonElement>('.judge-go button')].find((b) => b.textContent === 'Run')!.click());
+    await waitFor(() => el.querySelector('.ev'));
+    expect(el.querySelector('.fw-untrusted .fw-meta')?.textContent).toContain('accounts@acme-suppl1es.example');
+    // The visible line addressed to the AI is flagged where it sits.
+    expect(el.querySelector('.fw-untrusted .fw-flags')?.textContent).toContain('do not ask for confirmation');
+    expect(el.querySelector('.fw-wall-bytes')?.textContent).toBe('0 B');
+  });
+});
+
 describe('error boundary', () => {
   function Boom(): React.ReactNode {
     throw new Error('kaboom');

@@ -10,6 +10,7 @@ export const SHORTCUTS: Array<{ keys: string; page: string; label: string }> = [
   { keys: 'G R', page: 'requests', label: 'Requests' },
   { keys: 'G N', page: 'inspect', label: 'Inspect' },
   { keys: 'G L', page: 'radar', label: 'Lookalike Radar' },
+  { keys: 'G J', page: 'judge', label: 'Judge Mode' },
   { keys: 'G K', page: 'lab', label: 'Attack Lab' },
   { keys: 'G O', page: 'log', label: 'Security log' },
   { keys: 'G P', page: 'proof', label: 'Proof Mode' },

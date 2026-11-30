@@ -8,6 +8,7 @@ import { AskPage } from '../features/ask/AskPage';
 import { InboxPage } from '../features/inbox/InboxPage';
 import { InspectPage } from '../features/inspect/InspectPage';
 import { LabPage } from '../features/lab/LabPage';
+import { JudgePage } from '../features/judge/JudgePage';
 import { LogPage } from '../features/log/LogPage';
 import { ArchitecturePage } from '../features/architecture/ArchitecturePage';
 import { PermissionsPage } from '../features/permissions/PermissionsPage';
@@ -33,6 +34,7 @@ const PAGES: PageEntry[] = [
   { page: 'requests', render: (_route, go) => <RequestsPage go={go} /> },
   { page: 'inspect', render: (route) => <InspectPage key={route.id ?? ''} initial={route.id} /> },
   { page: 'radar', render: (route) => <RadarPage initial={route.id} /> },
+  { page: 'judge', render: (route, go) => <JudgePage go={go} initial={route.id} /> },
   { page: 'lab', render: (route) => <LabPage initial={route.id} /> },
   { page: 'proof', render: (route, go) => <ProofPage go={go} initial={route.id} /> },
   { page: 'scorecard', render: () => <ScorecardPage /> },

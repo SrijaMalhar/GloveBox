@@ -13,7 +13,7 @@ const WHERE: Record<Observed, string> = {
   'not run': 'not run',
 };
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
 /** The ten questions a judge asks of any hybrid run, answered from the record and nothing else. */
 export function explain(record: ExecutionRecord): { q: string; a: string }[] {
